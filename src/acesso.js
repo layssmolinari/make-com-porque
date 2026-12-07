@@ -28,7 +28,7 @@ function tokenDo(request) {
 
 // Devolve o e-mail de quem entrou, ou null se o acesso não vale.
 export async function confereAcesso(request, env = {}, opcoes = {}) {
-  const equipe = opcoes.equipe || EQUIPE;
+  const equipe = opcoes.equipe || env.ACCESS_EQUIPE || EQUIPE;
   const token = tokenDo(request);
   if (!token) return null;
   const partes = token.split('.');

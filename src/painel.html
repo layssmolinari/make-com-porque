@@ -11,6 +11,7 @@
 <style>
 :root { color-scheme: light; --vinho: #8C2838; --ouro: #C49E57; --texto: #3A2B2B; --suave: #6A5552; --fundo: #F7EEE7; --cartao: #FFFFFF; --linha: #E8D9CF; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--fundo); color: var(--texto); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; }
 header { background: var(--cartao); border-bottom: 1px solid var(--linha); padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .marca { font: 400 30px/1 Allura, cursive; color: #8A6623; }
@@ -35,7 +36,18 @@ main { max-width: 980px; margin: 0 auto; padding: 20px; }
 .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--texto); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .aviso.on { opacity: 1; }
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.form { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.form h2 { grid-column: 1 / -1; margin: 0; font: 600 18px Lora, serif; color: var(--vinho); }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--suave); }
+.campo input, .campo select { min-height: 44px; border-radius: 10px; border: 1px solid var(--linha); padding: 0 10px; font: 500 15px Montserrat, sans-serif; color: var(--texto); background: #fff; }
+.gerado { grid-column: 1 / -1; font-size: 13px; color: var(--suave); }
+.gerado b { display: inline-block; font: 700 15px Montserrat, sans-serif; letter-spacing: .06em; background: #FDF3E1; border: 1.5px dashed var(--ouro); color: #6B4A12; padding: 4px 10px; border-radius: 10px; margin-right: 6px; }
+.botoes { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.principal { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--vinho); color: #fff; font: 600 14px Montserrat, sans-serif; cursor: pointer; }
+.principal:disabled { opacity: .4; cursor: default; }
+.cod { font-weight: 700; letter-spacing: .05em; color: #6B4A12; }
 @media (max-width: 640px) {
+  .form { grid-template-columns: 1fr; }
   .item { grid-template-columns: 1fr; }
   .acoes { grid-column: 1; grid-row: auto; justify-content: flex-start; }
 }
@@ -51,8 +63,23 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
   <div class="abas" role="tablist">
     <button class="aba" role="tab" id="aba-pedidos" aria-selected="true">Pedidos de vaga<span class="conta" id="n-pedidos">0</span></button>
     <button class="aba" role="tab" id="aba-espera" aria-selected="false">Lista de espera<span class="conta" id="n-espera">0</span></button>
+    <button class="aba" role="tab" id="aba-turmas" aria-selected="false">Turmas<span class="conta" id="n-turmas">0</span></button>
   </div>
-  <div class="filtro">
+  <div id="area-turma" hidden>
+    <button class="principal" id="nova-turma" type="button" style="margin-bottom: 14px">+ Turma</button>
+    <form class="form" id="form-turma" hidden novalidate>
+      <h2 id="form-tit">Nova turma</h2>
+      <label class="campo">Data<input type="date" id="t-data" required></label>
+      <label class="campo">Horário<input type="text" id="t-hora" placeholder="Ex.: 8h30 às 12h30" maxlength="40" required></label>
+      <label class="campo">Local<input type="text" id="t-local" placeholder="Ex.: Ed. Alhambra, Setor Oeste" maxlength="120" required></label>
+      <label class="campo">Vagas<input type="number" id="t-vagas" min="1" max="99" value="7" required></label>
+      <label class="campo">Preço<input type="text" id="t-preco" placeholder="Ex.: R$ 340" maxlength="40"></label>
+      <label class="campo" id="t-status-campo" hidden>Situação<select id="t-status"><option value="aberta">Aberta</option><option value="lotada">Lotada</option><option value="encerrada">Encerrada</option></select></label>
+      <p class="gerado" id="t-gerado">Escolha a data: o código e o link são gerados sozinhos.</p>
+      <div class="botoes"><button class="principal" id="t-salvar" type="submit" disabled>Criar turma</button><button class="aba" id="t-cancelar" type="button">Cancelar</button></div>
+    </form>
+  </div>
+  <div class="filtro" id="filtro">
     <label for="f-status">Mostrar:</label>
     <select id="f-status"></select>
     <button class="aba" id="atualizar" type="button">Atualizar</button>
@@ -66,6 +93,11 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     novo: 'Novo', conversando: 'Conversando', confirmado: 'Confirmado', desistiu: 'Desistiu',
     esperando: 'Esperando', avisada: 'Avisada', entrou: 'Entrou na turma'
   };
+  var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], ABREV = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+  var STT = { aberta: 'Aberta', lotada: 'Lotada', encerrada: 'Encerrada' };
+  var editando = null;
+  function codDe(data) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data || ''); if (!m) return null; var wd = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay(); return { cod: ABREV[wd] + m[3] + m[2], nome: 'Turma de ' + SEMANA[wd] + ', ' + Number(m[3]) + '/' + Number(m[2]) }; }
+  function linkTurma(cod) { return 'https://laysmolinari.com.br/mapa/' + String(cod).toLowerCase(); }
   var DIAS = { sab: 'Prefere sábado', sem: 'Prefere dia de semana', tanto: 'Tanto faz o dia' };
   var dados = null, aba = 'pedidos', filtro = 'abertos';
   var $ = function (id) { return document.getElementById(id); };
@@ -79,6 +111,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 
   function montaFiltro() {
     var s = $('f-status'); s.textContent = '';
+    if (aba === 'turmas') return;
     var ops = [['abertos', 'Em aberto'], ['todos', 'Todos']].concat((dados.status[aba] || []).map(function (k) { return [k, NOMES[k] || k]; }));
     ops.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
     if (!ops.some(function (o) { return o[0] === filtro; })) filtro = 'abertos';
@@ -87,8 +120,13 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 
   function desenha() {
     var lista = $('lista'); lista.textContent = '';
+    $('n-turmas').textContent = dados.turmas.filter(function (t) { return t.status !== 'encerrada'; }).length;
+    $('area-turma').hidden = aba !== 'turmas';
+    $('filtro').hidden = aba === 'turmas';
+    if (aba === 'turmas') { desenhaTurmas(lista); }
     $('n-pedidos').textContent = dados.pedidos.filter(function (r) { return !FECHADOS[r.status]; }).length;
     $('n-espera').textContent = dados.espera.filter(function (r) { return !FECHADOS[r.status]; }).length;
+    if (aba === 'turmas') return;
     var linhas = dados[aba].filter(function (r) { return filtro === 'todos' ? true : filtro === 'abertos' ? !FECHADOS[r.status] : r.status === filtro; });
     if (!linhas.length) { lista.appendChild(el('div', 'vazio', aba === 'pedidos' ? 'Nenhum pedido aqui por enquanto.' : 'Ninguém na lista por enquanto.')); return; }
     linhas.forEach(function (r) {
@@ -110,6 +148,61 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     });
   }
 
+  function desenhaTurmas(lista) {
+    var ts = dados.turmas.slice().sort(function (a, b) { var fa = a.status === 'encerrada', fb = b.status === 'encerrada'; return fa !== fb ? (fa ? 1 : -1) : (fa ? (a.data < b.data ? 1 : -1) : (a.data < b.data ? -1 : 1)); });
+    if (!ts.length) { lista.appendChild(el('div', 'vazio', 'Nenhuma turma ainda. Toque em "+ Turma" pra criar a primeira.')); return; }
+    ts.forEach(function (t) {
+      var c = el('div', 'item');
+      c.appendChild(el('div', 'nome', t.nome));
+      var info = el('div', 'info');
+      info.appendChild(document.createTextNode([t.hora, t.local, t.vagas + ' vagas', t.preco, STT[t.status] || t.status].filter(Boolean).join(' · ') + ' · Código '));
+      info.appendChild(el('span', 'cod', t.cod));
+      c.appendChild(info);
+      var acoes = el('div', 'acoes');
+      var cp = el('button', 'aba', 'Copiar link'); cp.type = 'button';
+      cp.addEventListener('click', function () { var l = linkTurma(t.cod); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { aviso('Link copiado: ' + l); }, function () { window.prompt('Copie o link:', l); }); });
+      var ed = el('button', 'wa', 'Editar'); ed.type = 'button'; ed.style.border = '0'; ed.style.cursor = 'pointer';
+      ed.addEventListener('click', function () { abreForm(t); });
+      acoes.appendChild(cp); acoes.appendChild(ed);
+      c.appendChild(acoes);
+      lista.appendChild(c);
+    });
+  }
+
+  function atualizaGerado() {
+    var g = codDe($('t-data').value), cod = g ? g.cod : null;
+    if (editando && g && editando.data === $('t-data').value) cod = editando.cod;
+    var p = $('t-gerado'); p.textContent = '';
+    if (!g) p.textContent = 'Escolha a data: o código e o link são gerados sozinhos.';
+    else { p.appendChild(document.createTextNode(g.nome + ' · ')); p.appendChild(el('b', null, cod)); p.appendChild(document.createTextNode(linkTurma(cod).replace('https://', ''))); }
+    var ok = !!g && $('t-hora').value.trim() && $('t-local').value.trim() && Number($('t-vagas').value) >= 1;
+    $('t-salvar').disabled = !ok;
+  }
+  function abreForm(t) {
+    editando = t || null;
+    $('form-turma').hidden = false; $('nova-turma').hidden = true;
+    $('form-tit').textContent = t ? 'Editar turma' : 'Nova turma';
+    $('t-salvar').textContent = t ? 'Salvar' : 'Criar turma';
+    $('t-data').value = t ? t.data : ''; $('t-hora').value = t ? t.hora : ''; $('t-local').value = t ? t.local : '';
+    $('t-vagas').value = t ? t.vagas : 7; $('t-preco').value = t ? (t.preco || '') : '';
+    $('t-status-campo').hidden = !t; $('t-status').value = t ? t.status : 'aberta';
+    atualizaGerado(); $('t-data').focus();
+  }
+  function fechaForm() { editando = null; $('form-turma').hidden = true; $('nova-turma').hidden = false; }
+  ['t-data', 't-hora', 't-local', 't-vagas'].forEach(function (id) { $(id).addEventListener('input', atualizaGerado); });
+  $('nova-turma').addEventListener('click', function () { abreForm(null); });
+  $('t-cancelar').addEventListener('click', fechaForm);
+  $('form-turma').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('t-salvar'); if (b.disabled) return; b.disabled = true;
+    var corpo = { data: $('t-data').value, hora: $('t-hora').value, local: $('t-local').value, vagas: Number($('t-vagas').value), preco: $('t-preco').value, status: $('t-status').value };
+    if (editando) corpo.id = editando.id;
+    fetch('/painel/api/turma', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(corpo) })
+      .then(function (x) { return x.json(); })
+      .then(function (j) { if (!j.ok) throw 0; aviso(editando ? 'Turma salva' : 'Turma criada · código ' + j.cod); fechaForm(); carrega(); })
+      .catch(function () { b.disabled = false; aviso('Não salvou. Confira os campos e tente de novo.'); });
+  });
+
   function muda(tabela, r, s) {
     var antes = r.status, novo = s.value;
     s.disabled = true;
@@ -130,10 +223,13 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     aba = nova; filtro = 'abertos';
     $('aba-pedidos').setAttribute('aria-selected', nova === 'pedidos');
     $('aba-espera').setAttribute('aria-selected', nova === 'espera');
+    $('aba-turmas').setAttribute('aria-selected', nova === 'turmas');
+    if (nova !== 'turmas') fechaForm();
     if (dados) { montaFiltro(); desenha(); }
   }
   $('aba-pedidos').addEventListener('click', function () { trocaAba('pedidos'); });
   $('aba-espera').addEventListener('click', function () { trocaAba('espera'); });
+  $('aba-turmas').addEventListener('click', function () { trocaAba('turmas'); });
   $('f-status').addEventListener('change', function (e) { filtro = e.target.value; desenha(); });
   $('atualizar').addEventListener('click', carrega);
   carrega();
