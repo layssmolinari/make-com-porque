@@ -10,6 +10,7 @@
     "html_handling": "none"
   },
   "workers_dev": true,
+  "rules": [ { "type": "Text", "globs": ["**/*.html"], "fallthrough": true } ],
   "d1_databases": [
     { "binding": "DB", "database_name": "make-com-porque-db", "database_id": "31bbc6a8-1842-4472-a4e4-8b2fbf1129f5" }
   ]

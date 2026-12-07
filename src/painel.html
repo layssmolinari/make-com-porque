@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel da Lays · Make com Porquê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Lora:wght@500;600&family=Montserrat:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: light; --vinho: #8C2838; --ouro: #C49E57; --texto: #3A2B2B; --suave: #6A5552; --fundo: #F7EEE7; --cartao: #FFFFFF; --linha: #E8D9CF; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; }
+header { background: var(--cartao); border-bottom: 1px solid var(--linha); padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.marca { font: 400 30px/1 Allura, cursive; color: #8A6623; }
+h1 { font: 600 20px/1.2 Lora, serif; color: var(--vinho); margin: 0; }
+.quem { margin-left: auto; font-size: 13px; color: var(--suave); }
+main { max-width: 980px; margin: 0 auto; padding: 20px; }
+.abas { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.aba { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--vinho); background: transparent; color: var(--vinho); font: 600 14px Montserrat, sans-serif; cursor: pointer; }
+.aba[aria-selected="true"] { background: var(--vinho); color: #fff; }
+.conta { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--ouro); color: #fff; font-size: 12px; line-height: 20px; }
+.filtro { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; font-size: 13px; color: var(--suave); }
+.filtro select { min-height: 44px; border-radius: 10px; border: 1px solid var(--linha); padding: 0 10px; font: 500 14px Montserrat, sans-serif; color: var(--texto); background: #fff; }
+.lista { display: grid; gap: 12px; }
+.item { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; }
+.nome { font: 600 17px/1.3 Lora, serif; color: var(--texto); }
+.info { font-size: 13px; color: var(--suave); }
+.acoes { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.wa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--vinho); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+.acoes select { min-height: 44px; border-radius: 10px; border: 1px solid var(--linha); padding: 0 8px; font: 500 14px Montserrat, sans-serif; background: #fff; color: var(--texto); }
+.vazio, .erro { background: var(--cartao); border: 1px dashed var(--linha); border-radius: 14px; padding: 24px; text-align: center; color: var(--suave); }
+.erro { color: var(--vinho); }
+.aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--texto); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.aviso.on { opacity: 1; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .item { grid-template-columns: 1fr; }
+  .acoes { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="marca" aria-hidden="true">Make com Porquê</span>
+  <h1>Painel da Lays</h1>
+  <span class="quem" id="quem"></span>
+</header>
+<main>
+  <div class="abas" role="tablist">
+    <button class="aba" role="tab" id="aba-pedidos" aria-selected="true">Pedidos de vaga<span class="conta" id="n-pedidos">0</span></button>
+    <button class="aba" role="tab" id="aba-espera" aria-selected="false">Lista de espera<span class="conta" id="n-espera">0</span></button>
+  </div>
+  <div class="filtro">
+    <label for="f-status">Mostrar:</label>
+    <select id="f-status"></select>
+    <button class="aba" id="atualizar" type="button">Atualizar</button>
+  </div>
+  <div class="lista" id="lista"><div class="vazio">Carregando…</div></div>
+</main>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var NOMES = {
+    novo: 'Novo', conversando: 'Conversando', confirmado: 'Confirmado', desistiu: 'Desistiu',
+    esperando: 'Esperando', avisada: 'Avisada', entrou: 'Entrou na turma'
+  };
+  var DIAS = { sab: 'Prefere sábado', sem: 'Prefere dia de semana', tanto: 'Tanto faz o dia' };
+  var dados = null, aba = 'pedidos', filtro = 'abertos';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; }
+  function aviso(t) { var a = $('aviso'); a.textContent = t; a.classList.add('on'); setTimeout(function () { a.classList.remove('on'); }, 2200); }
+  function data(s) { if (!s) return ''; var d = new Date(s.replace(' ', 'T') + 'Z'); return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  function fone(wa) { var d = String(wa || ''); if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2); return d.length === 11 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : d; }
+  function linkWa(wa, nome) { var d = String(wa || ''); if (d.indexOf('55') !== 0 || d.length < 12) d = '55' + d; var primeiro = String(nome || '').split(' ')[0]; return 'https://wa.me/' + d + '?text=' + encodeURIComponent('Oi, ' + primeiro + '! Aqui é a Lays, do Make com Porquê.'); }
+  var FECHADOS = { confirmado: 1, desistiu: 1, entrou: 1 };
+
+  function montaFiltro() {
+    var s = $('f-status'); s.textContent = '';
+    var ops = [['abertos', 'Em aberto'], ['todos', 'Todos']].concat((dados.status[aba] || []).map(function (k) { return [k, NOMES[k] || k]; }));
+    ops.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
+    if (!ops.some(function (o) { return o[0] === filtro; })) filtro = 'abertos';
+    s.value = filtro;
+  }
+
+  function desenha() {
+    var lista = $('lista'); lista.textContent = '';
+    $('n-pedidos').textContent = dados.pedidos.filter(function (r) { return !FECHADOS[r.status]; }).length;
+    $('n-espera').textContent = dados.espera.filter(function (r) { return !FECHADOS[r.status]; }).length;
+    var linhas = dados[aba].filter(function (r) { return filtro === 'todos' ? true : filtro === 'abertos' ? !FECHADOS[r.status] : r.status === filtro; });
+    if (!linhas.length) { lista.appendChild(el('div', 'vazio', aba === 'pedidos' ? 'Nenhum pedido aqui por enquanto.' : 'Ninguém na lista por enquanto.')); return; }
+    linhas.forEach(function (r) {
+      var c = el('div', 'item');
+      c.appendChild(el('div', 'nome', r.nome));
+      var partes = [r.turma || 'Turma não informada', fone(r.wa), data(r.criado)];
+      if (aba === 'pedidos') partes.push(r.ja_mapa === 1 ? 'Já fez o mapa' : r.ja_mapa === 0 ? 'Ainda não fez o mapa' : '');
+      else partes.push(DIAS[r.dia] || '');
+      c.appendChild(el('div', 'info', partes.filter(Boolean).join(' · ')));
+      var acoes = el('div', 'acoes');
+      var a = el('a', 'wa', 'WhatsApp'); a.href = linkWa(r.wa, r.nome); a.target = '_blank'; a.rel = 'noopener'; acoes.appendChild(a);
+      var s = el('select'); s.setAttribute('aria-label', 'Situação de ' + r.nome);
+      dados.status[aba].forEach(function (k) { var op = el('option', null, NOMES[k] || k); op.value = k; s.appendChild(op); });
+      s.value = r.status;
+      s.addEventListener('change', function () { muda(aba, r, s); });
+      acoes.appendChild(s);
+      c.appendChild(acoes);
+      lista.appendChild(c);
+    });
+  }
+
+  function muda(tabela, r, s) {
+    var antes = r.status, novo = s.value;
+    s.disabled = true;
+    fetch('/painel/api/status', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ tabela: tabela, id: r.id, status: novo }) })
+      .then(function (x) { return x.json(); })
+      .then(function (j) { if (!j.ok) throw 0; r.status = novo; aviso('Salvo'); desenha(); })
+      .catch(function () { s.value = antes; s.disabled = false; aviso('Não salvou. Tente de novo.'); });
+  }
+
+  function carrega() {
+    fetch('/painel/api/dados', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (x) { if (!x.ok) throw x.status; return x.json(); })
+      .then(function (j) { dados = j; $('quem').textContent = 'Entrou como ' + j.email; montaFiltro(); desenha(); })
+      .catch(function () { var l = $('lista'); l.textContent = ''; l.appendChild(el('div', 'erro', 'Não consegui carregar. Recarregue a página; se continuar, entre de novo pelo login.')); });
+  }
+
+  function trocaAba(nova) {
+    aba = nova; filtro = 'abertos';
+    $('aba-pedidos').setAttribute('aria-selected', nova === 'pedidos');
+    $('aba-espera').setAttribute('aria-selected', nova === 'espera');
+    if (dados) { montaFiltro(); desenha(); }
+  }
+  $('aba-pedidos').addEventListener('click', function () { trocaAba('pedidos'); });
+  $('aba-espera').addEventListener('click', function () { trocaAba('espera'); });
+  $('f-status').addEventListener('change', function (e) { filtro = e.target.value; desenha(); });
+  $('atualizar').addEventListener('click', carrega);
+  carrega();
+})();
+</script>
+</body>
+</html>
