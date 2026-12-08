@@ -59,6 +59,20 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .selo { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #F6E2B8; color: #6B4A12; margin-left: 6px; vertical-align: middle; }
 .selo.ok { background: #E3F1E8; color: #23603C; }
 .selo.ruim { background: #FDF0EE; color: #A33A2E; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; color: var(--texto); font: 500 14px Montserrat, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip[aria-pressed="true"] { border-color: var(--vinho); background: #F6DCD6; color: var(--vinho); font-weight: 600; }
+.chip i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.grupo-t { font: 600 16px Lora, serif; color: var(--vinho); margin: 10px 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grupo-t small { font: 400 12.5px Montserrat, sans-serif; color: var(--suave); }
+.campo textarea { min-height: 76px; border-radius: 10px; border: 1px solid var(--linha); padding: 10px; font: 400 15px Montserrat, sans-serif; color: var(--texto); resize: vertical; }
+.fotos3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fotos3 label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--suave); font-weight: 600; cursor: pointer; }
+.fotos3 .ft { aspect-ratio: 1 / 1; border-radius: 12px; border: 1.5px dashed var(--ouro); background: #FDF7EC center/cover no-repeat; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: #6B4A12; padding: 4px; }
+.fotos3 input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mini { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; color: var(--vinho); font: 600 13px Montserrat, sans-serif; cursor: pointer; }
+.rascunho { opacity: .6; }
+.dica { font-size: 13px; color: var(--suave); font-weight: 400; }
 @media (max-width: 640px) {
   .ficha dl { grid-template-columns: 1fr; }
   .form { grid-template-columns: 1fr; }
@@ -79,6 +93,8 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     <button class="aba" role="tab" id="aba-espera" aria-selected="false">Lista de espera<span class="conta" id="n-espera">0</span></button>
     <button class="aba" role="tab" id="aba-turmas" aria-selected="false">Turmas<span class="conta" id="n-turmas">0</span></button>
     <button class="aba" role="tab" id="aba-mapas" aria-selected="false">Mapas<span class="conta" id="n-mapas">0</span></button>
+    <button class="aba" role="tab" id="aba-ind" aria-selected="false">Indicações</button>
+    <button class="aba" role="tab" id="aba-vid" aria-selected="false">Vídeos</button>
   </div>
   <div id="area-turma" hidden>
     <button class="principal" id="nova-turma" type="button" style="margin-bottom: 14px">+ Turma</button>
@@ -126,7 +142,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 
   function montaFiltro() {
     var s = $('f-status'); s.textContent = '';
-    if (aba === 'turmas' || aba === 'mapas') return;
+    if (aba === 'turmas' || aba === 'mapas' || aba === 'ind' || aba === 'vid') return;
     var ops = [['abertos', 'Em aberto'], ['todos', 'Todos']].concat((dados.status[aba] || []).map(function (k) { return [k, NOMES[k] || k]; }));
     ops.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
     if (!ops.some(function (o) { return o[0] === filtro; })) filtro = 'abertos';
@@ -138,9 +154,11 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     $('n-turmas').textContent = dados.turmas.filter(function (t) { return t.status !== 'encerrada'; }).length;
     $('n-mapas').textContent = (dados.mapas || []).length;
     $('area-turma').hidden = aba !== 'turmas';
-    $('filtro').hidden = aba === 'turmas' || aba === 'mapas';
+    $('filtro').hidden = aba === 'turmas' || aba === 'mapas' || aba === 'ind' || aba === 'vid';
     if (aba === 'turmas') { desenhaTurmas(lista); }
     if (aba === 'mapas') { desenhaMapas(lista); return; }
+    $('filtro').hidden = $('filtro').hidden || aba === 'ind' || aba === 'vid';
+    if (aba === 'ind' || aba === 'vid') { window.__conteudo.desenha(aba, lista, { el: el, aviso: aviso }); return; }
     $('n-pedidos').textContent = dados.pedidos.filter(function (r) { return !FECHADOS[r.status]; }).length;
     $('n-espera').textContent = dados.espera.filter(function (r) { return !FECHADOS[r.status]; }).length;
     if (aba === 'turmas') return;
@@ -319,6 +337,8 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     $('aba-espera').setAttribute('aria-selected', nova === 'espera');
     $('aba-turmas').setAttribute('aria-selected', nova === 'turmas');
     $('aba-mapas').setAttribute('aria-selected', nova === 'mapas');
+    $('aba-ind').setAttribute('aria-selected', nova === 'ind');
+    $('aba-vid').setAttribute('aria-selected', nova === 'vid');
     if (nova !== 'turmas') fechaForm();
     if (dados) { montaFiltro(); desenha(); }
   }
@@ -326,9 +346,298 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
   $('aba-espera').addEventListener('click', function () { trocaAba('espera'); });
   $('aba-turmas').addEventListener('click', function () { trocaAba('turmas'); });
   $('aba-mapas').addEventListener('click', function () { trocaAba('mapas'); });
+  $('aba-ind').addEventListener('click', function () { trocaAba('ind'); });
+  $('aba-vid').addEventListener('click', function () { trocaAba('vid'); });
   $('f-status').addEventListener('change', function (e) { filtro = e.target.value; desenha(); });
   $('atualizar').addEventListener('click', carrega);
   carrega();
+})();
+</script>
+<script>
+// Indicações e Vídeos: cadastro feito pela Lays; o site lê daqui (primeira versão, simples)
+window.__conteudo = (function () {
+  'use strict';
+  var C = null, H = null, lista = null, aba = 'ind', sub = 'produtos', catSel = 0, temaSel = -1, carregando = false;
+  function el(t, c, x) { return H.el(t, c, x); }
+  function bt(t, cls, fn) { var b = el('button', cls || 'mini', t); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function campo(rot, ctl, dica) { var l = el('label', 'campo'); l.appendChild(document.createTextNode(rot)); if (dica) l.appendChild(el('span', 'dica', dica)); l.appendChild(ctl); return l; }
+  function inp(v, ph, max, tipo) { var i = el('input'); i.type = tipo || 'text'; i.value = v || ''; if (ph) i.placeholder = ph; if (max) i.maxLength = max; return i; }
+  function area(v, ph, max) { var i = el('textarea'); i.value = v || ''; if (ph) i.placeholder = ph; if (max) i.maxLength = max; return i; }
+  function sel(ops, v) { var s = el('select'); ops.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); }); s.value = v; return s; }
+  function novoId() { return Math.random().toString(36).slice(2, 10); }
+  var hoje = function () { var d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+
+  function carregar() {
+    carregando = true;
+    return fetch('/painel/api/conteudo', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { C = j; carregando = false; });
+  }
+  function salvar(chave, msg) {
+    return fetch('/painel/api/conteudo', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chave: chave, doc: C[chave] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw 0; C[chave] = j.doc; H.aviso(msg || 'Salvo. Já está no site.'); desenha(); })
+      .catch(function () { H.aviso('Não salvou. Tente de novo.'); });
+  }
+  // foto: reduz no aparelho e manda
+  function mandaFoto(file) {
+    return new Promise(function (ok, nao) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), c = el('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (b) {
+          fetch('/painel/api/foto', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: b }).then(function (r) { return r.json(); }).then(function (j) { j.ok ? ok(j.url) : nao(); }).catch(nao);
+        }, 'image/jpeg', 0.86);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); nao(); };
+      im.src = u;
+    });
+  }
+  function chips(opcoes, valor, multi, onMuda) {
+    var box = el('div', 'chips'), atual = multi ? (valor || []).slice() : valor || '';
+    opcoes.forEach(function (o) {
+      var b = bt('', 'chip'); if (o[2]) { var i = el('i'); i.style.background = o[2]; b.appendChild(i); } b.appendChild(document.createTextNode(o[1]));
+      var on = function () { return multi ? atual.indexOf(o[0]) >= 0 : atual === o[0]; };
+      b.setAttribute('aria-pressed', String(on()));
+      b.addEventListener('click', function () {
+        if (multi) { atual = on() ? atual.filter(function (x) { return x !== o[0]; }) : atual.concat([o[0]]); } else atual = on() ? '' : o[0];
+        Array.prototype.forEach.call(box.children, function (c, i) { c.setAttribute('aria-pressed', String(multi ? atual.indexOf(opcoes[i][0]) >= 0 : atual === opcoes[i][0])); });
+        onMuda(atual);
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+  function subAbas(ops) {
+    var box = el('div', 'chips'); box.style.marginBottom = '12px';
+    ops.forEach(function (o) { var b = bt(o[1], 'chip', function () { sub = o[0]; desenha(); }); b.setAttribute('aria-pressed', String(sub === o[0])); box.appendChild(b); });
+    return box;
+  }
+
+  // ---------- Indicações ----------
+  function desenhaInd() {
+    var I = C.indicacoes;
+    lista.appendChild(subAbas([['produtos', 'Produtos'], ['cupons', 'Cupons'], ['abas', 'Abas e etapas']]));
+    if (sub === 'cupons') return desenhaCupons();
+    if (sub === 'abas') return desenhaAbas('indicacoes');
+    if (!I.cats.length) { lista.appendChild(el('div', 'vazio', 'Crie uma aba primeiro, em "Abas e etapas".')); return; }
+    catSel = Math.min(catSel, I.cats.length - 1);
+    var abas = el('div', 'chips'); abas.style.marginBottom = '8px';
+    I.cats.forEach(function (c, i) { var b = bt(c.nome, 'chip', function () { catSel = i; desenha(); }); b.setAttribute('aria-pressed', String(i === catSel)); abas.appendChild(b); });
+    lista.appendChild(abas);
+    var novo = bt('+ Produto', 'principal', function () { formProduto(null, catSel, 0); }); novo.style.marginBottom = '6px'; lista.appendChild(novo);
+    var cat = I.cats[catSel], total = 0;
+    cat.grupos.forEach(function (g, gi) {
+      var t = el('div', 'grupo-t', (cat.etapas ? (gi + 1) + '. ' : '') + g.nome); t.appendChild(el('small', null, g.produtos.length + (g.produtos.length === 1 ? ' produto' : ' produtos')));
+      lista.appendChild(t);
+      g.produtos.forEach(function (x, xi) {
+        total++;
+        var c = el('div', 'item' + (x.publicado ? '' : ' rascunho'));
+        c.appendChild(el('div', 'nome', x.marca + ' · ' + x.nome));
+        var info = [x.link ? 'Link ok' : 'Sem link (não aparece no site)', x.cupom ? 'Cupom ' + x.cupom : '', x.fotos && x.fotos.length ? x.fotos.length + ' foto(s)' : 'Sem foto', x.publicado ? 'No site' : 'Rascunho'];
+        c.appendChild(el('div', 'info', info.filter(Boolean).join(' · ')));
+        var ac = el('div', 'acoes');
+        ac.appendChild(bt('↑', 'mini', function () { if (xi > 0) { g.produtos.splice(xi - 1, 0, g.produtos.splice(xi, 1)[0]); salvar('indicacoes', 'Ordem salva'); } }));
+        ac.appendChild(bt('Editar', 'mini', function () { formProduto(x, catSel, gi); }));
+        c.appendChild(ac); lista.appendChild(c);
+      });
+    });
+    if (!total) lista.appendChild(el('div', 'vazio', 'Nenhum produto nessa aba ainda. Toque em "+ Produto".'));
+  }
+
+  function formProduto(x, ci, gi) {
+    var I = C.indicacoes, novo = !x;
+    x = JSON.parse(JSON.stringify(x || { id: novoId(), marca: '', nome: '', link: '', cupom: '', desconto: '', preco: '', precoData: '', fotos: [], porque: [], como: [], ficha: [], t: {}, publicado: true }));
+    x.t = x.t || {};
+    lista.textContent = '';
+    var f = el('div', 'ficha');
+    f.appendChild(bt('‹ Voltar', 'aba', function () { desenha(); }));
+    f.appendChild(el('h2', null, novo ? 'Novo produto' : 'Editar produto'));
+    var sCat = sel(I.cats.map(function (c, i) { return [String(i), c.nome]; }), String(ci));
+    var sGr = el('select');
+    function enchGrupos(g) { sGr.textContent = ''; I.cats[+sCat.value].grupos.forEach(function (gr, i) { var o = el('option', null, gr.nome); o.value = String(i); sGr.appendChild(o); }); sGr.value = String(g || 0); }
+    enchGrupos(gi); sCat.addEventListener('change', function () { enchGrupos(0); });
+    var marca = inp(x.marca, 'Ex.: Kohll Beauty', 40), nome = inp(x.nome, 'Ex.: Hydra Glam, hidratante com ácido hialurônico', 120);
+    var link = inp(x.link, 'https://... (o seu link de afiliada)', 600, 'url'), cupom = inp(x.cupom, 'Ex.: MOLINARI10', 30), desc = inp(x.desconto, 'Ex.: 10% de desconto', 40);
+    var preco = inp(x.preco, 'Ex.: R$ 89,90', 20);
+    f.appendChild(campo('Aba', sCat)); f.appendChild(campo('Etapa', sGr));
+    f.appendChild(campo('Marca', marca)); f.appendChild(campo('Nome do produto', nome));
+    f.appendChild(campo('Link de compra', link, 'Sem link, o produto não aparece no site. A loja (Mercado Livre, Amazon, Shein, site da marca...) aparece sozinha.'));
+    f.appendChild(campo('Cupom (se tiver)', cupom)); f.appendChild(campo('O que o cupom dá', desc));
+    f.appendChild(campo('Preço', preco, x.precoData ? 'Visto em ' + x.precoData + '. Ao mudar o preço, a data vira a de hoje.' : 'A data em que você conferiu entra sozinha.'));
+    // fotos
+    var fts = el('div', 'fotos3'), nomesF = ['Frente', 'Textura', 'Na pele'];
+    nomesF.forEach(function (n, i) {
+      var l = el('label'); l.appendChild(document.createTextNode(n));
+      var box = el('div', 'ft', x.fotos[i] ? '' : 'Tocar pra pôr'); if (x.fotos[i]) box.style.backgroundImage = "url('" + x.fotos[i] + "')";
+      var fi = el('input'); fi.type = 'file'; fi.accept = 'image/*';
+      fi.addEventListener('change', function () {
+        var file = fi.files && fi.files[0]; fi.value = ''; if (!file) return;
+        box.textContent = 'Mandando...';
+        mandaFoto(file).then(function (u) { x.fotos[i] = u; x.fotos = x.fotos.filter(Boolean); box.textContent = ''; box.style.backgroundImage = "url('" + u + "')"; }).catch(function () { box.textContent = 'Não foi. Tente de novo.'; });
+      });
+      l.appendChild(box); l.appendChild(fi); fts.appendChild(l);
+    });
+    f.appendChild(campo('Fotos (opcional)', fts, 'A de frente aparece na lista; as três, na página do produto.'));
+    var porque = area((x.porque || []).join('\n'), 'Um motivo por linha (até 3)', 500);
+    var como = area((x.como || []).join('\n'), 'Um passo por linha', 900);
+    var ficha = area((x.ficha || []).map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'), 'Pra quem: Pele seca e mista\nTextura: Gel-creme\nTamanho: 50 g', 900);
+    f.appendChild(campo('Por que eu indico', porque)); f.appendChild(campo('Como usar', como)); f.appendChild(campo('Ficha', ficha, 'Uma linha por item, no formato "Campo: valor". Parte em branco não aparece no site.'));
+    // filtros
+    var ft = el('div'); ft.appendChild(el('h3', null, 'Filtros'));
+    ft.appendChild(el('p', 'dica', 'Marque só o que a marca informa. Pele: deixe sem marcar se serve pra todas.'));
+    C.filtros.indicacoes.forEach(function (g) {
+      var unico = g.k === 'preco';
+      ft.appendChild(el('b', 'dica', g.t));
+      ft.appendChild(chips(g.opc, x.t[g.k], !unico, function (v) { x.t[g.k] = v; }));
+    });
+    ft.appendChild(el('b', 'dica', 'Fragrância'));
+    ft.appendChild(chips([['tem', 'Tem'], ['sem', 'Não tem']], x.t.frag, false, function (v) { x.t.frag = v; }));
+    f.appendChild(ft);
+    var pub = el('label', 'campo'); pub.style.flexDirection = 'row'; pub.style.alignItems = 'center'; var ck = el('input'); ck.type = 'checkbox'; ck.checked = x.publicado !== false; ck.style.width = '22px'; ck.style.height = '22px';
+    pub.appendChild(ck); pub.appendChild(document.createTextNode('Mostrar no site')); f.appendChild(pub);
+    var acoes = el('div', 'acoes'); acoes.style.justifyContent = 'flex-start';
+    var salva = bt(novo ? 'Pôr no site' : 'Salvar', 'principal', function () {
+      if (!marca.value.trim() || !nome.value.trim()) { H.aviso('Falta a marca ou o nome.'); return; }
+      if (link.value.trim() && !/^https:\/\//.test(link.value.trim())) { H.aviso('O link precisa começar com https://'); return; }
+      if (preco.value.trim() !== (x.preco || '')) x.precoData = preco.value.trim() ? hoje() : '';
+      Object.assign(x, { marca: marca.value, nome: nome.value, link: link.value.trim(), cupom: cupom.value, desconto: desc.value, preco: preco.value,
+        porque: porque.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3),
+        como: como.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+        ficha: ficha.value.split('\n').map(function (s) { var i = s.indexOf(':'); return i > 0 ? [s.slice(0, i).trim(), s.slice(i + 1).trim()] : null; }).filter(function (r) { return r && r[0] && r[1]; }),
+        publicado: ck.checked });
+      // tira de onde estava e põe na etapa escolhida
+      I.cats.forEach(function (c) { c.grupos.forEach(function (g) { g.produtos = g.produtos.filter(function (y) { return y.id !== x.id; }); }); });
+      catSel = +sCat.value; I.cats[catSel].grupos[+sGr.value].produtos.push(x);
+      salva.disabled = true; salvar('indicacoes', novo ? 'Produto no site' : 'Produto salvo');
+    });
+    acoes.appendChild(salva);
+    if (!novo) acoes.appendChild(bt('Excluir', 'aba', function () {
+      if (!window.confirm('Excluir "' + x.nome + '"? Não dá pra desfazer.')) return;
+      I.cats.forEach(function (c) { c.grupos.forEach(function (g) { g.produtos = g.produtos.filter(function (y) { return y.id !== x.id; }); }); });
+      salvar('indicacoes', 'Produto excluído');
+    }));
+    f.appendChild(acoes);
+    lista.appendChild(f); window.scrollTo(0, 0);
+  }
+
+  function desenhaCupons() {
+    var I = C.indicacoes;
+    lista.appendChild(bt('+ Cupom', 'principal', function () { formCupom(null); }));
+    if (!I.cupons.length) lista.appendChild(el('div', 'vazio', 'Nenhum cupom ainda.'));
+    I.cupons.forEach(function (c) {
+      var it = el('div', 'item'); it.appendChild(el('div', 'nome', c.marca + ' · ' + c.cod));
+      it.appendChild(el('div', 'info', [c.cat, c.desc, c.validade ? 'Até ' + c.validade.split('-').reverse().join('/') : 'Sem validade', c.link ? 'Com link' : 'Sem link'].filter(Boolean).join(' · ')));
+      var ac = el('div', 'acoes'); ac.appendChild(bt('Editar', 'mini', function () { formCupom(c); })); it.appendChild(ac); lista.appendChild(it);
+    });
+  }
+  function formCupom(c) {
+    var I = C.indicacoes, novo = !c; c = Object.assign({ id: novoId(), marca: '', cat: (I.cats[0] || {}).nome || '', desc: '', cod: '', link: '', validade: '' }, c || {});
+    lista.textContent = '';
+    var f = el('div', 'ficha'); f.appendChild(bt('‹ Voltar', 'aba', function () { desenha(); })); f.appendChild(el('h2', null, novo ? 'Novo cupom' : 'Editar cupom'));
+    var marca = inp(c.marca, 'Ex.: Océane', 40), cod = inp(c.cod, 'Ex.: LAYSMOLINARI', 30), desc = inp(c.desc, 'Ex.: 10% de desconto', 60), link = inp(c.link, 'https://...', 600, 'url'), val = inp(c.validade, '', 10, 'date');
+    var cat = sel(I.cats.map(function (x) { return [x.nome, x.nome]; }), c.cat);
+    [['Marca', marca], ['Código', cod], ['O que dá', desc], ['Aba', cat], ['Link do site da marca', link], ['Válido até (opcional)', val]].forEach(function (r) { f.appendChild(campo(r[0], r[1])); });
+    f.appendChild(el('p', 'dica', 'Cupom vencido some sozinho do site.'));
+    var ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-start';
+    ac.appendChild(bt(novo ? 'Pôr no site' : 'Salvar', 'principal', function () {
+      if (!marca.value.trim() || !cod.value.trim()) { H.aviso('Falta a marca ou o código.'); return; }
+      if (link.value.trim() && !/^https:\/\//.test(link.value.trim())) { H.aviso('O link precisa começar com https://'); return; }
+      Object.assign(c, { marca: marca.value, cod: cod.value, desc: desc.value, cat: cat.value, link: link.value.trim(), validade: val.value });
+      I.cupons = I.cupons.filter(function (y) { return y.id !== c.id; }); I.cupons.push(c); salvar('indicacoes', 'Cupom salvo');
+    }));
+    if (!novo) ac.appendChild(bt('Excluir', 'aba', function () { if (window.confirm('Excluir o cupom ' + c.cod + '?')) { I.cupons = I.cupons.filter(function (y) { return y.id !== c.id; }); salvar('indicacoes', 'Cupom excluído'); } }));
+    f.appendChild(ac); lista.appendChild(f); window.scrollTo(0, 0);
+  }
+
+  // abas e etapas (Indicações) / temas (Vídeos)
+  function desenhaAbas(chave) {
+    var ind = chave === 'indicacoes', D = C[chave];
+    var listaG = ind ? D.cats : [{ nome: 'Temas', etapas: true, grupos: D.temas }];
+    if (ind) lista.appendChild(bt('+ Aba', 'principal', function () { var n = window.prompt('Nome da aba nova (ex.: Necessaires):'); if (n && n.trim()) { D.cats.push({ nome: n.trim(), etapas: false, grupos: [{ nome: n.trim(), porque: '', produtos: [] }] }); salvar(chave, 'Aba criada'); } }));
+    listaG.forEach(function (c, ci) {
+      var box = el('div', 'ficha'); box.style.marginTop = '10px';
+      var h = el('h2', null, c.nome); box.appendChild(h);
+      if (ind) {
+        var ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-start';
+        ac.appendChild(bt('Renomear aba', 'mini', function () { var n = window.prompt('Novo nome da aba:', c.nome); if (n && n.trim()) { c.nome = n.trim(); salvar(chave); } }));
+        ac.appendChild(bt(c.etapas ? 'Mostrar como lista simples' : 'Mostrar por etapas', 'mini', function () { c.etapas = !c.etapas; salvar(chave); }));
+        if (ci > 0) ac.appendChild(bt('↑ Subir', 'mini', function () { D.cats.splice(ci - 1, 0, D.cats.splice(ci, 1)[0]); salvar(chave); }));
+        ac.appendChild(bt('Excluir aba', 'mini', function () { var n = c.grupos.reduce(function (a, g) { return a + g.produtos.length; }, 0); if (n) { H.aviso('Tire os ' + n + ' produtos dessa aba antes.'); return; } if (window.confirm('Excluir a aba ' + c.nome + '?')) { D.cats.splice(ci, 1); salvar(chave); } }));
+        box.appendChild(ac);
+      }
+      c.grupos.forEach(function (g, gi) {
+        var it = el('div', 'item'); var itens = ind ? g.produtos : g.videos;
+        it.appendChild(el('div', 'nome', (gi + 1) + '. ' + g.nome));
+        it.appendChild(el('div', 'info', (g.porque || 'Sem o porquê') + ' · ' + itens.length + (ind ? ' produto(s)' : ' vídeo(s)') + (!ind && g.etapa ? ' · Etapa das Indicações: ' + g.etapa : '')));
+        var ac2 = el('div', 'acoes');
+        if (gi > 0) ac2.appendChild(bt('↑', 'mini', function () { c.grupos.splice(gi - 1, 0, c.grupos.splice(gi, 1)[0]); salvar(chave); }));
+        ac2.appendChild(bt('Editar', 'mini', function () {
+          var n = window.prompt('Nome:', g.nome); if (n === null) return;
+          var pq = window.prompt('O porquê (uma frase curta):', g.porque || ''); if (pq === null) return;
+          g.nome = n.trim() || g.nome; g.porque = pq.trim();
+          if (!ind) { var et = window.prompt('Etapa das Indicações ligada a esse tema (o nome igual, ou deixe vazio):', g.etapa || ''); if (et !== null) g.etapa = et.trim(); }
+          salvar(chave);
+        }));
+        ac2.appendChild(bt('Excluir', 'mini', function () { if (itens.length) { H.aviso('Tire os itens daqui antes.'); return; } if (window.confirm('Excluir ' + g.nome + '?')) { c.grupos.splice(gi, 1); salvar(chave); } }));
+        it.appendChild(ac2); box.appendChild(it);
+      });
+      box.appendChild(bt(ind ? '+ Etapa' : '+ Tema', 'aba', function () {
+        var n = window.prompt(ind ? 'Nome da etapa nova:' : 'Nome do tema novo:'); if (!n || !n.trim()) return;
+        var g = ind ? { nome: n.trim(), porque: '', produtos: [] } : { nome: n.trim(), etapa: '', porque: '', videos: [] };
+        c.grupos.push(g); salvar(chave);
+      }));
+      lista.appendChild(box);
+    });
+  }
+
+  // ---------- Vídeos ----------
+  function desenhaVid() {
+    var V = C.videos;
+    lista.appendChild(subAbas([['produtos', 'Vídeos'], ['abas', 'Temas']]));
+    if (sub === 'abas') return desenhaAbas('videos');
+    if (!V.temas.length) { lista.appendChild(el('div', 'vazio', 'Crie um tema primeiro, em "Temas".')); return; }
+    lista.appendChild(bt('+ Vídeo', 'principal', function () { formVideo(null, 0); }));
+    V.temas.forEach(function (t, ti) {
+      var h = el('div', 'grupo-t', t.nome); h.appendChild(el('small', null, t.videos.length + (t.videos.length === 1 ? ' vídeo' : ' vídeos'))); lista.appendChild(h);
+      t.videos.forEach(function (v, vi) {
+        var it = el('div', 'item' + (v.publicado ? '' : ' rascunho'));
+        it.appendChild(el('div', 'nome', v.titulo)); it.appendChild(el('div', 'info', [v.plat, v.publicado ? 'No site' : 'Rascunho', v.porque].filter(Boolean).join(' · ')));
+        var ac = el('div', 'acoes');
+        ac.appendChild(bt('↑', 'mini', function () { if (vi > 0) { t.videos.splice(vi - 1, 0, t.videos.splice(vi, 1)[0]); salvar('videos', 'Ordem salva'); } }));
+        ac.appendChild(bt('Editar', 'mini', function () { formVideo(v, ti); })); it.appendChild(ac); lista.appendChild(it);
+      });
+    });
+  }
+  function formVideo(v, ti) {
+    var V = C.videos, novo = !v;
+    v = JSON.parse(JSON.stringify(v || { id: novoId(), titulo: '', porque: '', link: '', capa: '', t: {}, publicado: true })); v.t = v.t || {};
+    lista.textContent = '';
+    var f = el('div', 'ficha'); f.appendChild(bt('‹ Voltar', 'aba', function () { desenha(); })); f.appendChild(el('h2', null, novo ? 'Novo vídeo' : 'Editar vídeo'));
+    var tema = sel(V.temas.map(function (t, i) { return [String(i), t.nome]; }), String(ti));
+    var link = inp(v.link, 'https://www.instagram.com/reel/...', 600, 'url'), tit = inp(v.titulo, 'Ex.: Por que hidratar antes da base', 90), pq = inp(v.porque, 'Ex.: Pele com sede puxa a base e a make craquela.', 140);
+    [['Tema', tema], ['Link do vídeo (Instagram ou YouTube)', link], ['Título', tit], ['O porquê, em uma frase', pq]].forEach(function (r) { f.appendChild(campo(r[0], r[1])); });
+    var ft = el('div'); ft.appendChild(el('h3', null, 'Filtros')); ft.appendChild(el('p', 'dica', 'Marque só o que o vídeo trata. Sem marcar, serve pra todas.'));
+    C.filtros.videos.forEach(function (g) { var unico = g.k === 'nivel'; ft.appendChild(el('b', 'dica', g.t)); ft.appendChild(chips(g.opc, v.t[g.k], !unico, function (x) { v.t[g.k] = x; })); });
+    f.appendChild(ft);
+    var pub = el('label', 'campo'); pub.style.flexDirection = 'row'; pub.style.alignItems = 'center'; var ck = el('input'); ck.type = 'checkbox'; ck.checked = v.publicado !== false; ck.style.width = '22px'; ck.style.height = '22px'; pub.appendChild(ck); pub.appendChild(document.createTextNode('Mostrar no site')); f.appendChild(pub);
+    var ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-start';
+    ac.appendChild(bt(novo ? 'Pôr no site' : 'Salvar', 'principal', function () {
+      if (!tit.value.trim()) { H.aviso('Falta o título.'); return; }
+      if (!/^https:\/\//.test(link.value.trim())) { H.aviso('Cole o link do vídeo, começando com https://'); return; }
+      Object.assign(v, { titulo: tit.value, porque: pq.value, link: link.value.trim(), publicado: ck.checked });
+      V.temas.forEach(function (t) { t.videos = t.videos.filter(function (y) { return y.id !== v.id; }); });
+      V.temas[+tema.value].videos.push(v); salvar('videos', novo ? 'Vídeo no site' : 'Vídeo salvo');
+    }));
+    if (!novo) ac.appendChild(bt('Excluir', 'aba', function () { if (window.confirm('Excluir "' + v.titulo + '"?')) { V.temas.forEach(function (t) { t.videos = t.videos.filter(function (y) { return y.id !== v.id; }); }); salvar('videos', 'Vídeo excluído'); } }));
+    f.appendChild(ac); lista.appendChild(f); window.scrollTo(0, 0);
+  }
+
+  function desenha() {
+    lista.textContent = '';
+    if (!C) { lista.appendChild(el('div', 'vazio', 'Carregando…')); if (!carregando) carregar().then(desenha).catch(function () { lista.textContent = ''; lista.appendChild(el('div', 'erro', 'Não consegui carregar.')); }); return; }
+    if (aba === 'ind') desenhaInd(); else desenhaVid();
+  }
+  return { desenha: function (a, l, h) { if (a !== aba) sub = 'produtos'; aba = a; lista = l; H = h; desenha(); } };
 })();
 </script>
 </body>

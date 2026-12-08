@@ -8,6 +8,7 @@ import { confereAcesso } from './acesso.js';
 import PAINEL from './painel.html';
 import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
+import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -27,6 +28,7 @@ const TABELAS = [
      vagas INTEGER, preco TEXT, status TEXT NOT NULL DEFAULT 'aberta')`,
   TABELA_MAPAS,
   ...TABELAS_CONTA,
+  TABELA_CONTEUDO,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
@@ -41,6 +43,7 @@ const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const soDigitos = (v) => texto(v, 30).replace(/\D/g, '');
 
 async function api(request, env, url) {
+  if (url.pathname === '/api/conteudo' && request.method === 'GET') { await preparaBanco(env.DB); return apiConteudoPublico(env); }
   if (url.pathname === '/api/conta' || url.pathname.startsWith('/api/conta/')) { await preparaBanco(env.DB); return apiConta(request, env, url); }
   if (url.pathname === '/api/mapa' || url.pathname.startsWith('/api/mapa/')) return apiMapa(request, env, url, null, () => preparaBanco(env.DB));
   if (url.pathname === '/api/turma' && request.method === 'GET') {
@@ -174,6 +177,10 @@ async function painel(request, env, url) {
     }
     return json({ ok: false, erro: 'rota' }, 404);
   }
+  if (p === '/painel/api/conteudo' || p === '/painel/api/foto') {
+    const r = await apiConteudoPainel(request, env, url);
+    if (r) return r;
+  }
   if (p === '/painel/api/turma' && request.method === 'POST') {
     let d;
     try { d = await request.json(); } catch (e) { return json({ ok: false, erro: 'formato' }, 400); }
@@ -205,6 +212,7 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       try { return await api(request, env, url); } catch (e) { console.error(e); return json({ ok: false, erro: 'servidor' }, 500); }
     }
+    if (url.pathname.startsWith('/img/')) return imagemPublica(env, url);
     const previa = url.hostname.endsWith('.workers.dev') || env.PREVIA === '1';
     const arquivo = /\.[a-z0-9]+$/i.test(url.pathname);
     if (!previa) {

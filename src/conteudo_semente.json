@@ -1,0 +1,517 @@
+{
+ "semente": {
+  "indicacoes": {
+   "cats": [
+    {
+     "nome": "Maquiagem",
+     "etapas": true,
+     "grupos": [
+      {
+       "nome": "Preparo de pele",
+       "porque": "Pele hidratada segura a make e não deixa craquelar.",
+       "produtos": []
+      },
+      {
+       "nome": "Primer",
+       "porque": "Ajusta a textura: desfoca os poros ou dá glow, conforme a sua pele.",
+       "produtos": []
+      },
+      {
+       "nome": "Blindagem",
+       "porque": "A camada que faz a make durar o dia todo sem derreter.",
+       "produtos": []
+      },
+      {
+       "nome": "Correção",
+       "porque": "Cor neutraliza cor: olheira, vermelhidão e manchas somem antes da base.",
+       "produtos": []
+      },
+      {
+       "nome": "Base",
+       "porque": "Uniformiza sem cara de máscara. Aqui, menos é mais.",
+       "produtos": []
+      },
+      {
+       "nome": "Cremosos",
+       "porque": "Contorno e blush cremosos dão acabamento de pele, não de pó.",
+       "produtos": []
+      },
+      {
+       "nome": "Pós",
+       "porque": "Sela o que é cremoso e controla o brilho.",
+       "produtos": []
+      },
+      {
+       "nome": "Olhos",
+       "porque": "Sombra, lápis e o esfumado que valoriza o formato do seu olho.",
+       "produtos": []
+      },
+      {
+       "nome": "Sobrancelha",
+       "porque": "A moldura do rosto: penteada e no lugar.",
+       "produtos": []
+      },
+      {
+       "nome": "Finalização",
+       "porque": "Fixa tudo e tira aquele aspecto de pó.",
+       "produtos": []
+      },
+      {
+       "nome": "Pincéis",
+       "porque": "Ferramenta certa é metade do caminho andado.",
+       "produtos": []
+      }
+     ]
+    },
+    {
+     "nome": "Moda fitness",
+     "etapas": false,
+     "grupos": [
+      {
+       "nome": "Moda fitness",
+       "porque": "As marcas que eu uso pra treinar.",
+       "produtos": []
+      }
+     ]
+    }
+   ],
+   "cupons": [
+    {
+     "marca": "Océane",
+     "cat": "Maquiagem",
+     "desc": "10% de desconto",
+     "cod": "LAYSMOLINARI",
+     "id": "c1"
+    },
+    {
+     "marca": "Maria Margarida",
+     "cat": "Maquiagem",
+     "desc": "10% de desconto",
+     "cod": "laysmolinari",
+     "id": "c2"
+    },
+    {
+     "marca": "Braé",
+     "cat": "Maquiagem",
+     "desc": "5% de desconto",
+     "cod": "LAYSMOLINARI",
+     "id": "c3"
+    },
+    {
+     "marca": "Kohll Beauty",
+     "cat": "Maquiagem",
+     "desc": "Desconto no site",
+     "cod": "MOLINARI10",
+     "id": "c4"
+    },
+    {
+     "marca": "Souu Beauty",
+     "cat": "Maquiagem",
+     "desc": "Desconto no site",
+     "cod": "SOUULAYS",
+     "id": "c5"
+    },
+    {
+     "marca": "Kaisan",
+     "cat": "Moda fitness",
+     "desc": "Desconto no site",
+     "cod": "laysmolinari",
+     "id": "c6"
+    },
+    {
+     "marca": "Mareô",
+     "cat": "Moda fitness",
+     "desc": "Desconto no site",
+     "cod": "laysmolinari",
+     "id": "c7"
+    }
+   ]
+  },
+  "videos": {
+   "temas": [
+    {
+     "nome": "Preparação de pele",
+     "etapa": "Preparo de pele",
+     "porque": "Pele hidratada segura a make e não deixa craquelar.",
+     "videos": []
+    },
+    {
+     "nome": "Primer",
+     "etapa": "Primer",
+     "porque": "Ajusta a textura: desfoca os poros ou dá glow, conforme a sua pele.",
+     "videos": []
+    },
+    {
+     "nome": "Blindagem",
+     "etapa": "Blindagem",
+     "porque": "A camada que faz a make durar o dia todo sem derreter.",
+     "videos": []
+    },
+    {
+     "nome": "Olheiras e manchas",
+     "etapa": "Correção",
+     "porque": "Cor neutraliza cor: olheira, vermelhidão e manchas somem antes da base.",
+     "videos": []
+    },
+    {
+     "nome": "Base",
+     "etapa": "Base",
+     "porque": "Uniformiza sem cara de máscara. Aqui, menos é mais.",
+     "videos": []
+    },
+    {
+     "nome": "Contorno e blush",
+     "etapa": "Cremosos",
+     "porque": "Contorno e blush cremosos dão acabamento de pele, não de pó.",
+     "videos": []
+    },
+    {
+     "nome": "Pó",
+     "etapa": "Pós",
+     "porque": "Sela o que é cremoso e controla o brilho.",
+     "videos": []
+    },
+    {
+     "nome": "Olhos",
+     "etapa": "Olhos",
+     "porque": "Sombra, lápis e o esfumado que valoriza o formato do seu olho.",
+     "videos": []
+    },
+    {
+     "nome": "Sobrancelha",
+     "etapa": "Sobrancelha",
+     "porque": "A moldura do rosto: penteada e no lugar.",
+     "videos": []
+    },
+    {
+     "nome": "Finalização",
+     "etapa": "Finalização",
+     "porque": "Fixa tudo e tira aquele aspecto de pó.",
+     "videos": []
+    },
+    {
+     "nome": "Pincéis",
+     "etapa": "Pincéis",
+     "porque": "Ferramenta certa é metade do caminho andado.",
+     "videos": []
+    },
+    {
+     "nome": "Make completa",
+     "etapa": "",
+     "porque": "A make inteira, na ordem certa e com o porquê de cada passo.",
+     "videos": []
+    }
+   ]
+  }
+ },
+ "filtros": {
+  "indicacoes": [
+   {
+    "k": "pele",
+    "t": "Tipo de pele",
+    "opc": [
+     [
+      "oleosa",
+      "Oleosa"
+     ],
+     [
+      "mista",
+      "Mista"
+     ],
+     [
+      "seca",
+      "Seca"
+     ],
+     [
+      "normal",
+      "Normal"
+     ]
+    ]
+   },
+   {
+    "k": "subtom",
+    "t": "Subtom",
+    "opc": [
+     [
+      "quente",
+      "Quente"
+     ],
+     [
+      "frio",
+      "Frio"
+     ],
+     [
+      "neutro",
+      "Neutro"
+     ],
+     [
+      "oliva",
+      "Oliva"
+     ]
+    ]
+   },
+   {
+    "k": "cor",
+    "t": "Cor",
+    "opc": [
+     [
+      "pessego",
+      "Pêssego",
+      "#E9A07E"
+     ],
+     [
+      "coral",
+      "Coral",
+      "#E4765E"
+     ],
+     [
+      "terracota",
+      "Terracota",
+      "#B35A40"
+     ],
+     [
+      "rosado",
+      "Rosado",
+      "#D88C98"
+     ],
+     [
+      "nude",
+      "Nude",
+      "#D9B59A"
+     ],
+     [
+      "marrom",
+      "Marrom",
+      "#7A4E30"
+     ],
+     [
+      "vinho",
+      "Vinho",
+      "#7A2633"
+     ],
+     [
+      "dourado",
+      "Dourado",
+      "#C9A25B"
+     ]
+    ]
+   },
+   {
+    "k": "acab",
+    "t": "Acabamento",
+    "opc": [
+     [
+      "matte",
+      "Matte"
+     ],
+     [
+      "natural",
+      "Natural"
+     ],
+     [
+      "glow",
+      "Glow"
+     ]
+    ]
+   },
+   {
+    "k": "cob",
+    "t": "Cobertura",
+    "opc": [
+     [
+      "leve",
+      "Leve"
+     ],
+     [
+      "media",
+      "Média"
+     ],
+     [
+      "alta",
+      "Alta"
+     ]
+    ]
+   },
+   {
+    "k": "preco",
+    "t": "Preço",
+    "opc": [
+     [
+      "ate50",
+      "Até R$ 50"
+     ],
+     [
+      "50a100",
+      "R$ 50 a 100"
+     ],
+     [
+      "mais100",
+      "Acima de R$ 100"
+     ]
+    ]
+   },
+   {
+    "k": "cuid",
+    "t": "Cuidados",
+    "opc": [
+     [
+      "sensivel",
+      "Pele sensível"
+     ],
+     [
+      "semfrag",
+      "Sem fragrância"
+     ],
+     [
+      "acne",
+      "Tendência à acne"
+     ]
+    ]
+   }
+  ],
+  "videos": [
+   {
+    "k": "olho",
+    "t": "Formato do olho",
+    "opc": [
+     [
+      "amendoado",
+      "Amendoado"
+     ],
+     [
+      "redondo",
+      "Redondo"
+     ],
+     [
+      "caido",
+      "Caído"
+     ],
+     [
+      "puxado",
+      "Puxado"
+     ],
+     [
+      "encapuzado",
+      "Encapuzado"
+     ],
+     [
+      "profundo",
+      "Profundo"
+     ],
+     [
+      "saliente",
+      "Saliente"
+     ],
+     [
+      "sem_dobra",
+      "Sem dobra"
+     ],
+     [
+      "juntos",
+      "Juntos"
+     ],
+     [
+      "separados",
+      "Separados"
+     ]
+    ]
+   },
+   {
+    "k": "rosto",
+    "t": "Formato do rosto",
+    "opc": [
+     [
+      "oval",
+      "Oval"
+     ],
+     [
+      "redondo",
+      "Redondo"
+     ],
+     [
+      "quadrado",
+      "Quadrado"
+     ],
+     [
+      "alongado",
+      "Alongado"
+     ],
+     [
+      "coracao",
+      "Coração"
+     ],
+     [
+      "triangular",
+      "Triangular"
+     ],
+     [
+      "triangulo",
+      "Triângulo invertido"
+     ],
+     [
+      "diamante",
+      "Diamante"
+     ]
+    ]
+   },
+   {
+    "k": "pele",
+    "t": "Tipo de pele",
+    "opc": [
+     [
+      "oleosa",
+      "Oleosa"
+     ],
+     [
+      "mista",
+      "Mista"
+     ],
+     [
+      "seca",
+      "Seca"
+     ],
+     [
+      "normal",
+      "Normal"
+     ]
+    ]
+   },
+   {
+    "k": "nivel",
+    "t": "Nível",
+    "opc": [
+     [
+      "iniciante",
+      "Iniciante"
+     ],
+     [
+      "intermediario",
+      "Intermediário"
+     ],
+     [
+      "avancado",
+      "Avançado"
+     ]
+    ]
+   },
+   {
+    "k": "ocasiao",
+    "t": "Ocasião",
+    "opc": [
+     [
+      "dia",
+      "Dia a dia"
+     ],
+     [
+      "trabalho",
+      "Trabalho"
+     ],
+     [
+      "festa",
+      "Festa"
+     ]
+    ]
+   }
+  ]
+ }
+}
