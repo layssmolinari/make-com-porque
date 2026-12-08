@@ -1,6 +1,6 @@
 // Mapa do Meu Rosto: recebe o questionário e as fotos, guarda (D1 + R2), pede a análise ao Claude
 // e devolve o resultado. As fotos ficam no R2 (pasta privada) e são apagadas 90 dias depois.
-import { PROMPT, normaliza } from './mapa_prompt.js';
+import { PROMPT, normaliza, FORMATOS, PELES } from './mapa_prompt.js';
 
 export const MODELO = 'claude-sonnet-5-5';
 const DIAS_FOTOS = 90;
@@ -56,6 +56,21 @@ function respostasTexto(r) {
   return Object.entries(PERGUNTAS).map(([id, q]) => q.l + ': ' + (Array.isArray(r[id]) ? r[id].join('; ') : r[id] || '-')).join('\n');
 }
 
+// formato da resposta, garantido pela API (structured outputs)
+const S = { type: 'string' };
+const obj = (props) => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
+const ESQUEMA = obj({
+  rosto_encontrado: { type: 'boolean' },
+  aluna: S,
+  rosto: obj({ formato: { type: 'string', enum: FORMATOS }, explicacao: S }),
+  olhos: obj({ formato: S, explicacao: S, sombra: S }),
+  pele: obj({ tipo: { type: 'string', enum: PELES }, explicacao: S }),
+  aplicacao: obj({ contorno: S, blush: S, iluminador: S }),
+  tecnica: { type: 'array', items: S },
+  aviso_foto: S,
+  para_lays: obj({ o_que_ela_acha: S, observacoes: { type: 'array', items: S } }),
+});
+
 async function analisa(env, m, imagens) {
   if (!env.ANTHROPIC_API_KEY) throw new Error('sem_chave');
   const poses = JSON.parse(m.fotos);
@@ -67,17 +82,18 @@ async function analisa(env, m, imagens) {
     const r = await fetch(env.MAPA_API || 'https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.MAPA_MODELO || MODELO, max_tokens: 2500, system: PROMPT, messages: [{ role: 'user', content: conteudo }] }),
+      body: JSON.stringify({ model: env.MAPA_MODELO || MODELO, max_tokens: 4000, system: PROMPT, messages: [{ role: 'user', content: conteudo }],
+        output_config: { format: { type: 'json_schema', schema: ESQUEMA } } }),
     });
     if (!r.ok) { ultimo = 'api ' + r.status + ' ' + (await r.text()).slice(0, 300); if (r.status >= 500 || r.status === 429) continue; break; }
     const d = await r.json();
     const texto = (d.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
     const i = texto.indexOf('{'), j = texto.lastIndexOf('}');
     try {
-      const obj = JSON.parse(texto.slice(i, j + 1));
-      if (obj.erro === 'sem_rosto') return { semRosto: true };
-      return { analise: normaliza(obj), uso: d.usage || null };
-    } catch (e) { ultimo = 'json'; }
+      const o = JSON.parse(texto.slice(i, j + 1));
+      if (o.erro === 'sem_rosto' || o.rosto_encontrado === false) return { semRosto: true };
+      return { analise: normaliza(o), uso: d.usage || null };
+    } catch (e) { ultimo = 'json (' + (d.stop_reason || '') + '): ' + texto.slice(0, 220); }
   }
   throw new Error(ultimo || 'analise');
 }

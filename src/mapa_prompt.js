@@ -51,7 +51,7 @@ As fotos vêm do scan do rosto (frente, lado direito, lado esquerdo, perfil e cl
 - Formato do rosto, contorno, blush e iluminador: foto de frente, conferida com as de lado.
 - Formato dos olhos e técnica de sombra: close dos olhos.
 - Avalie luz, ângulo, maquiagem, óculos e cabelo no rosto. Se algo atrapalhar, faça a análise mesmo assim, escolha a opção mais provável e avise em para_lays; se puder mudar o resultado, preencha aviso_foto.
-- Se as imagens não mostrarem um rosto humano real, responda {"erro": "sem_rosto"} e nada mais.
+- Se as imagens não mostrarem um rosto humano real, responda com "rosto_encontrado": false (os outros campos podem ir com qualquer valor). Se mostrarem, "rosto_encontrado": true.
 
 === VOCABULÁRIO FECHADO (use exatamente estas palavras) ===
 FORMATO DO ROSTO (escolha 1): ${FORMATOS.join(' | ')}
@@ -87,6 +87,7 @@ tecnica: exatamente 4 passos, cada um com 25 a 60
 === SAÍDA ===
 Responda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois:
 {
+ "rosto_encontrado": true,
  "aluna": "",
  "rosto": {"formato": "", "explicacao": ""},
  "olhos": {"formato": "", "explicacao": "", "sombra": ""},
