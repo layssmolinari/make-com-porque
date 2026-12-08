@@ -277,17 +277,133 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
   .fin-stat b { font-size: 18px; }
   .fin-grande { font-size: 22px; }
 }
+/* hoje e agenda */
+.hj { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hj-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.hj-cab small { font-size: 13px; color: var(--suave); }
+.hj-cab h2 { margin: 2px 0 0; font: 600 24px/1.2 Merriweather, serif; color: var(--vinho); }
+.hj-sec { display: flex; flex-direction: column; gap: 10px; }
+.hj-sec-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
+.hj-sec-cab h3 { margin: 0; font: 600 18px/1.3 Merriweather, serif; color: var(--vinho); }
+.hj-sec-cab small { font-size: 12.5px; color: var(--suave); }
+.hj-quads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hj-quad { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--texto); cursor: pointer; min-width: 0; }
+.hj-area { font: 700 12px Montserrat, sans-serif; letter-spacing: .02em; }
+.hj-n { font: 700 28px/1.15 Montserrat, sans-serif; }
+.hj-t { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.hj-o { font-size: 12.5px; color: var(--suave); line-height: 1.4; }
+.hj-acao { margin-top: auto; padding-top: 6px; font-weight: 600; font-size: 13px; color: var(--vinho); }
+.hj-emdia { background: var(--cartao); border: 1px dashed var(--linha); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 2px; align-items: center; text-align: center; color: var(--suave); }
+.hj-script { font: 400 32px/1.25 Waterfall, cursive; color: #8A6623; }
+.hj-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; align-items: start; }
+.hj-turma-cab { display: flex; gap: 14px; align-items: center; }
+.hj-dias { width: 72px; height: 72px; border-radius: 50%; background: #F6DCD6; color: var(--vinho); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; }
+.hj-dias b { font: 700 26px/1 Montserrat, sans-serif; }
+.hj-dias span { font-size: 12px; }
+.hj-turma-cab small { font-size: 12.5px; color: var(--suave); display: block; }
+.hj-turma-nome { display: block; font: 600 17px/1.3 Merriweather, serif; color: var(--texto); }
+.hj-barra { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.hj-barra .t { height: 8px; border-radius: 999px; background: #F6E9E2; overflow: hidden; }
+.hj-barra .t i { display: block; height: 100%; background: var(--vinho); border-radius: 999px; }
+.hj-lembrar { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--linha); padding-top: 10px; }
+.hj-lembrar .fin-kv { align-items: center; }
+.hj-semana { display: none; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.hj-dia { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; min-height: 64px; border-radius: 12px; border: 1px solid var(--linha); background: #fff; color: var(--texto); font: inherit; cursor: pointer; min-width: 0; }
+.hj-dia small { font-size: 12px; color: var(--suave); }
+.hj-dia b { font: 700 16px Montserrat, sans-serif; }
+.hj-dia[aria-selected="true"] { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+.hj-dia[aria-selected="true"] small { color: #fff; }
+.hj-dia.hoje:not([aria-selected="true"]) { border: 2px solid var(--vinho); }
+.hj-dots { display: flex; gap: 3px; min-height: 6px; }
+.hj-dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+.hj-dia-lista { display: none; flex-direction: column; gap: 6px; }
+.hj-dia-tit { font: 600 14px Montserrat, sans-serif; }
+.hj-colunas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.hj-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; border: 1px solid #F1E6DD; border-radius: 10px; padding: 6px; background: #FFFDFB; min-height: 120px; }
+.hj-col.hoje { border: 2px solid var(--vinho); }
+.hj-col-cab { display: flex; gap: 4px; align-items: baseline; }
+.hj-col-cab small { font-size: 12px; color: var(--suave); }
+.hj-col-cab b { font: 700 14px Montserrat, sans-serif; }
+.hj-livre { font-size: 12px; color: var(--suave); }
+.hj-coisa { display: flex; gap: 6px; align-items: flex-start; text-align: left; border: 0; background: none; padding: 2px 0; font: 500 12.5px/1.35 Montserrat, sans-serif; color: var(--texto); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.hj-coisa i { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 5px; display: block; }
+.hj-coisa > span { min-width: 0; display: flex; flex-direction: column; }
+.hj-coisa small { font-size: 12px; color: var(--suave); }
+.hj-coisa.feito { opacity: .55; text-decoration: line-through; }
+.hj-coisa.atras > span { color: #A33A2E; }
+.hj-dia-lista .hj-coisa { font-size: 14px; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 12px; background: #fff; min-height: 44px; }
+.hj-atras { border-color: #A33A2E; color: #A33A2E; }
+.hj-cel { display: none; }
+.hj-notas { margin: 0; font: 600 16px Montserrat, sans-serif; }
+.ag-nav { display: flex; align-items: center; gap: 10px; }
+.ag-nav b { font: 600 18px Merriweather, serif; color: var(--vinho); min-width: 170px; text-align: center; }
+.ag-seta { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1.5px solid var(--linha); background: #fff; color: var(--vinho); font-size: 22px; line-height: 1; cursor: pointer; }
+.ag-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; align-items: start; }
+.ag-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ag-sem { font-size: 12px; font-weight: 600; color: var(--suave); text-align: center; padding: 4px 0; }
+.ag-cel-d { min-height: 96px; border: 1px solid var(--linha); border-radius: 10px; background: #FFFDFB; padding: 4px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; font: inherit; color: var(--texto); cursor: pointer; min-width: 0; overflow: hidden; }
+.ag-cel-d > b { font: 600 13px Montserrat, sans-serif; align-self: flex-start; padding: 0 4px; }
+.ag-cel-d.fora { background: #F7EEE7; color: var(--suave); }
+.ag-cel-d.hoje > b { color: #fff; background: var(--vinho); border-radius: 999px; padding: 0 7px; }
+.ag-cel-d.sel { border: 2px solid var(--vinho); }
+.ag-cel-d small { font-size: 12px; color: var(--suave); padding: 0 2px; }
+.ag-chip { font-size: 12px; line-height: 1.35; border-radius: 6px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-chip.t-turma, .ag-tag.t-turma { background: #F6DCD6; color: #6E1E2C; }
+.ag-chip.t-dinheiro, .ag-tag.t-dinheiro { background: #E3F1E8; color: #23603C; }
+.ag-chip.t-lembrete, .ag-tag.t-lembrete { background: #FDF3E1; color: #6B4A12; }
+.ag-chip.t-compromisso, .ag-tag.t-compromisso { background: #FBE7E3; color: #8C3B33; }
+.ag-chip.feito { opacity: .55; text-decoration: line-through; }
+.ag-chip.atras { box-shadow: inset 3px 0 0 #A33A2E; }
+.ag-dia { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ag-dia-cab { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.ag-dia-cab b { font: 600 15px/1.3 Merriweather, serif; color: var(--vinho); display: block; }
+.ag-dia-cab small { font-size: 12.5px; color: var(--suave); }
+.ag-dia-cab .aba { flex: none; }
+.ag-item { border: 1px solid var(--linha); border-left: 4px solid #B5A19C; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: #fff; min-width: 0; }
+.ag-item.t-turma { border-left-color: #8C2838; }
+.ag-item.t-dinheiro { border-left-color: #23603C; }
+.ag-item.t-lembrete { border-left-color: #C49E57; }
+.ag-item.t-compromisso { border-left-color: #D98F86; }
+.ag-item.feito .ag-t, .ag-item.feito .ag-v { text-decoration: line-through; opacity: .6; }
+.ag-item.atras { background: #FFF8F6; }
+.ag-item-cab { display: flex; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
+.ag-tag { font: 700 12px Montserrat, sans-serif; padding: 1px 8px; border-radius: 999px; }
+.ag-item-cab small { font-size: 12px; color: var(--suave); }
+.ag-item-cab .ag-venc { color: #A33A2E; font-weight: 600; }
+.ag-item-cab .ag-ok { color: #23603C; font-weight: 600; }
+.ag-t { font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere; }
+.ag-v { font-weight: 700; }
+.mini.ag-apagar { border-color: #A33A2E; color: #A33A2E; }
+.ag-atras-tit { font: 600 14px Montserrat, sans-serif; color: #A33A2E; margin-top: 4px; }
+.ag-link { background: none; border: 0; padding: 0; color: var(--vinho); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.ag-cel { display: none; }
+@media (max-width: 1100px) { .ag-corpo { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .hj-quads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hj-2 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .hj-colunas { display: none; }
+  .hj-semana { display: grid; }
+  .hj-dia-lista { display: flex; }
+  .hj-pc { display: none; }
+  .hj-cel { display: inline; }
+  .ag-pc { display: none !important; }
+  .ag-nav.ag-cel { display: flex; }
+  p.ag-cel { display: block; }
+  .hj-semana.ag-cel { display: grid; }
+  .ag-nav b { min-width: 0; flex: 1; font-size: 16px; }
+  .hj-n { font-size: 24px; }
+}
 </style>
 </head>
 <body>
 <header class="ph">
-  <img class="ph-logo" src="/marca/logo-144.png" alt="" width="42" height="42"><div class="ph-tit"><span class="marca" aria-hidden="true">Make com Porquê</span><h1 id="secTit">Pedidos de vaga</h1></div>
+  <img class="ph-logo" src="/marca/logo-144.png" alt="" width="42" height="42"><div class="ph-tit"><span class="marca" aria-hidden="true">Make com Porquê</span><h1 id="secTit">Hoje</h1></div>
   <button type="button" class="ph-abre" id="phAbre" aria-label="Abrir o menu do painel" aria-expanded="false" aria-controls="phMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="ph-badge" id="phTotal" hidden></span></button>
 </header>
 <div class="ph-veu" id="phMenu">
   <nav class="ph-folha" aria-label="Seções do painel">
     <div class="ph-folha-topo"><b>Painel da Lays</b><button type="button" class="ph-abre" id="phFecha" aria-label="Fechar o menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <button type="button" class="ph-item" id="aba-pedidos" data-tit="Pedidos de vaga" aria-current="page">Pedidos de vaga<span class="ph-n" id="n-pedidos" hidden></span></button>
+    <button type="button" class="ph-item" id="aba-hoje" data-tit="Hoje" aria-current="page">Hoje</button>
+    <button type="button" class="ph-item" id="aba-pedidos" data-tit="Pedidos de vaga">Pedidos de vaga<span class="ph-n" id="n-pedidos" hidden></span></button>
     <button type="button" class="ph-item" id="aba-espera" data-tit="Lista de espera">Lista de espera<span class="ph-n" id="n-espera" hidden></span></button>
     <button type="button" class="ph-item" id="aba-turmas" data-tit="Turmas">Turmas<span class="ph-n" id="n-turmas" hidden></span></button>
     <button type="button" class="ph-item" id="aba-fin" data-tit="Financeiro">Financeiro</button>
@@ -340,7 +456,7 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
   function codDe(data) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data || ''); if (!m) return null; var wd = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay(); return { cod: ABREV[wd] + m[3] + m[2], nome: 'Turma de ' + SEMANA[wd] + ', ' + Number(m[3]) + '/' + Number(m[2]) }; }
   function linkTurma(cod) { return 'https://laysmolinari.com.br/mapa/' + String(cod).toLowerCase(); }
   var DIAS = { sab: 'Prefere sábado', sem: 'Prefere dia de semana', tanto: 'Tanto faz o dia' };
-  var dados = null, aba = 'pedidos', filtro = 'abertos';
+  var dados = null, aba = 'hoje', filtro = 'abertos';
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; }
@@ -352,7 +468,7 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
 
   function montaFiltro() {
     var s = $('f-status'); s.textContent = '';
-    if (aba === 'turmas' || aba === 'mapas' || aba === 'depo' || aba === 'ind' || aba === 'vid' || aba === 'fin') return;
+    if (aba === 'turmas' || aba === 'mapas' || aba === 'depo' || aba === 'ind' || aba === 'vid' || aba === 'fin' || aba === 'hoje') return;
     var ops = [['abertos', 'Em aberto'], ['todos', 'Todos']].concat((dados.status[aba] || []).map(function (k) { return [k, NOMES[k] || k]; }));
     ops.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
     if (!ops.some(function (o) { return o[0] === filtro; })) filtro = 'abertos';
@@ -363,11 +479,12 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
     var lista = $('lista'); lista.textContent = '';
     atualizaContas();
     $('area-turma').hidden = aba !== 'turmas';
-    $('filtro').hidden = aba === 'turmas' || aba === 'mapas' || aba === 'depo' || aba === 'ind' || aba === 'vid' || aba === 'fin';
+    $('filtro').hidden = aba === 'turmas' || aba === 'mapas' || aba === 'depo' || aba === 'ind' || aba === 'vid' || aba === 'fin' || aba === 'hoje';
     $('dicaPedidos').hidden = aba !== 'pedidos';
     if (aba === 'turmas') { desenhaTurmas(lista); }
     if (aba === 'mapas') { desenhaMapas(lista); return; }
     if (aba === 'fin') { window.__fin.desenha(lista, { aviso: aviso, dados: dados, carrega: carrega }); return; }
+    if (aba === 'hoje') { window.__hoje.desenha(lista, { aviso: aviso, dados: dados, carrega: carrega, vai: vai }); return; }
     if (aba === 'depo') { window.__depo.desenha(lista, { el: el, aviso: aviso, dados: dados, carrega: carrega, data: data }); return; }
     $('filtro').hidden = $('filtro').hidden || aba === 'ind' || aba === 'vid';
     if (aba === 'ind' || aba === 'vid') { window.__conteudo.desenha(aba, lista, { el: el, aviso: aviso }); return; }
@@ -619,7 +736,7 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
   // até o lançamento, o site fica na prévia (no domínio aparece "em breve")
   if (!/\.workers\.dev$/.test(location.hostname)) $('verSite').href = 'https://make-com-porque.layssmolinari.workers.dev/';
   // ---------- menu do painel (com o número do que precisa de você) ----------
-  var ABAS = ['pedidos', 'espera', 'turmas', 'fin', 'mapas', 'depo', 'ind', 'vid'];
+  var ABAS = ['hoje', 'pedidos', 'espera', 'turmas', 'fin', 'mapas', 'depo', 'ind', 'vid'];
   function badge(id, n) { var e = $(id); e.textContent = n; e.hidden = !n; return n; }
   function atualizaContas() {
     var t = 0;
@@ -643,9 +760,12 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
     if (window.__depo) window.__depo.fecha();
     if (window.__turmas) window.__turmas.volta();
     if (window.__fin) window.__fin.volta();
+    if (window.__hoje) window.__hoje.volta();
     abreMenu(false); window.scrollTo(0, 0);
     if (dados) { montaFiltro(); desenha(); }
   }
+  // pro Hoje e a Agenda: abrir outra parte do painel já no lugar certo (ex.: a turma, a conta)
+  function vai(nova, depois) { trocaAba(nova); if (depois) depois(); if (dados) { montaFiltro(); desenha(); } }
   ABAS.forEach(function (k) { $('aba-' + k).addEventListener('click', function () { trocaAba(k); }); });
   $('f-status').addEventListener('change', function (e) { filtro = e.target.value; desenha(); });
   $('atualizar').addEventListener('click', carrega);
@@ -1702,7 +1822,7 @@ window.__depo = (function () {
 // Balanço do mês, a receber e a pagar (com os cartões), estoque, gastos e investimentos, conta de cada turma e kit.
 // As turmas e as alunas vêm do painel (pedido "Confirmado" = aluna; "pago" = pagou a turma).
 window.__fin = (function () {
-  var H = null, F = null, alvo = null, pedindo = false, fresco = false;
+  var H = null, F = null, alvo = null, pedindo = false, fresco = false, ativo = false, esperando = [];
   var S = { sub: 'mes', modo: 'lista', mes: '', lado: 'receber', fg: 'tudo', tcod: '', verTodos: false, cartaoEd: '', cartaoDel: 0, cf: null, cfTentou: false, toast: '', f: null, v: null, c: null, p: null, pid: 0, kit: null, simN: null, simCom: null, salvando: false };
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var CATS = [['comida', 'Comida'], ['local', 'Local'], ['material', 'Material da aula'], ['kit', 'Kit de brinde'], ['maquiagem', 'Maquiagem pras aulas'], ['equipamento', 'Equipamento'], ['estudo', 'Cursos e estudo'], ['estoque', 'Compra pra revender'], ['divulgacao', 'Divulgação'], ['ferramentas', 'Ferramentas e apps'], ['outros', 'Outros']];
@@ -1763,12 +1883,14 @@ window.__fin = (function () {
   function precoCent(t) { var m = /(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?/.exec(String(t || '')); return m ? parseInt(m[1].replace(/\./g, ''), 10) * 100 + (m[2] ? parseInt((m[2] + '0').slice(0, 2), 10) : 0) : 34000; }
   function aviso(t) { if (H && H.aviso) H.aviso(t); }
 
+  // o Hoje e a Agenda também leem daqui (contas em aberto e estoque); quem pediu antes do fim recebe junto
   function carrega(depois) {
+    if (depois) esperando.push(depois);
     if (pedindo) return; pedindo = true;
     fetch('/painel/api/fin', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (j) { pedindo = false; if (!j.ok) throw 0; F = j; if (!S.mes) S.mes = mesDe(F.hoje); if (depois) depois(); render(); })
-      .catch(function () { pedindo = false; if (alvo && !F) { alvo.textContent = ''; alvo.appendChild(h('div', { cls: 'erro', txt: 'Não consegui abrir o Financeiro. Recarregue a página.' })); } });
+      .then(function (j) { pedindo = false; if (!j.ok) throw 0; F = j; if (!S.mes) S.mes = mesDe(F.hoje); var cbs = esperando; esperando = []; cbs.forEach(function (f) { f(); }); render(); })
+      .catch(function () { pedindo = false; esperando = []; if (alvo && ativo && !F) { alvo.textContent = ''; alvo.appendChild(h('div', { cls: 'erro', txt: 'Não consegui abrir o Financeiro. Recarregue a página.' })); } });
   }
   function manda(url, corpo) {
     return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
@@ -1906,7 +2028,7 @@ window.__fin = (function () {
 
   // ---------- telas ----------
   function render() {
-    if (!alvo) return;
+    if (!alvo || !ativo) return;
     alvo.textContent = '';
     if (!F) { alvo.appendChild(h('div', { cls: 'vazio', txt: 'Carregando o Financeiro…' })); return; }
     var C = calcula(), w = h('div', { cls: 'fin' });
@@ -2324,6 +2446,7 @@ window.__fin = (function () {
   }
   function vCompra(C) {
     var P = F.produtos.filter(function (p) { return p.id === S.pid; })[0]; if (!P) { S.modo = 'lista'; return h('div'); }
+    if (!S.c) S.c = { qtd: '', custo: campoR(P.custo), forn: '', forma: 'avista', parcelas: 1, venc: '', cid: 0 };
     var c = S.c, cid = escolhido(C, c.cid);
     var tot = h('b'), parc = h('p', { cls: 'fin-nota' }), medio = h('p', { cls: 'fin-nota' }), fica = h('p', { cls: 'fin-nota' }), btn = h('button', { type: 'button', cls: 'principal', onclick: salva }, 'Registrar a compra');
     function ok() { return inteiro(c.qtd) > 0 && num(c.custo) > 0 && (c.forma !== 'depois' || !!c.venc) && (c.forma !== 'cartao' || !!cid); }
@@ -2423,8 +2546,480 @@ window.__fin = (function () {
   }
 
   return {
-    desenha: function (lista, ctx) { H = ctx; alvo = lista; if (!F || !fresco) { fresco = true; carrega(); } render(); },
-    volta: function () { S.modo = 'lista'; S.toast = ''; S.cartaoEd = ''; S.cartaoDel = 0; S.kit = null; S.simCom = null; S.simN = null; fresco = false; }
+    desenha: function (lista, ctx) { H = ctx; alvo = lista; ativo = true; if (!F || !fresco) { fresco = true; carrega(); } render(); },
+    volta: function () { ativo = false; S.modo = 'lista'; S.toast = ''; S.cartaoEd = ''; S.cartaoDel = 0; S.kit = null; S.simCom = null; S.simN = null; fresco = false; },
+    // pro Hoje e a Agenda: as contas em aberto (com as alunas que faltam pagar) e o estoque
+    contas: function (ctx, cb) { if (!ativo) H = ctx; if (F) { cb(calcula(), F); return; } carrega(function () { cb(calcula(), F); }); },
+    recarrega: function (cb) { carrega(cb); },
+    catNome: function (k, tipo) { return catNome(k, tipo); },
+    // abrir direto numa aba (ex.: "Repor o estoque" de um lembrete)
+    abre: function (sub, x) { S.sub = sub || 'mes'; S.modo = 'lista'; if (x && x.repor) { S.pid = x.repor; S.c = null; S.modo = 'compra'; } if (x && x.lado) S.lado = x.lado; }
+  };
+})();
+</script>
+<script>
+// ---------- Hoje e Agenda (canvas aprovado em 30/11 e 01/12; montados em 08/12) ----------
+// O Hoje é a entrada do painel. A Agenda abre por ele ("Ver o mês", no celular "Abrir a agenda").
+// Turmas, dinheiro e os lembretes automáticos vêm das outras seções; aqui só se guarda o que ela põe à mão.
+window.__hoje = (function () {
+  var H = null, alvo = null, ativo = false, A = null, FC = null, FD = null, MT = null, pedindo = false;
+  var S = { modo: 'hoje', per: 'semana', toast: '', dSel: 0, mes: '', sel: '', fil: 'tudo', f: null, ed: 0, confirma: '', mexidos: [], mexIds: [], salvando: false, lembrar: false };
+  var SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], SEMC = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  var MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var MESC = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var TIPOS = [['turma', 'Turmas e aulas', '#8C2838'], ['dinheiro', 'Dinheiro', '#23603C'], ['lembrete', 'Lembretes', '#C49E57'], ['compromisso', 'Compromissos', '#D98F86']];
+  var COR = { turma: '#8C2838', dinheiro: '#23603C', lembrete: '#C49E57', compromisso: '#D98F86' };
+  var ORD = { turma: 0, compromisso: 1, dinheiro: 2, lembrete: 3 };
+  var FILNOME = { turma: 'turma ou aula', dinheiro: 'dinheiro', lembrete: 'lembrete', compromisso: 'compromisso' };
+
+  // ---------- ajudantes ----------
+  function h(tag, a) {
+    var e = document.createElement(tag), k, v;
+    if (a) for (k in a) {
+      v = a[k]; if (v == null || v === false) continue;
+      if (k === 'cls') e.className = v; else if (k === 'txt') e.textContent = v; else if (k === 'css') e.style.cssText = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) junta(e, arguments[i]);
+    return e;
+  }
+  function junta(e, c) { if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { junta(e, x); }); return; } e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); }
+  function R(c) { return 'R$ ' + (Math.round(c || 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+  function primeiro(n) { return String(n || '').trim().split(/\s+/)[0]; }
+  function semAcento(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function dig(w) { return String(w || '').replace(/\D/g, '').slice(-10); }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function dObj(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); }
+  function chave(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+  function mais(k, n) { var dt = dObj(k); dt.setDate(dt.getDate() + n); return chave(dt); }
+  function dm(k) { var dt = dObj(k); return dt.getDate() + '/' + (dt.getMonth() + 1); }
+  function longo(k) { var dt = dObj(k); return SEM[dt.getDay()] + ', ' + dt.getDate() + ' de ' + MES[dt.getMonth()]; }
+  function difDias(a, b) { return Math.round((dObj(b) - dObj(a)) / 864e5); }
+  function hoje() { return (FD && FD.hoje) || (A && A.hoje) || chave(new Date()); }
+  function local(utc) { return new Date(Date.parse(String(utc).replace(' ', 'T') + 'Z') - 3 * 3600e3).toISOString(); } // horário de Goiânia
+  function aviso(t) { if (H && H.aviso) H.aviso(t); }
+  function lista(xs) { return xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1]; }
+  function curtoTxt(t) { t = String(t || ''); return t.length <= 18 ? t : t.slice(0, 16).trim() + '…'; }
+  function manda(url, corpo) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw j; return j; }); });
+  }
+  function titulo(t) { var e = document.getElementById('secTit'); if (e) e.textContent = t; }
+
+  // ---------- dados ----------
+  function carrega() {
+    if (pedindo) return; pedindo = true;
+    var n = 2, fim = function () { if (--n === 0) { pedindo = false; render(); } };
+    fetch('/painel/api/agenda', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) A = j; }).catch(function () {}).then(fim);
+    window.__fin.contas(H, function (C, F) { FC = C; FD = F; fim(); });
+  }
+  function recarregaAgenda() { return fetch('/painel/api/agenda', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) A = j; render(); }); }
+  function turmasOrd() { return ((H.dados && H.dados.turmas) || []).slice().sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; }); }
+  function confirmadas(cod) { return ((H.dados && H.dados.pedidos) || []).filter(function (p) { return p.status === 'confirmado' && p.turma_cod === cod; }); }
+  // aluna já fez o mapa: mesmo WhatsApp, ou mapa com o código da turma e o mesmo primeiro nome
+  function temMapa(p, cod) {
+    var w = dig(p.wa), pn = semAcento(primeiro(p.nome));
+    return ((H.dados && H.dados.mapas) || []).some(function (m) { return (w && dig(m.wa) === w) || (m.turma === cod && semAcento(primeiro(m.nome)) === pn); });
+  }
+  function localTurma(t) { var l = String(t.local || '').trim(); return l && !/goi[aâ]nia/i.test(l) ? l + ', Goiânia' : l; }
+  function abrirTurma(cod) { return function () { H.vai('turmas', function () { window.__turmas.abre(cod); }); }; }
+  function abrirFin(sub, x) { return function () { H.vai('fin', function () { window.__fin.abre(sub, x); }); }; }
+  function catNome(k, tipo) { return window.__fin.catNome(k, tipo); }
+
+  // tudo o que entra na agenda, de todas as partes do painel
+  function itens() {
+    var hj = hoje(), out = [], ped = (H.dados && H.dados.pedidos) || [], feitos = {};
+    ((A && A.feitos) || []).forEach(function (k) { feitos[k] = 1; });
+    var porCod = {}; turmasOrd().forEach(function (t) { porCod[t.cod] = t; });
+    // turmas
+    turmasOrd().forEach(function (t) {
+      if (t.status === 'encerrada' && t.data >= hj) return;
+      var al = confirmadas(t.cod), novos = ped.filter(function (p) { return p.turma_cod === t.cod && p.status === 'novo'; }).length, feita = t.data < hj;
+      var ini = String(t.hora || '').trim().split(/\s+/)[0] || '', vg = Number(t.vagas) || 0;
+      out.push({ id: 't:' + t.cod, d: t.data, tipo: 'turma', sub: 'turma', hora: t.hora || '', t: 'Turma de ' + dm(t.data), feita: feita,
+        curto: feita ? 'Turma · feita' : (ini ? ini + ' ' : '') + 'Turma · ' + al.length + ' de ' + vg,
+        o: (feita ? 'Feita, com ' + plural(al.length, 'aluna', 'alunas') + '.' : (al.length ? plural(al.length, 'aluna', 'alunas') + ' de ' + vg + ' vagas.' : 'Nenhuma aluna ainda, ' + vg + ' vagas.') + (novos ? ' ' + plural(novos, 'pedido esperando resposta', 'pedidos esperando resposta') + '.' : '')) + (localTurma(t) ? ' ' + localTurma(t) + '.' : ''),
+        acao: { txt: 'Abrir a turma', fn: abrirTurma(t.cod) } });
+    });
+    // o que ela pôs à mão
+    ((A && A.eventos) || []).forEach(function (e) {
+      var hr = e.hora || '';
+      if (e.tipo === 'aula') {
+        var l = A.lancs.filter(function (x) { return x.evento_id === e.id; })[0];
+        out.push({ id: 'ev:' + e.id, d: e.d, tipo: 'turma', sub: 'aula', hora: hr, t: 'Aula particular · ' + e.quem, curto: (hr ? hr + ' ' : '') + 'Aula · ' + primeiro(e.quem),
+          o: [e.valor ? R(e.valor) + (l ? (l.st === 'pago' ? ', já recebido.' : ', a receber.') : '.') : '', e.obs || ''].filter(Boolean).join(' '), meu: e,
+          acao: l ? { txt: 'Ver no financeiro', fn: abrirFin('contas', { lado: 'receber' }) } : null });
+      } else if (e.tipo === 'lembrete') {
+        out.push({ id: 'ev:' + e.id, d: e.d, tipo: 'lembrete', sub: 'meu', hora: hr, t: e.nome, curto: (hr ? hr + ' ' : '') + e.nome, o: e.obs || '', meu: e, chave: 'ev:' + e.id, feito: Number(e.feito) === 1 });
+      } else {
+        out.push({ id: 'ev:' + e.id, d: e.d, tipo: 'compromisso', sub: 'meu', hora: hr, t: e.nome, curto: (hr ? hr + ' ' : '') + e.nome, o: e.obs || '', meu: e });
+      }
+    });
+    // dinheiro em aberto (do Financeiro)
+    if (FC) {
+      FC.receber.forEach(function (it) {
+        var id = it.pedido ? 'p:' + it.pedido : 'l:' + it.ids.join(',');
+        out.push({ id: 'r:' + id, d: it.d, tipo: 'dinheiro', lado: 'receber', v: it.v, item: it,
+          t: it.pedido ? 'PIX da ' + it.nome : it.cat === 'venda' && it.nome ? 'Venda pra ' + it.nome : it.desc,
+          curto: '+' + R(it.v) + ' · ' + (it.nome ? primeiro(it.nome) : curtoTxt(it.desc)),
+          o: it.pedido ? 'Turma de ' + dm(it.turma.data) + '.' : it.cat === 'venda' ? it.desc + ', pra pagar depois.' : it.cat === 'aula particular' ? 'Da aula particular. Marque "Recebi" quando ela pagar.' : catNome(it.cat, 'entrada') + '.',
+          acao: { txt: 'Ver no financeiro', fn: abrirFin('contas', { lado: 'receber' }) } });
+      });
+      FC.pagar.forEach(function (it) {
+        out.push({ id: 'g:' + it.ids.join(','), d: it.d, tipo: 'dinheiro', lado: 'pagar', sub: it.fatura ? 'fatura' : '', v: it.v, item: it, t: it.desc,
+          curto: '−' + R(it.v) + ' · ' + (it.fatura ? 'Fatura' : curtoTxt(it.desc)), o: it.fatura ? lista(it.itens) + '.' : catNome(it.cat, 'saida') + (it.turma && porCod[it.turma] ? ', da turma de ' + dm(porCod[it.turma].data) : '') + '.',
+          acao: { txt: 'Ver no financeiro', fn: abrirFin('contas', { lado: 'pagar' }) } });
+      });
+    }
+    // o que ela acabou de marcar continua aqui, com "Desfazer", até sair da tela
+    S.mexidos.forEach(function (x) { if (!out.some(function (o) { return o.id === x.id; })) out.push(x); });
+    // lembretes que o painel cria
+    var agoraU = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    ped.forEach(function (p) {
+      if (p.status !== 'pix' || !p.prazo) return;
+      var lc = local(p.prazo), d = lc.slice(0, 10), hr = lc.slice(11, 16), venceu = p.prazo < agoraU, t = porCod[p.turma_cod];
+      var k = 'reserva:' + p.id + ':' + p.prazo.replace(/\D/g, '').slice(0, 12);
+      out.push({ id: 'k:' + k, d: d, tipo: 'lembrete', sub: 'reserva', hora: hr, chave: k, feito: !!feitos[k],
+        t: (venceu ? 'Venceu a reserva da ' : 'Vence a reserva da ') + primeiro(p.nome), curto: (venceu ? '' : hr + ' ') + 'Reserva · ' + primeiro(p.nome),
+        o: (t ? 'Turma de ' + dm(t.data) + '. ' : '') + (venceu ? 'Lembre ela de novo ou libere a vaga.' : 'Se o PIX não chegar até lá, a vaga volta pra ser oferecida.'),
+        acao: p.turma_cod ? { txt: 'Abrir a turma', fn: abrirTurma(p.turma_cod) } : null });
+    });
+    turmasOrd().forEach(function (t) {
+      if (t.status === 'encerrada' || t.data < hj) return;
+      var al = confirmadas(t.cod), sem = al.filter(function (p) { return p.wa && !temMapa(p, t.cod); }), falta = [];
+      al.filter(function (p) { return Number(p.pago) !== 1; }).forEach(function (p) { falta.push('o PIX da ' + primeiro(p.nome)); });
+      if (sem.length) falta.push(sem.length === 1 ? 'o mapa da ' + primeiro(sem[0].nome) : 'o mapa de ' + sem.length + ' alunas');
+      if (al.length && !t.grupo) falta.push('o link do grupo da turma');
+      var kv = 'vespera:' + t.cod;
+      out.push({ id: 'k:' + kv, d: mais(t.data, -1), tipo: 'lembrete', sub: 'vespera', hora: '', chave: kv, feito: !!feitos[kv], t: 'Amanhã tem a turma de ' + dm(t.data),
+        curto: falta.length ? 'Véspera · ' + plural(falta.length, 'coisa', 'coisas') : 'Véspera da turma',
+        o: !al.length ? 'A turma ainda não tem alunas.' : falta.length ? 'Falta ' + lista(falta) + '.' : 'Tudo em dia: alunas pagas, mapas feitos e o grupo da turma.',
+        acao: { txt: 'Abrir a turma', fn: abrirTurma(t.cod) } });
+      if (sem.length && t.data >= hj) {
+        var km = 'mapa:' + t.cod;
+        out.push({ id: 'k:' + km, d: mais(t.data, -7), tipo: 'lembrete', sub: 'mapa', hora: '', chave: km, feito: !!feitos[km], t: 'Lembrar quem falta fazer o mapa',
+          curto: 'Mapa · ' + (sem.length === 1 ? primeiro(sem[0].nome) : sem.length + ' alunas'),
+          o: 'Turma de ' + dm(t.data) + ': ' + (sem.length === 1 ? 'falta a ' : 'faltam ') + lista(sem.map(function (p) { return 'a ' + primeiro(p.nome); })).replace(/^a /, sem.length === 1 ? '' : 'a ') + '.',
+          acao: { txt: 'Abrir a turma', fn: abrirTurma(t.cod) } });
+      }
+    });
+    ((FD && FD.produtos) || []).forEach(function (p) {
+      if (p.qtd > p.min) return;
+      var ke = 'estoque:' + p.id + ':' + p.qtd;
+      out.push({ id: 'k:' + ke, d: hj, tipo: 'lembrete', sub: 'estoque', hora: '', chave: ke, feito: !!feitos[ke], t: 'Repor ' + p.nome, curto: 'Repor ' + primeiro(p.nome),
+        o: (p.qtd === 0 ? 'Acabou.' : 'Sobraram ' + p.qtd + '.') + ' O mínimo que você marcou é ' + p.min + '.', acao: { txt: 'Repor o estoque', fn: abrirFin('estoque', { repor: p.id }) } });
+    });
+    return out;
+  }
+  function minutos(hr) { var m = /^(\d{1,2})(?:[h:](\d{2}))?/.exec(hr || ''); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : -1; }
+  function ordena(a, b) { return (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || ORD[a.tipo] - ORD[b.tipo] || minutos(a.hora) - minutos(b.hora); }
+  function atrasado(e) { return (e.tipo === 'dinheiro' || e.tipo === 'lembrete') && !e.feito && e.d < hoje(); }
+
+  // ---------- ações: Recebi, Paguei, Feito e Desfazer ----------
+  function marcar(e, b) {
+    if (b) b.disabled = true;
+    var falhou = function () { if (b) b.disabled = false; aviso('Não salvou. Tente de novo.'); };
+    if (e.tipo === 'lembrete') {
+      manda('/painel/api/agenda/feito', { chave: e.chave, feito: !e.feito }).then(function () { S.toast = e.feito ? 'Desfeito.' : 'Lembrete feito.'; if (S.mexIds.indexOf(e.id) < 0) S.mexIds.push(e.id); return recarregaAgenda(); }).catch(falhou);
+      return;
+    }
+    if (e.feito) { // desfazer o Recebi ou o Paguei
+      var it0 = e.item, desf = it0.pedido ? manda('/painel/api/pedido/acao', { id: it0.pedido, acao: 'naopago' }) : manda('/painel/api/fin/acao', { acao: 'desfazer', ids: it0.ids });
+      desf.then(function () { S.mexidos = S.mexidos.filter(function (x) { return x.id !== e.id; }); S.toast = 'Desfeito.'; if (it0.pedido) H.carrega(); else window.__fin.recarrega(render); }).catch(falhou);
+      return;
+    }
+    var it = e.item, rec = e.lado === 'receber';
+    var faz = it.pedido ? manda('/painel/api/pedido/acao', { id: it.pedido, acao: 'pago' }) : manda('/painel/api/fin/acao', { acao: rec ? 'recebi' : 'paguei', ids: it.ids });
+    faz.then(function () {
+      S.mexidos.push(Object.assign({}, e, { feito: true })); if (S.mexIds.indexOf(e.id) < 0) S.mexIds.push(e.id);
+      S.toast = rec ? 'Marcado como recebido. No Financeiro também.' : 'Marcado como pago. No Financeiro também.';
+      if (it.pedido) H.carrega(); else window.__fin.recarrega(render);
+    }).catch(falhou);
+  }
+
+  // ---------- telas ----------
+  function render() {
+    if (!alvo || !ativo) return;
+    alvo.textContent = '';
+    if (!A || !FC) { alvo.appendChild(h('div', { cls: 'vazio', txt: 'Carregando…' })); return; }
+    window.__fin.contas(H, function (C, F) { FC = C; FD = F; });
+    var w = h('div', { cls: 'hj' });
+    if (S.modo === 'form') { titulo('Agenda'); w.appendChild(vForm()); }
+    else if (S.modo === 'agenda') { titulo('Agenda'); w.appendChild(vAgenda()); }
+    else { titulo('Hoje'); w.appendChild(vHoje()); }
+    alvo.appendChild(w);
+  }
+  function toast() { return S.toast ? h('div', { cls: 'fin-toast', role: 'status' }, h('span', { txt: S.toast }), h('button', { type: 'button', 'aria-label': 'Fechar aviso', onclick: function () { S.toast = ''; render(); } }, '×')) : null; }
+  function abreAgenda(dia) { S.modo = 'agenda'; S.sel = dia || hoje(); S.mes = S.sel.slice(0, 7); S.toast = ''; S.confirma = ''; render(); window.scrollTo(0, 0); }
+
+  // ----- Hoje -----
+  function vHoje() {
+    var hj = hoje(), x = h('div', { cls: 'hj' }), hr = new Date().getHours(), email = String((H.dados && H.dados.email) || '');
+    var nome = /^lays/i.test(email) ? 'Lays' : /^isa/i.test(email) ? 'Isabella' : '';
+    var saud = (hr < 5 || hr >= 18 ? 'Boa noite' : hr < 12 ? 'Bom dia' : 'Boa tarde') + (nome ? ', ' + nome : '');
+    x.appendChild(h('div', { cls: 'hj-cab' }, h('div', null, h('small', { txt: longo(hj) }), h('h2', { txt: saud })),
+      h('div', { cls: 'chips', role: 'tablist', 'aria-label': 'Período dos números' }, [['semana', 'Esta semana'], ['mes', 'Este mês']].map(function (o) {
+        return h('button', { type: 'button', cls: 'chip', role: 'tab', 'aria-selected': String(S.per === o[0]), 'aria-pressed': String(S.per === o[0]), onclick: function () { S.per = o[0]; render(); } }, o[1]);
+      }))));
+    junta(x, toast());
+    // precisa de você
+    var pend = pendencias(), sec = h('section', { cls: 'hj-sec', 'aria-labelledby': 'hjPend' });
+    sec.appendChild(h('div', { cls: 'hj-sec-cab' }, h('h3', { id: 'hjPend', txt: !pend.length ? 'Tudo em dia' : pend.length === 1 ? '1 coisa precisa de você' : pend.length + ' coisas precisam de você' }), pend.length ? h('small', { txt: 'Toque num quadrinho pra resolver' }) : null));
+    if (pend.length) sec.appendChild(h('div', { cls: 'hj-quads' }, pend.map(function (p) {
+      return h('button', { type: 'button', cls: 'hj-quad', 'aria-label': p.area + ': ' + p.n + ' ' + p.t + '. ' + p.acao, onclick: p.fn },
+        h('span', { cls: 'hj-area', txt: p.area, css: 'color:' + p.cor }), h('b', { cls: 'hj-n', txt: String(p.n), css: 'color:' + p.cor }), h('span', { cls: 'hj-t', txt: p.t }), h('span', { cls: 'hj-o', txt: p.o }), h('span', { cls: 'hj-acao', txt: p.acao + ' ›' }));
+    })));
+    else sec.appendChild(h('div', { cls: 'hj-emdia' }, h('span', { txt: 'Nada esperando você.' }), h('span', { cls: 'hj-script', txt: 'vai fazer as pazes com o espelho hoje?' })));
+    x.appendChild(sec);
+    x.appendChild(cartaoTurma());
+    x.appendChild(proximos7());
+    x.appendChild(numeros());
+    x.appendChild(h('div', { cls: 'hj-2' }, notas(), atalhos()));
+    return x;
+  }
+  function pendencias() {
+    var hj = hoje(), ped = (H.dados && H.dados.pedidos) || [], out = [], agoraU = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    var porCod = {}; turmasOrd().forEach(function (t) { porCod[t.cod] = t; });
+    function porTurma(ps) {
+      var c = {}, ordem = [];
+      ps.forEach(function (p) { var k = p.turma_cod || ''; if (!(k in c)) { c[k] = 0; ordem.push(k); } c[k]++; });
+      return lista(ordem.map(function (k, i) { var t = porCod[k]; return c[k] + (t ? (i === 0 ? ' na turma de ' : ' na de ') + dm(t.data) : ' sem turma escolhida'); })) + '.';
+    }
+    function umaTurma(ps) { var cs = ps.map(function (p) { return p.turma_cod; }).filter(Boolean); return cs.length === ps.length && cs.every(function (c) { return c === cs[0]; }) ? cs[0] : ''; }
+    var novos = ped.filter(function (p) { return p.status === 'novo'; });
+    if (novos.length) { var c1 = umaTurma(novos); out.push({ area: 'Turmas', cor: '#8C2838', n: novos.length, t: novos.length === 1 ? 'pedido esperando o PIX' : 'pedidos esperando o PIX', o: porTurma(novos), acao: c1 ? 'Abrir a turma' : 'Ver os pedidos', fn: c1 ? abrirTurma(c1) : function () { H.vai('pedidos'); } }); }
+    var venc = ped.filter(function (p) { return p.status === 'pix' && p.prazo && p.prazo < agoraU; });
+    if (venc.length) { var c2 = umaTurma(venc), t2 = porCod[venc[0].turma_cod]; out.push({ area: 'Turmas', cor: '#8C2838', n: venc.length, t: venc.length === 1 ? 'reserva venceu' : 'reservas venceram', o: venc.length === 1 ? primeiro(venc[0].nome) + (t2 ? ', turma de ' + dm(t2.data) : '') + '. Lembre de novo ou libere a vaga.' : lista(venc.map(function (p) { return primeiro(p.nome); })) + '. Lembre de novo ou libere as vagas.', acao: 'Resolver', fn: c2 ? abrirTurma(c2) : function () { H.vai('pedidos'); } }); }
+    // lista de espera: só conta quando a turma dela tem vaga
+    var livres = {}; turmasOrd().forEach(function (t) { if (t.status === 'aberta' && t.data >= hj) livres[t.cod] = Math.max(0, (Number(t.vagas) || 0) - (Number(t.confirmadas) || 0)); });
+    var esp = ((H.dados && H.dados.espera) || []).filter(function (e) { return e.status === 'esperando' && (e.turma_cod ? livres[e.turma_cod] > 0 : Object.keys(livres).some(function (k) { return livres[k] > 0; })); });
+    if (esp.length) out.push({ area: 'Turmas', cor: '#8C2838', n: esp.length, t: esp.length === 1 ? 'na lista de espera, com vaga aberta' : 'na lista de espera, com vaga aberta', o: 'Avise ' + (esp.length === 1 ? 'a ' + primeiro(esp[0].nome) : 'quem está esperando') + ' que abriu vaga.', acao: 'Avisar', fn: function () { H.vai('espera'); } });
+    var dep = ((H.dados && H.dados.depoimentos) || []).filter(function (d) { return d.status === 'pra_aprovar'; });
+    if (dep.length) out.push({ area: 'Turmas', cor: '#8C2838', n: dep.length, t: dep.length === 1 ? 'depoimento pra aprovar' : 'depoimentos pra aprovar', o: 'Chegaram pela Minha área. Só a Lays aprova o que vai pro site.', acao: 'Ver', fn: function () { H.vai('depo'); } });
+    var mp = (H.dados && H.dados.mapas) || [], resp = mp.filter(function (m) { return m.status === 'aguardando_responsavel'; }), err = mp.filter(function (m) { return m.status === 'erro'; });
+    if (resp.length) out.push({ area: 'Alunas', cor: '#5A4644', n: resp.length, t: resp.length === 1 ? 'mapa pra confirmar com o responsável' : 'mapas pra confirmar com o responsável', o: 'Menor de idade: confirme pelo WhatsApp e gere o mapa.', acao: 'Ver', fn: function () { H.vai('mapas'); } });
+    if (err.length) out.push({ area: 'Alunas', cor: '#5A4644', n: err.length, t: err.length === 1 ? 'mapa deu erro na análise' : 'mapas deram erro na análise', o: 'Abra a ficha e tente a análise de novo.', acao: 'Ver', fn: function () { H.vai('mapas'); } });
+    return out;
+  }
+  function cartaoTurma() {
+    var hj = hoje(), t = turmasOrd().filter(function (u) { return u.data >= hj && u.status !== 'encerrada'; })[0], c = h('section', { cls: 'fin-card hj-turma' });
+    if (!t) { c.appendChild(h('h3', null, h('span', { txt: 'Próxima turma' }))); c.appendChild(h('p', { cls: 'fin-nota', txt: 'Nenhuma turma marcada. Crie a próxima em Turmas.' })); c.appendChild(h('div', { cls: 'fin-acoes' }, h('button', { type: 'button', cls: 'aba', onclick: function () { H.vai('turmas'); } }, 'Ir pra Turmas'))); return c; }
+    var dd = difDias(hj, t.data), al = confirmadas(t.cod), vg = Number(t.vagas) || 0, sem = al.filter(function (p) { return p.wa && !temMapa(p, t.cod); }), com = al.length - sem.length;
+    c.appendChild(h('div', { cls: 'hj-turma-cab' }, h('div', { cls: 'hj-dias' }, h('b', { txt: String(dd) }), h('span', { txt: dd === 1 ? 'dia' : 'dias' })),
+      h('div', null, h('small', { txt: 'próxima turma' }), h('b', { cls: 'hj-turma-nome', txt: t.nome || ('Turma de ' + dm(t.data)) }), h('span', { cls: 'fin-nota', txt: [localTurma(t), t.hora].filter(Boolean).join(', ') + ' · ' + (dd === 0 ? 'é hoje' : dd === 1 ? 'falta 1 dia' : 'faltam ' + dd + ' dias') }))));
+    function barra(txt, n, de) { return h('div', { cls: 'hj-barra' }, h('span', { txt: txt }), h('div', { cls: 't' }, h('i', { css: 'width:' + (de ? Math.round(n / de * 100) : 0) + '%' }))); }
+    c.appendChild(barra(al.length + ' de ' + vg + ' vagas preenchidas', al.length, vg));
+    if (al.length) c.appendChild(barra(com + ' de ' + al.length + (al.length === 1 ? ' aluna já fez o mapa' : ' alunas já fizeram o mapa'), com, al.length));
+    var ac = h('div', { cls: 'fin-acoes' }, h('button', { type: 'button', cls: 'aba', onclick: abrirTurma(t.cod) }, 'Ver a turma'));
+    if (sem.length) ac.appendChild(h('button', { type: 'button', cls: 'principal', 'aria-expanded': String(S.lembrar), onclick: function () { S.lembrar = !S.lembrar; render(); } }, 'Lembrar quem falta'));
+    c.appendChild(ac);
+    if (sem.length && S.lembrar) {
+      var link = 'laysmolinari.com.br/mapa/' + String(t.cod).toLowerCase();
+      c.appendChild(h('div', { cls: 'hj-lembrar' }, h('p', { cls: 'fin-nota', txt: 'Abre o WhatsApp de cada uma com a mensagem pronta. Dá pra mudar antes de mandar.' }), sem.map(function (p) {
+        var d = String(p.wa || '').replace(/\D/g, ''); if (d.indexOf('55') !== 0 || d.length < 12) d = '55' + d;
+        var msg = 'Oi, ' + primeiro(p.nome) + '! Passando pra lembrar do seu Mapa do Meu Rosto antes da turma de ' + dm(t.data) + ': ' + link + '. Se pedir código, é ' + t.cod + '.';
+        return h('div', { cls: 'fin-kv' }, h('span', { txt: p.nome }), h('a', { cls: 'wa', href: 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'WhatsApp'));
+      })));
+    }
+    return c;
+  }
+  function proximos7() {
+    var hj = hoje(), its = itens(), c = h('section', { cls: 'fin-card hj-7' }), atr = its.filter(atrasado).length;
+    c.appendChild(h('h3', null, h('span', { txt: 'Próximos 7 dias' })));
+    c.appendChild(h('p', { cls: 'fin-nota', txt: 'Turmas, dinheiro, lembretes e compromissos. Toque numa coisa pra abrir.' }));
+    c.appendChild(h('div', { cls: 'fin-acoes' }, atr ? h('button', { type: 'button', cls: 'aba hj-atras', onclick: function () { abreAgenda(hj); } }, plural(atr, 'coisa ficou pra trás', 'coisas ficaram pra trás')) : null,
+      h('button', { type: 'button', cls: 'aba', onclick: function () { abreAgenda(hj); } }, h('span', { cls: 'hj-pc', txt: 'Ver o mês' }), h('span', { cls: 'hj-cel', txt: 'Abrir a agenda' }))));
+    var dias = [0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = mais(hj, i); return { k: k, i: i, its: its.filter(function (e) { return e.d === k; }).sort(ordena) }; });
+    // celular: os dias numa fileira e o dia tocado embaixo
+    c.appendChild(h('div', { cls: 'hj-semana', role: 'tablist', 'aria-label': 'Dias' }, dias.map(function (d) {
+      var sel = S.dSel === d.i, tipos = TIPOS.map(function (t) { return t[0]; }).filter(function (t) { return d.its.some(function (e) { return e.tipo === t; }); });
+      return h('button', { type: 'button', cls: 'hj-dia', role: 'tab', 'aria-selected': String(sel), 'aria-label': cap(longo(d.k)) + ': ' + (d.its.length ? plural(d.its.length, 'coisa', 'coisas') : 'livre'), onclick: function () { S.dSel = d.i; render(); } },
+        h('small', { txt: d.i === 0 ? 'hoje' : SEMC[dObj(d.k).getDay()] }), h('b', { txt: String(dObj(d.k).getDate()) }), h('span', { cls: 'hj-dots' }, tipos.map(function (t) { return h('i', { css: 'background:' + (sel ? '#fff' : COR[t]) }); })));
+    })));
+    var dsel = dias[S.dSel] || dias[0];
+    c.appendChild(h('div', { cls: 'hj-dia-lista' }, h('b', { cls: 'hj-dia-tit', txt: S.dSel === 0 ? 'Hoje' : cap(longo(dsel.k)) }), dsel.its.length ? dsel.its.map(function (e) { return linhaCurta(e, true); }) : h('p', { cls: 'fin-nota', txt: 'Dia livre.' })));
+    // computador: os 7 dias lado a lado
+    c.appendChild(h('div', { cls: 'hj-colunas' }, dias.map(function (d) {
+      return h('div', { cls: 'hj-col' + (d.i === 0 ? ' hoje' : '') }, h('div', { cls: 'hj-col-cab' }, h('small', { txt: d.i === 0 ? 'hoje' : SEMC[dObj(d.k).getDay()] }), h('b', { txt: String(dObj(d.k).getDate()) })),
+        d.its.length ? d.its.map(function (e) { return linhaCurta(e, false); }) : h('span', { cls: 'hj-livre', txt: 'livre' }));
+    })));
+    return c;
+  }
+  // uma coisa da agenda, curtinha: abre onde ela se resolve
+  function linhaCurta(e, longa) {
+    var fn = e.acao ? e.acao.fn : function () { abreAgenda(e.d); };
+    return h('button', { type: 'button', cls: 'hj-coisa' + (e.feito ? ' feito' : '') + (atrasado(e) ? ' atras' : ''), onclick: fn },
+      h('i', { css: 'background:' + COR[e.tipo] }), h('span', null, longa ? e.t : e.curto, longa ? h('small', { txt: [e.hora, e.tipo === 'dinheiro' ? (e.lado === 'receber' ? '+ ' : '− ') + R(e.v) : '', tagDe(e)].filter(Boolean).join(' · ') }) : null));
+  }
+  function tagDe(e) { return e.tipo === 'turma' ? (e.sub === 'aula' ? 'Aula particular' : e.feita ? 'Turma feita' : 'Turma') : e.tipo === 'dinheiro' ? (e.lado === 'receber' ? 'A receber' : 'A pagar') : e.tipo === 'lembrete' ? 'Lembrete' : 'Compromisso'; }
+  function periodo(fim, per) {
+    var dt = dObj(fim);
+    if (per === 'semana') { var ini = mais(fim, -dt.getDay()); return { de: ini, ate: fim, antDe: mais(ini, -7), antAte: mais(fim, -7), rot: 'que a semana passada' }; }
+    var de = fim.slice(0, 8) + '01', a = dt.getMonth() === 0 ? dt.getFullYear() - 1 : dt.getFullYear(), m = dt.getMonth() === 0 ? 12 : dt.getMonth();
+    var ult = new Date(a, m, 0).getDate(), antDe = a + '-' + String(m).padStart(2, '0') + '-01', antAte = a + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(dt.getDate(), ult)).padStart(2, '0');
+    return { de: de, ate: fim, antDe: antDe, antAte: antAte, rot: 'que o mês passado' };
+  }
+  function numeros() {
+    var P = periodo(hoje(), S.per), mp = (H.dados && H.dados.mapas) || [];
+    function conta(de, ate) { return mp.filter(function (m) { var d = local(m.criado).slice(0, 10); return d >= de && d <= ate; }).length; }
+    var n = conta(P.de, P.ate), a = conta(P.antDe, P.antAte), dif = n - a;
+    var x = h('div', { cls: 'fin-stats hj-nums' });
+    x.appendChild(h('div', { cls: 'fin-stat' }, h('span', { txt: 'Mapas feitos' }), h('b', { txt: String(n) }), h('small', { css: 'color:' + (dif > 0 ? '#23603C' : dif < 0 ? '#A33A2E' : 'var(--suave)'), txt: (dif > 0 ? '▲ ' + dif + ' a mais ' : dif < 0 ? '▼ ' + (-dif) + ' a menos ' : '= o mesmo ') + P.rot })));
+    if (MT) MT(x, P); // cliques, cupons e vídeos (quando o site contar)
+    return x;
+  }
+  function notas() {
+    var hj = hoje(), ym = hj.slice(0, 7), mp = ((H.dados && H.dados.mapas) || []).filter(function (m) { return m.nota != null && local(m.criado).slice(0, 7) === ym; });
+    var na = ((H.dados && H.dados.notasAula) || []).filter(function (n) { return n.nota != null && local(n.criado).slice(0, 7) === ym; });
+    function media(xs) { return xs.length ? (xs.reduce(function (s, x) { return s + Number(x.nota); }, 0) / xs.length).toFixed(1).replace('.', ',') : '—'; }
+    var c = h('section', { cls: 'fin-card' }, h('h3', null, h('span', { txt: 'Notas de 0 a 10' })));
+    c.appendChild(h('p', { cls: 'hj-notas', txt: 'Mapa ' + media(mp) + ' · Aula ' + media(na) + ' · em ' + MES[+ym.slice(5, 7) - 1] }));
+    c.appendChild(h('p', { cls: 'fin-nota', txt: mp.length || na.length ? plural(mp.length + na.length, 'nota', 'notas') + ' nesse mês. O que elas escreveram aparece em Mapas e em Depoimentos.' : 'Nenhuma nota nesse mês ainda.' }));
+    return c;
+  }
+  function atalhos() {
+    return h('section', { cls: 'fin-card' }, h('h3', null, h('span', { txt: 'Atalhos' })), h('div', { cls: 'fin-acoes' },
+      h('button', { type: 'button', cls: 'aba', onclick: function () { H.vai('ind'); } }, 'Produto'), h('button', { type: 'button', cls: 'aba', onclick: function () { H.vai('ind'); } }, 'Cupom'),
+      h('button', { type: 'button', cls: 'aba', onclick: function () { H.vai('vid'); } }, 'Vídeo'), h('button', { type: 'button', cls: 'aba', onclick: function () { S.modo = 'form'; S.ed = 0; S.f = novoF(hoje()); render(); } }, 'Evento na agenda')));
+  }
+
+  // ----- Agenda -----
+  function vAgenda() {
+    var hj = hoje(), todos = itens(), x = h('div', { cls: 'hj ag' });
+    if (!S.sel) S.sel = hj; if (!S.mes) S.mes = S.sel.slice(0, 7);
+    function vis(e) { return S.fil === 'tudo' || e.tipo === S.fil; }
+    function doDia(k) { return todos.filter(function (e) { return e.d === k && vis(e); }).sort(ordena); }
+    x.appendChild(h('div', { cls: 'fin-topo' }, h('button', { type: 'button', cls: 'voltar', onclick: function () { S.modo = 'hoje'; S.toast = ''; render(); window.scrollTo(0, 0); } }, '‹ Hoje'),
+      h('p', { txt: 'Turmas, aulas, contas, lembretes e os seus compromissos, num lugar só.' }), h('button', { type: 'button', cls: 'principal', onclick: function () { S.modo = 'form'; S.ed = 0; S.f = novoF(S.sel < hj ? hj : S.sel); S.toast = ''; render(); window.scrollTo(0, 0); } }, '+ Evento')));
+    junta(x, toast());
+    var Y = +S.mes.slice(0, 4), Mo = +S.mes.slice(5, 7);
+    function irMes(k) { var dt = new Date(Y, Mo - 1 + k, 1), nm = chave(dt).slice(0, 7), pr = todos.filter(function (e) { return e.d.slice(0, 7) === nm && vis(e); }).map(function (e) { return e.d; }).sort()[0]; S.mes = nm; S.sel = hj.slice(0, 7) === nm ? hj : (pr || nm + '-01'); S.confirma = ''; S.toast = ''; render(); }
+    function irSem(n) { S.sel = mais(S.sel, n); S.mes = S.sel.slice(0, 7); S.confirma = ''; S.toast = ''; render(); }
+    var iniSem = mais(S.sel, -dObj(S.sel).getDay()), fimSem = mais(iniSem, 6), dI = dObj(iniSem), dF = dObj(fimSem);
+    var semTit = dI.getMonth() === dF.getMonth() ? dI.getDate() + ' a ' + dF.getDate() + ' de ' + MESC[dF.getMonth()] : dI.getDate() + ' ' + MESC[dI.getMonth()] + ' a ' + dF.getDate() + ' ' + MESC[dF.getMonth()];
+    x.appendChild(h('div', { cls: 'ag-nav ag-pc' }, h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Mês anterior', onclick: function () { irMes(-1); } }, '‹'), h('b', { 'aria-live': 'polite', txt: cap(MES[Mo - 1]) + ' de ' + Y }),
+      h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Próximo mês', onclick: function () { irMes(1); } }, '›'), h('button', { type: 'button', cls: 'aba', onclick: function () { S.mes = hj.slice(0, 7); S.sel = hj; S.confirma = ''; render(); } }, 'Hoje')));
+    x.appendChild(h('div', { cls: 'ag-nav ag-cel' }, h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Semana anterior', onclick: function () { irSem(-7); } }, '‹'), h('b', { 'aria-live': 'polite', txt: semTit }),
+      h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Próxima semana', onclick: function () { irSem(7); } }, '›'), h('button', { type: 'button', cls: 'aba', onclick: function () { S.mes = hj.slice(0, 7); S.sel = hj; S.confirma = ''; render(); } }, 'Hoje')));
+    x.appendChild(h('div', { cls: 'chips', 'aria-label': 'O que mostrar' }, [['tudo', 'Tudo', '']].concat(TIPOS).map(function (o) {
+      return h('button', { type: 'button', cls: 'chip', 'aria-pressed': String(S.fil === o[0]), onclick: function () { S.fil = o[0]; S.confirma = ''; S.toast = ''; render(); } }, o[2] ? h('i', { css: 'background:' + o[2] }) : null, o[1]);
+    })));
+    function resumo(de, ate, rot, nada) {
+      var es = todos.filter(function (e) { return e.d >= de && e.d <= ate && vis(e); });
+      var nT = es.filter(function (e) { return e.sub === 'turma'; }).length, nA = es.filter(function (e) { return e.sub === 'aula'; }).length, nC = es.filter(function (e) { return e.tipo === 'compromisso'; }).length, nL = es.filter(function (e) { return e.tipo === 'lembrete'; }).length;
+      var ent = es.filter(function (e) { return e.lado === 'receber' && !e.feito; }).reduce(function (a, e) { return a + e.v; }, 0), sai = es.filter(function (e) { return e.lado === 'pagar' && !e.feito; }).reduce(function (a, e) { return a + e.v; }, 0), p = [];
+      if (nT) p.push(plural(nT, 'turma', 'turmas')); if (nA) p.push(plural(nA, 'aula particular', 'aulas particulares')); if (nC) p.push(plural(nC, 'compromisso', 'compromissos'));
+      if (ent) p.push('entra ' + R(ent)); if (sai) p.push('sai ' + R(sai)); if (nL) p.push(plural(nL, 'lembrete', 'lembretes'));
+      return p.length ? rot + ': ' + p.join(' · ') : nada;
+    }
+    var ult = new Date(Y, Mo, 0).getDate();
+    x.appendChild(h('p', { cls: 'fin-nota ag-pc', txt: resumo(S.mes + '-01', S.mes + '-' + String(ult).padStart(2, '0'), 'Em ' + MES[Mo - 1], 'Nada marcado em ' + MES[Mo - 1] + '.') }));
+    x.appendChild(h('p', { cls: 'fin-nota ag-cel', txt: resumo(iniSem, fimSem, 'Nesta semana', 'Nada marcado nesta semana.') }));
+    var corpo = h('div', { cls: 'ag-corpo' });
+    // computador: o mês em grade
+    var prim = new Date(Y, Mo - 1, 1), nCel = Math.ceil((prim.getDay() + ult) / 7) * 7, grade = h('div', { cls: 'ag-grade ag-pc', 'aria-label': 'O mês' });
+    SEMC.forEach(function (s) { grade.appendChild(h('span', { cls: 'ag-sem', txt: s })); });
+    for (var i = 0; i < nCel; i++) (function (i) {
+      var dt = new Date(Y, Mo - 1, 1 - prim.getDay() + i), k = chave(dt), fora = dt.getMonth() !== Mo - 1, its = doDia(k), sel = k === S.sel;
+      grade.appendChild(h('button', { type: 'button', cls: 'ag-cel-d' + (fora ? ' fora' : '') + (sel ? ' sel' : '') + (k === hj ? ' hoje' : ''), 'aria-pressed': String(sel), 'aria-label': cap(longo(k)) + (k === hj ? ', hoje' : '') + ': ' + (its.length ? plural(its.length, 'coisa', 'coisas') : 'livre'), onclick: function () { S.sel = k; if (fora) S.mes = k.slice(0, 7); S.confirma = ''; S.toast = ''; render(); } },
+        h('b', { txt: String(dt.getDate()) }), its.slice(0, 3).map(function (e) { return h('span', { cls: 'ag-chip t-' + e.tipo + (e.feito ? ' feito' : '') + (atrasado(e) ? ' atras' : ''), txt: e.curto }); }), its.length > 3 ? h('small', { txt: '+ ' + (its.length - 3) + ' mais' }) : null));
+    })(i);
+    corpo.appendChild(grade);
+    // celular: a semana numa fileira
+    corpo.appendChild(h('div', { cls: 'hj-semana ag-cel', role: 'tablist', 'aria-label': 'Dias da semana' }, [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+      var k = mais(iniSem, i), its = doDia(k), sel = k === S.sel, tipos = TIPOS.map(function (t) { return t[0]; }).filter(function (t) { return its.some(function (e) { return e.tipo === t; }); });
+      return h('button', { type: 'button', cls: 'hj-dia' + (k === hj ? ' hoje' : ''), role: 'tab', 'aria-selected': String(sel), 'aria-label': cap(longo(k)) + ': ' + (its.length ? plural(its.length, 'coisa', 'coisas') : 'livre'), onclick: function () { S.sel = k; S.mes = k.slice(0, 7); S.confirma = ''; S.toast = ''; render(); } },
+        h('small', { txt: k === hj ? 'hoje' : SEMC[i] }), h('b', { txt: String(dObj(k).getDate()) }), h('span', { cls: 'hj-dots' }, tipos.map(function (t) { return h('i', { css: 'background:' + (sel ? '#fff' : COR[t]) }); })));
+    })));
+    // o dia escolhido (e, no dia de hoje, o que ficou pra trás)
+    var its = doDia(S.sel), lado = h('aside', { cls: 'ag-dia', 'aria-label': 'O dia escolhido' });
+    lado.appendChild(h('div', { cls: 'ag-dia-cab' }, h('div', null, h('b', { 'aria-live': 'polite', txt: S.sel === hj ? 'Hoje · ' + longo(S.sel) : cap(longo(S.sel)) }),
+      h('small', { txt: its.length ? plural(its.length, 'coisa', 'coisas') + (S.fil === 'tudo' ? '' : ' de ' + FILNOME[S.fil]) + ' neste dia' : (S.fil === 'tudo' ? 'Dia livre' : 'Nada de ' + FILNOME[S.fil] + ' neste dia') })),
+      h('button', { type: 'button', cls: 'aba', onclick: function () { S.modo = 'form'; S.ed = 0; S.f = novoF(S.sel); S.toast = ''; render(); window.scrollTo(0, 0); } }, '+ Neste dia')));
+    its.forEach(function (e) { lado.appendChild(cartao(e, S.sel)); });
+    if (!its.length) lado.appendChild(h('p', { cls: 'fin-nota', txt: S.fil === 'tudo' ? 'Nada marcado. Toque em "+ Neste dia" pra pôr um compromisso, uma aula ou um lembrete.' : 'Nada de ' + FILNOME[S.fil] + ' neste dia. Toque em "Tudo" pra ver o resto.' }));
+    if (S.sel === hj) {
+      var mex = {}; S.mexIds.forEach(function (m) { mex[m] = 1; });
+      var atrs = todos.filter(function (e) { return (atrasado(e) || (e.feito && e.d < hj && mex[e.id])) && vis(e); }).sort(ordena), nA = atrs.filter(atrasado).length;
+      if (atrs.length) { lado.appendChild(h('b', { cls: 'ag-atras-tit', txt: nA ? 'Ficou pra trás · ' + nA : 'Ficou pra trás · tudo resolvido' })); atrs.forEach(function (e) { lado.appendChild(cartao(e, S.sel)); }); }
+    }
+    corpo.appendChild(lado);
+    x.appendChild(corpo);
+    x.appendChild(h('p', { cls: 'fin-nota', txt: 'Turmas e dinheiro vêm sozinhos das outras seções. Os lembretes o painel cria sozinho: reserva vencendo, véspera da turma, aluna sem mapa uma semana antes e produto acabando.' }));
+    return x;
+  }
+  function cartao(e, sel) {
+    var atr = atrasado(e), botao = e.tipo === 'dinheiro' ? (e.lado === 'receber' ? 'Recebi' : e.sub === 'fatura' ? 'Paguei a fatura' : 'Paguei') : e.tipo === 'lembrete' ? 'Feito' : '';
+    var meu = e.meu, acoes = h('div', { cls: 'fin-acoes' });
+    if (botao) acoes.appendChild(h('button', { type: 'button', cls: e.feito ? 'aba' : 'principal', onclick: function (ev) { marcar(e, ev.currentTarget); } }, e.feito ? 'Desfazer' : botao));
+    if (e.acao) acoes.appendChild(h('button', { type: 'button', cls: 'aba', onclick: e.acao.fn }, e.acao.txt));
+    if (meu) {
+      acoes.appendChild(h('button', { type: 'button', cls: 'mini', onclick: function () { S.modo = 'form'; S.ed = meu.id; S.f = { tipo: meu.tipo, nome: meu.nome || '', quem: meu.quem || '', d: meu.d, hora: meu.hora || '', valor: meu.valor ? (meu.valor / 100).toFixed(2).replace('.', ',') : '', lancar: !!Number(meu.lancar) || !meu.valor, obs: meu.obs || '' }; S.toast = ''; S.confirma = ''; render(); window.scrollTo(0, 0); } }, 'Editar'));
+      var conf = S.confirma === e.id;
+      acoes.appendChild(h('button', { type: 'button', cls: 'mini' + (conf ? ' ag-apagar' : ''), onclick: function (ev) {
+        if (!conf) { S.confirma = e.id; S.toast = ''; render(); return; }
+        ev.currentTarget.disabled = true;
+        manda('/painel/api/agenda/apagar', { id: meu.id }).then(function () { S.confirma = ''; S.toast = meu.tipo === 'aula' ? 'Aula apagada.' : meu.tipo === 'lembrete' ? 'Lembrete apagado.' : 'Compromisso apagado.'; window.__fin.recarrega(); return recarregaAgenda(); }).catch(function () { aviso('Não apagou. Tente de novo.'); render(); });
+      } }, conf ? 'Apagar mesmo?' : 'Apagar'));
+    }
+    var quando = (sel !== e.d ? dm(e.d) + (e.hora ? ' · ' : '') : '') + (e.hora || '');
+    return h('article', { cls: 'ag-item t-' + e.tipo + (e.feito ? ' feito' : '') + (atr ? ' atras' : '') },
+      h('div', { cls: 'ag-item-cab' }, h('span', { cls: 'ag-tag t-' + e.tipo, txt: tagDe(e) }), quando ? h('small', { txt: quando }) : null, atr ? h('small', { cls: 'ag-venc', txt: e.tipo === 'dinheiro' ? (e.lado === 'receber' ? 'atrasado' : 'venceu') : 'ficou pra trás' }) : null,
+        e.feito ? h('small', { cls: 'ag-ok', txt: '✓ ' + (e.tipo === 'lembrete' ? 'feito' : e.lado === 'receber' ? 'recebido' : 'pago') }) : null),
+      h('b', { cls: 'ag-t', txt: e.t }), e.tipo === 'dinheiro' ? h('b', { cls: 'ag-v ' + (e.lado === 'receber' ? 'fin-mais' : 'fin-menos'), txt: (e.lado === 'receber' ? '+ ' : '− ') + R(e.v) }) : null,
+      e.o ? h('p', { cls: 'fin-nota', txt: e.o }) : null, acoes.childNodes.length ? acoes : null);
+  }
+
+  // ----- novo evento / editar -----
+  function novoF(dia) { return { tipo: 'compromisso', nome: '', quem: '', d: dia || hoje(), hora: '', valor: '', lancar: true, obs: '' }; }
+  function vForm() {
+    var f = S.f, aula = f.tipo === 'aula', ed = !!S.ed, hj = hoje();
+    var btn = h('button', { type: 'button', cls: 'principal', onclick: salva }, ed ? 'Salvar a mudança' : aula ? 'Salvar a aula' : f.tipo === 'lembrete' ? 'Salvar o lembrete' : 'Salvar o compromisso');
+    var diaTxt = h('span', { cls: 'dica' }), lanTxt = h('span');
+    function valorC() { var s = String(f.valor || '').replace(/[R$\s]/g, ''); if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) : 0; }
+    function ok() { return !!f.d && !!(aula ? f.quem : f.nome).trim(); }
+    function upd() { diaTxt.textContent = f.d ? cap(longo(f.d)) + ' de ' + f.d.slice(0, 4) : 'Escolha o dia.'; lanTxt.textContent = valorC() ? 'Pôr ' + R(valorC()) + ' em "a receber" no Financeiro' : 'Pôr o valor em "a receber" no Financeiro'; btn.disabled = !ok() || S.salvando; }
+    function muda(x) { Object.assign(f, x); render(); }
+    function salva() {
+      if (!ok() || S.salvando) return; S.salvando = true; btn.disabled = true;
+      var v = valorC();
+      manda('/painel/api/agenda/evento', { id: S.ed || 0, tipo: f.tipo, nome: f.nome, quem: f.quem, d: f.d, hora: f.hora, valor: v, lancar: f.lancar, obs: f.obs })
+        .then(function () {
+          S.salvando = false; S.modo = 'agenda'; S.sel = f.d; S.mes = f.d.slice(0, 7); S.fil = 'tudo'; S.confirma = '';
+          S.toast = ed ? 'Mudança salva em ' + dm(f.d) + '.' : aula ? 'Aula salva em ' + dm(f.d) + '.' + (f.lancar && v ? ' Os ' + R(v) + ' entram em "a receber" no Financeiro.' : '') : (f.tipo === 'lembrete' ? 'Lembrete salvo em ' : 'Compromisso salvo em ') + dm(f.d) + '.';
+          var ed0 = S.ed; S.ed = 0; window.scrollTo(0, 0);
+          if (aula || ed0) window.__fin.recarrega(); recarregaAgenda();
+        })
+        .catch(function () { S.salvando = false; upd(); aviso('Não salvou. Tente de novo.'); });
+    }
+    function inp(tipo, val, ph, fn, modo) { return h('input', { type: tipo, value: val == null ? '' : String(val), placeholder: ph || null, inputmode: modo || null, oninput: function (e) { fn(e.target.value); } }); }
+    function campo(rot, el, dica) { return h('label', { cls: 'campo' }, rot, dica ? h('span', { cls: 'dica', txt: dica }) : null, el); }
+    var corpo = [
+      h('div', { cls: 'fin-perg' }, h('b', { txt: 'Que tipo?' }), h('div', { cls: 'chips' }, [['compromisso', 'Compromisso'], ['aula', 'Aula particular'], ['lembrete', 'Lembrete']].map(function (o) {
+        return h('button', { type: 'button', cls: 'chip', 'aria-pressed': String(f.tipo === o[0]), onclick: function () { muda({ tipo: o[0] }); } }, o[1]);
+      }))),
+      h('div', { cls: 'fin-campos dois' },
+        aula ? campo('Com quem?', inp('text', f.quem, 'Ex.: Gabriela Furtado', function (v) { f.quem = v; upd(); })) : campo(f.tipo === 'lembrete' ? 'Lembrar de quê?' : 'O que vai ser?', inp('text', f.nome, f.tipo === 'lembrete' ? 'Ex.: Comprar o café da turma' : 'Ex.: Gravar a publi', function (v) { f.nome = v; upd(); })),
+        h('label', { cls: 'campo' }, 'Dia', inp('date', f.d, '', function (v) { f.d = v; upd(); }), diaTxt)),
+      h('div', { cls: 'fin-campos dois' }, campo('Horário (se tiver)', inp('text', f.hora, 'Ex.: 15h', function (v) { f.hora = v; })), aula ? campo('Valor da aula', inp('text', f.valor, 'Ex.: R$ 300', function (v) { f.valor = v; upd(); }, 'decimal')) : null),
+      aula ? h('label', { cls: 'fin-chk' }, h('input', { type: 'checkbox', checked: f.lancar ? true : null, onchange: function (e) { f.lancar = e.target.checked; } }), lanTxt) : null,
+      h('div', { cls: 'fin-campos' }, campo('Anotação (se quiser)', inp('text', f.obs, 'Ex.: levar a paleta nova', function (v) { f.obs = v; }))),
+      h('p', { cls: 'fin-nota' }, 'Turma nova você cria em ', h('button', { type: 'button', cls: 'ag-link', onclick: function () { H.vai('turmas'); } }, 'Turmas'), ', com vagas e código. Ela aparece aqui sozinha.')
+    ];
+    var w = h('div', { cls: 'fin-form' }, h('div', { cls: 'fin-form-cab' }, h('div', null, h('small', { txt: 'Agenda' }), h('h2', { txt: ed ? (aula ? 'Editar a aula' : f.tipo === 'lembrete' ? 'Editar o lembrete' : 'Editar o compromisso') : 'Novo evento' })),
+      h('button', { type: 'button', cls: 'aba', onclick: cancela }, 'Cancelar')), corpo, h('div', { cls: 'fin-acoes' }, h('button', { type: 'button', cls: 'aba', onclick: cancela }, 'Cancelar'), btn));
+    function cancela() { S.modo = A && S.sel ? 'agenda' : 'hoje'; S.ed = 0; S.salvando = false; render(); window.scrollTo(0, 0); }
+    upd();
+    return w;
+  }
+
+  return {
+    desenha: function (lista, ctx) { H = ctx; alvo = lista; ativo = true; if (!A || !FC) carrega(); else if (!pedindo) { recarregaAgenda(); window.__fin.contas(H, function (C, F) { FC = C; FD = F; }); } render(); },
+    volta: function () { ativo = false; S.modo = 'hoje'; S.toast = ''; S.confirma = ''; S.mexidos = []; S.mexIds = []; S.lembrar = false; S.dSel = 0; },
+    agenda: function () { return { aberta: S.modo !== 'hoje' }; },
+    metricas: function (fn) { MT = fn; }
   };
 })();
 </script>

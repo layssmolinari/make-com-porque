@@ -13,6 +13,7 @@ import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma, le
 import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
 import { apiPessoa } from './pessoa.js';
 import { TABELAS_FIN, MIGRACOES_FIN, apiFin } from './financeiro.js';
+import { TABELAS_AGENDA, apiAgenda } from './agenda.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -35,6 +36,7 @@ const TABELAS = [
   TABELA_CONTEUDO,
   ...TABELAS_DEPO,
   ...TABELAS_FIN,
+  ...TABELAS_AGENDA,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
@@ -212,6 +214,11 @@ async function painel(request, env, url) {
   }
   if (p.startsWith('/painel/api/depoimento') && request.method === 'POST') {
     const r = await apiDepoPainel(request, env, p);
+    if (r) return r;
+  }
+  // ---------- agenda ----------
+  if (p === '/painel/api/agenda' || p.startsWith('/painel/api/agenda/')) {
+    const r = await apiAgenda(request, env, p);
     if (r) return r;
   }
   // ---------- financeiro ----------
