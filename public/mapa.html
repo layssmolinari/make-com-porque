@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Mapa do Meu Rosto · Make com Porquê</title>
-<link rel="icon" href="/mapa/logo.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/marca/favicon-48.png">
+<link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Lora:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@500;600&family=Montserrat:wght@400;500;600;700&family=Waterfall&display=swap">
 <style>
 :root { color-scheme: light; --vinho: #8C2838; --vinho2: #6E1E2C; --ouro: #C49E57; --ouro2: #8A6623; --texto: #3A2B2B; --suave: #5A4644; --cinza: #7C6663; --fundo: #F7EEE7; --papel: #FFFDFB; --papel2: #FFFBF8; --linha: #EADBD0; --rosa: #F6DCD6; --erro: #A33A2E; }
 * { box-sizing: border-box; min-width: 0; }
@@ -19,25 +21,25 @@ a { color: var(--vinho); }
 /* topo do site (o mesmo das outras páginas): logo, Entrar ou a inicial, e o menu */
 .st-in { max-width: 1180px; margin: 0 auto; padding: 16px 16px 6px; display: flex; align-items: center; gap: 8px; }
 .st-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-grow: 1; min-width: 0; }
-.st-lm { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ouro); display: flex; align-items: center; justify-content: center; font: 400 14px Lora, serif; color: var(--vinho); background: var(--papel); flex: none; box-sizing: border-box; }
-.st-nome { font: 600 17px Lora, serif; color: var(--vinho); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.st-lm { width: 38px; height: 38px; display: block; flex: none; }
+.st-nome { font: 600 17px Merriweather, serif; color: var(--vinho); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .st-nav { display: none; }
 .st-dir { display: flex; align-items: center; gap: 8px; flex: none; }
 .st-entrar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--linha); background: var(--papel); color: var(--vinho); font: 600 13px Montserrat, sans-serif; text-decoration: none; white-space: nowrap; box-sizing: border-box; }
-.st-ini { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ouro); background: var(--rosa); color: var(--vinho); display: flex; align-items: center; justify-content: center; font: 600 17px Lora, serif; text-decoration: none; box-sizing: border-box; }
+.st-ini { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ouro); background: var(--rosa); color: var(--vinho); display: flex; align-items: center; justify-content: center; font: 600 17px Merriweather, serif; text-decoration: none; box-sizing: border-box; }
 .st-cta { display: none; }
 .st-bt { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--linha); background: var(--papel); color: var(--vinho); display: flex; align-items: center; justify-content: center; padding: 0; flex: none; cursor: pointer; }
 .st-veu { position: fixed; inset: 0; z-index: 60; background: rgba(58, 43, 43, .35); }
 .st-folha { background: var(--papel2); border-radius: 0 0 24px 24px; padding: 18px 16px 22px; display: flex; flex-direction: column; gap: 6px; max-width: 640px; margin: 0 auto; box-sizing: border-box; }
 .st-folha-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.st-folha-topo b { font: 600 18px Lora, serif; color: var(--vinho); }
+.st-folha-topo b { font: 600 18px Merriweather, serif; color: var(--vinho); }
 .st-folha a, .st-folha button.st-item { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 14px; font: 600 16px Montserrat, sans-serif; text-decoration: none; box-sizing: border-box; background: var(--fundo); color: var(--texto); width: 100%; border: 0; text-align: left; cursor: pointer; }
 .st-folha a::after { content: '›'; color: var(--vinho); font-size: 22px; }
 .st-folha [aria-current="page"] { background: var(--rosa); color: var(--vinho); }
 .st-folha button.st-item { color: var(--vinho); background: transparent; border: 1.5px solid var(--linha); justify-content: center; margin-top: 4px; }
 @media (min-width: 800px) {
   .st-in { padding: 20px 28px 8px; gap: 12px; }
-  .st-lm { width: 44px; height: 44px; font-size: 16px; }
+  .st-lm { width: 44px; height: 44px; }
   .st-nome { font-size: 19px; }
   .st-entrar { border: 0; background: transparent; font-size: 14.5px; }
   .st-cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--vinho); color: #fff; font: 600 14.5px Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
@@ -65,11 +67,11 @@ main { max-width: 640px; margin: 0 auto; padding: 8px 16px 40px; }
 .card { background: var(--papel); border: 1px solid var(--linha); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
 @media (min-width: 700px) { .card { padding: 26px 28px; } }
 h1:focus, h2:focus { outline: none; }
-h1, h2 { font: 600 23px/1.2 Lora, serif; color: var(--vinho); margin: 0; text-wrap: balance; }
-h3 { font: 600 17px Lora, serif; color: var(--vinho); margin: 0; }
+h1, h2 { font: 600 23px/1.2 Merriweather, serif; color: var(--vinho); margin: 0; text-wrap: balance; }
+h3 { font: 600 17px Merriweather, serif; color: var(--vinho); margin: 0; }
 p { margin: 0; }
 .sub { color: var(--suave); font-size: 14.5px; }
-.script { font: 400 30px/1 Allura, cursive; color: var(--ouro2); }
+.script { font: 400 40.5px/30px Waterfall, cursive; color: var(--ouro2); }
 .caixa { background: var(--papel2); border: 1px solid var(--linha); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .btn { min-height: 50px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--vinho); color: #fff; font: 600 16px Montserrat, sans-serif; cursor: pointer; width: 100%; }
 .btn:disabled { opacity: .4; cursor: default; }
@@ -104,7 +106,7 @@ ul.lista, ol.lista { margin: 0; padding-left: 20px; display: flex; flex-directio
 .quad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .quad div { border: 1px solid #F1E6DD; border-radius: 14px; padding: 10px; background: var(--papel); }
 .quad small { display: block; font-size: 12px; color: var(--cinza); }
-.quad b { font: 600 15px/1.25 Lora, serif; color: var(--vinho); display: block; }
+.quad b { font: 600 15px/1.25 Merriweather, serif; color: var(--vinho); display: block; }
 .croqui { width: 100%; border-radius: 16px; border: 1px solid var(--linha); display: block; }
 .olho { width: 100%; border-radius: 14px; display: block; }
 .ondepassar { display: flex; flex-direction: column; gap: 8px; }
@@ -163,17 +165,17 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 #cam .luz { font: 600 13px Montserrat, sans-serif; padding: 6px 12px; border-radius: 999px; background: rgba(35,96,60,.85); }
 #cam .luz.ruim { background: rgba(163,58,46,.9); }
 #cam .guia { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.7) 35%); }
-#cam .guia b { display: block; font: 600 20px Lora, serif; }
+#cam .guia b { display: block; font: 600 20px Merriweather, serif; }
 #cam .guia span { font-size: 14.5px; opacity: .92; }
 #cam .ajuda { position: absolute; inset: auto 12px calc(16px + env(safe-area-inset-bottom)); background: var(--papel); color: var(--texto); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 /* folha do PDF (fora da tela) */
 #folha { position: absolute; left: -10000px; top: 0; width: 794px; height: 1123px; background: #FBF4EF; color: #3A2B2B; font-family: Montserrat, sans-serif; padding: 34px 40px 26px; display: flex; flex-direction: column; gap: 14px; }
 #folha .fh { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #D9BE8A; padding-bottom: 12px; }
-#folha .fh img { width: 64px; height: 64px; border-radius: 50%; }
-#folha .fh h1 { font: 700 30px Montserrat, sans-serif; color: #8C2838; }
+#folha .fh img { width: 64px; height: 64px; }
+#folha .fh h1 { font: 600 30px/1.15 Merriweather, serif; color: #8C2838; }
 #folha .fh small { display: block; font-size: 13px; color: #7C6663; }
 #folha .fh .quem { margin-left: auto; text-align: right; font-size: 13px; }
-#folha h2 { font: 600 19px Lora, serif; color: #8C2838; margin: 0 0 4px; }
+#folha h2 { font: 600 19px Merriweather, serif; color: #8C2838; margin: 0 0 4px; }
 #folha p { font-size: 13.5px; line-height: 1.42; }
 #folha .l1 { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; }
 #folha .l1 .ft { width: 200px; height: 240px; border-radius: 14px; object-fit: cover; border: 2px solid #D9BE8A; }
@@ -193,7 +195,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 <body>
 <header class="site-topo" id="siteTopo">
   <div class="st-in">
-    <a class="st-logo" href="/" aria-label="Make com Porquê, voltar pro início"><span class="st-lm" aria-hidden="true">LM</span><span class="st-nome">Make com Porquê</span></a>
+    <a class="st-logo" href="/" aria-label="Make com Porquê, voltar pro início"><img class="st-lm" src="/marca/logo-144.png" alt="" width="38" height="38"><span class="st-nome">Make com Porquê</span></a>
     <nav class="st-nav" aria-label="Menu principal">
       <a href="/mapa" data-sec="mapa">Mapa do Meu Rosto</a><a href="/indicacoes">Indicações</a><a href="/videos">Vídeos</a><a href="/curso">O curso</a><a href="/turmas">Turmas</a>
     </nav>
@@ -505,7 +507,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 
 <!-- folha A4 do PDF -->
 <div id="folha" aria-hidden="true">
-  <div class="fh"><img src="/mapa/logo.jpg" alt=""><div><h1>Mapa do Meu Rosto</h1><small>Make com Porquê · Automaquiagem com Lays Molinari</small></div><div class="quem">Aluna: <b id="fNome"></b><br>Data: <span id="fData"></span></div></div>
+  <div class="fh"><img src="/marca/logo-144.png" alt=""><div><h1>Mapa do Meu Rosto</h1><small>Make com Porquê · Automaquiagem com Lays Molinari</small></div><div class="quem">Aluna: <b id="fNome"></b><br>Data: <span id="fData"></span></div></div>
   <div class="l1"><img class="ft" id="fFoto" alt=""><div class="bl">
     <div><h2>1. Formato do rosto: <span id="fRosto"></span></h2><p id="fRostoX"></p></div>
     <div><h2>2. Formato dos olhos: <span id="fOlhos"></span></h2><p id="fOlhosX"></p><p style="margin-top:4px">O que muda na sombra: <span id="fSombra"></span></p></div>

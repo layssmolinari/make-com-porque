@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Painel da Lays · Make com Porquê</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/marca/favicon-48.png">
+<link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Lora:wght@500;600&family=Montserrat:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@500;600&family=Montserrat:wght@400;500;600;700&family=Waterfall&display=swap">
 <style>
 :root { color-scheme: light; --vinho: #8C2838; --ouro: #C49E57; --texto: #3A2B2B; --suave: #6A5552; --fundo: #F7EEE7; --cartao: #FFFFFF; --linha: #E8D9CF; }
 * { box-sizing: border-box; }
@@ -15,15 +18,16 @@
 body { margin: 0; background: var(--fundo); color: var(--texto); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; }
 header.ph { background: var(--cartao); border-bottom: 1px solid var(--linha); padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 30; }
 .ph-tit { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.marca { font: 400 24px/1 Allura, cursive; color: #8A6623; }
-h1 { font: 600 20px/1.2 Lora, serif; color: var(--vinho); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-logo { width: 42px; height: 42px; display: block; flex: none; }
+.marca { font: 400 32.4px/24px Waterfall, cursive; color: #8A6623; }
+h1 { font: 600 20px/1.2 Merriweather, serif; color: var(--vinho); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ph-abre { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--linha); background: #FFFDFB; color: var(--vinho); display: flex; align-items: center; justify-content: center; padding: 0; flex: none; cursor: pointer; }
 .ph-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--vinho); color: #fff; font: 700 12px/22px Montserrat, sans-serif; text-align: center; border: 2px solid #fff; box-sizing: content-box; }
 .ph-veu { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(58, 43, 43, .35); }
 .ph-veu.aberto { display: block; }
 .ph-folha { background: #FFFBF8; border-radius: 0 0 24px 24px; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 0 0 0 auto; box-sizing: border-box; max-height: 100vh; overflow-y: auto; }
 .ph-folha-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.ph-folha-topo b { font: 600 18px Lora, serif; color: var(--vinho); }
+.ph-folha-topo b { font: 600 18px Merriweather, serif; color: var(--vinho); }
 .ph-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 0; background: var(--fundo); color: var(--texto); font: 600 16px Montserrat, sans-serif; text-align: left; cursor: pointer; width: 100%; }
 .ph-item[aria-current="page"] { background: #F6DCD6; color: var(--vinho); }
 .ph-n { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; background: var(--vinho); color: #fff; font: 700 13px/26px Montserrat, sans-serif; text-align: center; box-sizing: border-box; }
@@ -54,7 +58,7 @@ main { max-width: 980px; margin: 0 auto; padding: 20px; }
 .filtro select { min-height: 44px; border-radius: 10px; border: 1px solid var(--linha); padding: 0 10px; font: 500 14px Montserrat, sans-serif; color: var(--texto); background: #fff; }
 .lista { display: grid; gap: 12px; }
 .item { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; }
-.nome { font: 600 17px/1.3 Lora, serif; color: var(--texto); }
+.nome { font: 600 17px/1.3 Merriweather, serif; color: var(--texto); }
 .info { font-size: 13px; color: var(--suave); }
 .acoes { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .wa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--vinho); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
@@ -67,7 +71,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .form { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .form > * { min-width: 0; }
 .form input, .form select, .form textarea { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
-.form h2 { grid-column: 1 / -1; margin: 0; font: 600 18px Lora, serif; color: var(--vinho); }
+.form h2 { grid-column: 1 / -1; margin: 0; font: 600 18px Merriweather, serif; color: var(--vinho); }
 .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--suave); }
 .campo textarea { min-height: 76px; border-radius: 10px; border: 1px solid var(--linha); padding: 10px; font: 400 15px Montserrat, sans-serif; color: var(--texto); resize: vertical; }
 .campo input, .campo select { min-height: 44px; border-radius: 10px; border: 1px solid var(--linha); padding: 0 10px; font: 500 15px Montserrat, sans-serif; color: var(--texto); background: #fff; }
@@ -92,7 +96,7 @@ details.notas-t li { background: #FFFBF8; border: 1px solid var(--linha); border
 details.notas-t li b { color: var(--vinho); }
 .sub-abas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .depo-txt { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.5; color: var(--texto); background: #FFFBF8; border-radius: 10px; padding: 10px 12px; margin: 2px 0; }
-.depo-av { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ouro); background: #F6DCD6 center/cover no-repeat; color: var(--vinho); display: inline-flex; align-items: center; justify-content: center; font: 600 17px Lora, serif; flex: none; }
+.depo-av { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ouro); background: #F6DCD6 center/cover no-repeat; color: var(--vinho); display: inline-flex; align-items: center; justify-content: center; font: 600 17px Merriweather, serif; flex: none; }
 .depo-cab { display: flex; align-items: center; gap: 10px; }
 .depo-acoes { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .porque { font-size: 12.5px; color: var(--suave); }
@@ -102,8 +106,8 @@ details.notas-t li b { color: var(--vinho); }
 .foto-depo { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .foto-depo .depo-av { width: 64px; height: 64px; font-size: 22px; }
 .ficha { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.ficha h2 { margin: 0; font: 600 20px Lora, serif; color: var(--vinho); }
-.ficha h3 { margin: 0 0 6px; font: 600 16px Lora, serif; color: var(--vinho); }
+.ficha h2 { margin: 0; font: 600 20px Merriweather, serif; color: var(--vinho); }
+.ficha h3 { margin: 0 0 6px; font: 600 16px Merriweather, serif; color: var(--vinho); }
 .ficha dl { margin: 0; display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 6px 12px; font-size: 14px; }
 .ficha dt { color: var(--suave); font-weight: 600; }
 .ficha dd { margin: 0; }
@@ -118,7 +122,7 @@ details.notas-t li b { color: var(--vinho); }
 .chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; color: var(--texto); font: 500 14px Montserrat, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .chip[aria-pressed="true"] { border-color: var(--vinho); background: #F6DCD6; color: var(--vinho); font-weight: 600; }
 .chip i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-.grupo-t { font: 600 16px Lora, serif; color: var(--vinho); margin: 10px 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grupo-t { font: 600 16px Merriweather, serif; color: var(--vinho); margin: 10px 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .grupo-t small { font: 400 12.5px Montserrat, sans-serif; color: var(--suave); }
 .campo textarea { min-height: 76px; border-radius: 10px; border: 1px solid var(--linha); padding: 10px; font: 400 15px Montserrat, sans-serif; color: var(--texto); resize: vertical; }
 .fotos3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -138,7 +142,7 @@ details.notas-t li b { color: var(--vinho); }
 </head>
 <body>
 <header class="ph">
-  <div class="ph-tit"><span class="marca" aria-hidden="true">Make com Porquê</span><h1 id="secTit">Pedidos de vaga</h1></div>
+  <img class="ph-logo" src="/marca/logo-144.png" alt="" width="42" height="42"><div class="ph-tit"><span class="marca" aria-hidden="true">Make com Porquê</span><h1 id="secTit">Pedidos de vaga</h1></div>
   <button type="button" class="ph-abre" id="phAbre" aria-label="Abrir o menu do painel" aria-expanded="false" aria-controls="phMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="ph-badge" id="phTotal" hidden></span></button>
 </header>
 <div class="ph-veu" id="phMenu">
