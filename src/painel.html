@@ -1954,9 +1954,9 @@ window.__fin = (function () {
         if (t.kit && t.alunas && kitUnit) { sai.turmas += t.alunas * kitUnit; ls.push({ d: t.data, tipo: 'saida', cat: 'Kit de brinde · ' + t.de, desc: 'Kit × ' + t.alunas + ' (calculadora)', v: t.alunas * kitUnit }); }
       });
       F.lancs.forEach(function (l) {
-        if (daTurma(l)) { var t = porCod[l.turma_cod]; if (mesDe(t.data) === ym) { sai.turmas += l.valor; ls.push({ d: l.dc || l.d, tipo: 'saida', cat: catNome(l.cat) + ' · ' + t.de, desc: l.descr, v: l.valor, foto: l.foto }); } return; }
+        if (daTurma(l)) { var t = porCod[l.turma_cod]; if (mesDe(t.data) === ym) { sai.turmas += l.valor; ls.push({ d: l.dc || l.d, tipo: 'saida', cat: catNome(l.cat) + ' · ' + t.de, desc: l.descr, v: l.valor, foto: l.foto, lanc: l }); } return; }
         if (mesDe(l.d) !== ym) return;
-        ls.push({ d: l.d, tipo: l.tipo, cat: catNome(l.cat, l.tipo) + (l.parc ? ' · parcela ' + l.parc.replace('/', ' de ') : '') + (l.turma_cod && porCod[l.turma_cod] ? ' · ' + porCod[l.turma_cod].de : ''), desc: l.descr, v: l.valor, aberto: l.st === 'aberto', foto: l.foto });
+        ls.push({ d: l.d, tipo: l.tipo, cat: catNome(l.cat, l.tipo) + (l.parc ? ' · parcela ' + l.parc.replace('/', ' de ') : '') + (l.turma_cod && porCod[l.turma_cod] ? ' · ' + porCod[l.turma_cod].de : ''), desc: l.descr, v: l.valor, aberto: l.st === 'aberto', foto: l.foto, lanc: l });
         if (l.st !== 'pago') return;
         if (l.tipo === 'entrada') { ent[l.cat] = (ent[l.cat] || 0) + l.valor; return; }
         sai[l.turma_cod ? 'turmas' : l.cat === 'estoque' ? 'estoque' : Number(l.inv) ? 'inv' : 'dia'] += l.valor;
@@ -1996,7 +1996,21 @@ window.__fin = (function () {
       h('span', { cls: 's ' + (ent ? 'e' : 'x'), 'aria-hidden': 'true', txt: ent ? '+' : '−' }),
       h('div', { cls: 'd' }, h('b', { txt: l.desc }), h('small', null, ddmm(l.d) + ' · ' + l.cat, l.aberto ? h('span', { cls: 'fin-ab', txt: ' · ' + (ent ? 'falta receber' : 'falta pagar') }) : null,
         l.foto ? [' · ', h('a', { href: '/painel/api/fin/foto/' + l.foto, target: '_blank', rel: 'noopener', txt: 'comprovante' })] : null)),
-      h('b', { cls: 'v ' + (ent ? 'fin-mais' : 'fin-menos'), txt: sinalR(l.v, l.tipo) }));
+      h('b', { cls: 'v ' + (ent ? 'fin-mais' : 'fin-menos'), txt: sinalR(l.v, l.tipo) }),
+      l.lanc ? botaoApagar(l.lanc) : null);
+  }
+  // apagar um lançamento (pedido dela em 08/12), sempre com confirmação
+  function botaoApagar(l) { return h('button', { type: 'button', cls: 'fin-x', 'aria-label': 'Apagar: ' + l.descr, title: 'Apagar', onclick: function (e) { apagarLanc(l, e.currentTarget); } }, '×'); }
+  function apagarLanc(l, b) {
+    var grupo = l.grupo ? F.lancs.filter(function (z) { return z.grupo === l.grupo; }) : [l], txt = 'Apagar "' + l.descr + '"?';
+    if (grupo.length > 1) txt += ' As ' + grupo.length + ' parcelas saem juntas.';
+    if (l.prod_id && l.cat === 'venda') txt += ' ' + plural(l.qtd, 'unidade volta', 'unidades voltam') + ' pro estoque.';
+    if (l.prod_id && l.cat === 'estoque') txt += ' ' + plural(l.qtd, 'unidade sai', 'unidades saem') + ' do estoque.';
+    if (l.evento_id) txt += ' A aula continua na Agenda.';
+    if (!window.confirm(txt + ' Não dá pra desfazer.')) return;
+    if (b) b.disabled = true;
+    manda('/painel/api/fin/acao', { acao: 'apagar', ids: grupo.map(function (z) { return z.id; }) }).then(function () { feito('Lançamento apagado: ' + l.descr + '.'); })
+      .catch(function () { if (b) b.disabled = false; aviso('Não apagou. Tente de novo.'); });
   }
   function secao(tit, sub, direita) { return h('div', { cls: 'fin-sec' }, h('div', null, h('h2', { txt: tit }), sub ? h('p', { txt: sub }) : null), direita ? h('div', { cls: 'fin-direita' }, direita) : null); }
   function mesesChips() { var ms = [mesMais(mesDe(F.hoje), -1), mesDe(F.hoje), mesMais(mesDe(F.hoje), 1)]; if (ms.indexOf(S.mes) < 0) ms.unshift(S.mes); return chips(ms.map(function (m) { return [m, cap(nomeMes(m))]; }), S.mes, function (m) { S.mes = m; S.verTodos = false; render(); }); }
@@ -2223,7 +2237,12 @@ window.__fin = (function () {
         p.qtd <= p.min ? h('div', { cls: 'fin-alerta' + (p.qtd === 0 ? ' ruim' : ''), txt: p.qtd === 0 ? 'Acabou. Reponha antes da próxima turma.' : 'Só ' + plural(p.qtd, 'unidade', 'unidades') + '. Seu mínimo é ' + p.min + '.' }) : null,
         h('div', { cls: 'fin-acoes' },
           h('button', { type: 'button', cls: 'principal', disabled: p.qtd === 0, onclick: function () { S.pid = p.id; S.v = { qtd: 1, preco: campoR(p.venda), quem: '', turma: turmaDeHoje(C), pag: 'pix', venc: '' }; S.modo = 'venda'; S.toast = ''; render(); window.scrollTo(0, 0); } }, 'Vender'),
-          h('button', { type: 'button', cls: 'aba', onclick: function () { S.pid = p.id; S.c = { qtd: '', custo: campoR(p.custo), forn: '', forma: 'avista', parcelas: 1, venc: '', cid: 0 }; S.modo = 'compra'; S.toast = ''; render(); window.scrollTo(0, 0); } }, 'Repor')));
+          h('button', { type: 'button', cls: 'aba', onclick: function () { S.pid = p.id; S.c = { qtd: '', custo: campoR(p.custo), forn: '', forma: 'avista', parcelas: 1, venc: '', cid: 0 }; S.modo = 'compra'; S.toast = ''; render(); window.scrollTo(0, 0); } }, 'Repor'),
+          h('button', { type: 'button', cls: 'mini', 'aria-label': 'Apagar o produto ' + p.nome, onclick: function (e) {
+            if (!window.confirm('Apagar o produto "' + p.nome + '"? Ele sai do estoque e das listas; as vendas e compras dele continuam no Financeiro. Não dá pra desfazer.')) return;
+            var b = e.currentTarget; b.disabled = true;
+            manda('/painel/api/fin/produto/apagar', { id: p.id }).then(function () { feito('Produto apagado: ' + p.nome + '.', { sub: 'estoque' }); }).catch(function () { b.disabled = false; aviso('Não apagou. Tente de novo.'); });
+          } }, 'Apagar')));
     })));
     var movs = F.lancs.filter(function (l) { return l.prod_id && (l.cat === 'venda' || !l.parc || l.parc.indexOf('1/') === 0); })
       .map(function (l) { return { l: l, d: l.cat === 'venda' ? (l.dv || l.d) : (l.dc || l.d) }; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.l.id - a.l.id; }).slice(0, 6);
@@ -2233,7 +2252,7 @@ window.__fin = (function () {
         var l = m.l, venda = l.cat === 'venda', n = l.parc ? Number(l.parc.split('/')[1]) : 1;
         return h('div', { cls: 'fin-linha' }, h('span', { cls: 's ' + (venda ? 'x' : 'e'), 'aria-hidden': 'true', txt: (venda ? '−' : '+') + l.qtd }),
           h('div', { cls: 'd' }, h('b', { txt: l.descr }), h('small', { txt: ddmm(m.d) + ' · ' + (venda ? (l.st === 'aberto' ? 'Venda · falta receber' : 'Venda') : 'Compra' + (l.parc ? ' · ' + n + '× no cartão' : '')) })),
-          h('b', { cls: 'v', txt: R(venda ? l.valor : l.valor * n) }));
+          h('b', { cls: 'v', txt: R(venda ? l.valor : l.valor * n) }), botaoApagar(l));
       })));
       x.appendChild(mc);
     }
@@ -2249,7 +2268,7 @@ window.__fin = (function () {
     F.lancs.forEach(function (l) { if (l.tipo !== 'saida' || l.turma_cod) return; var g = l.grupo || ('L' + l.id); (grupos[g] = grupos[g] || []).push(l); });
     var compras = Object.keys(grupos).map(function (g) {
       var ls = grupos[g], f1 = ls.filter(function (l) { return !l.parc || l.parc.indexOf('1/') === 0; })[0] || ls[0], ab = ls.filter(function (l) { return l.st === 'aberto'; });
-      return { dc: f1.dc || f1.d, desc: f1.descr, cat: f1.cat, tipo: f1.cat === 'estoque' ? 'revender' : Number(f1.inv) ? 'inv' : 'dia', total: ls.reduce(soma, 0), n: ls.length, falta: ab.reduce(soma, 0), nAb: ab.length, cartao: !!f1.cartao_id, depois: f1.forma === 'depois', prox: ab.map(function (l) { return l.d; }).sort()[0] || '', foto: f1.foto };
+      return { dc: f1.dc || f1.d, desc: f1.descr, cat: f1.cat, tipo: f1.cat === 'estoque' ? 'revender' : Number(f1.inv) ? 'inv' : 'dia', total: ls.reduce(soma, 0), n: ls.length, falta: ab.reduce(soma, 0), nAb: ab.length, cartao: !!f1.cartao_id, depois: f1.forma === 'depois', prox: ab.map(function (l) { return l.d; }).sort()[0] || '', foto: f1.foto, f1: f1 };
     }).filter(function (c) { return mesDe(c.dc) === S.mes; }).sort(function (a, b) { return a.dc < b.dc ? 1 : a.dc > b.dc ? -1 : 0; });
     function somaT(t) { return compras.filter(function (c) { return c.tipo === t; }).reduce(function (a, c) { return a + c.total; }, 0); }
     var faltam = C.pagar.filter(function (it) { return !it.turma; }), B = C.balanco(S.mes);
@@ -2266,7 +2285,7 @@ window.__fin = (function () {
     lc.appendChild(h('div', { cls: 'fin-lista' }, vis.map(function (c) {
       var forma = c.cartao ? (c.n > 1 ? c.n + '× no cartão' : 'No cartão') + (c.nAb ? (c.n > 1 ? ' · ' + (c.nAb === 1 ? 'falta 1 parcela' : 'faltam ' + c.nAb + ' parcelas') + ' (' + R(c.falta) + '), a próxima na fatura de ' + ddmm(c.prox) : ' · na fatura de ' + ddmm(c.prox)) : ' · tudo pago')
         : c.nAb ? 'Pagar depois · ' + R(c.falta) + ' em aberto' : 'À vista · pago';
-      return h('div', { cls: 'fin-linha' }, h('div', { cls: 'd' }, h('b', null, c.desc, ' ', h('span', { cls: TIPO[c.tipo][1], txt: TIPO[c.tipo][0] })), h('small', null, ddmm(c.dc) + ' · ' + catNome(c.cat), c.foto ? [' · ', h('a', { href: '/painel/api/fin/foto/' + c.foto, target: '_blank', rel: 'noopener', txt: 'comprovante' })] : null), h('small', { txt: forma })), h('b', { cls: 'v', txt: R(c.total) }));
+      return h('div', { cls: 'fin-linha' }, h('div', { cls: 'd' }, h('b', null, c.desc, ' ', h('span', { cls: TIPO[c.tipo][1], txt: TIPO[c.tipo][0] })), h('small', null, ddmm(c.dc) + ' · ' + catNome(c.cat), c.foto ? [' · ', h('a', { href: '/painel/api/fin/foto/' + c.foto, target: '_blank', rel: 'noopener', txt: 'comprovante' })] : null), h('small', { txt: forma })), h('b', { cls: 'v', txt: R(c.total) }), botaoApagar(c.f1));
     })));
     if (!vis.length) lc.appendChild(nota('Nada aqui nesse mês.'));
     x.appendChild(lc);

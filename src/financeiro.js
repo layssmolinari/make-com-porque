@@ -154,13 +154,39 @@ export async function apiFin(request, env, p) {
       return json({ ok: true, n: r.meta.changes });
     }
     if (d.acao === 'apagar') {
-      // compra e venda de produto mexem no estoque: essas não saem por aqui
-      const ls = await env.DB.prepare(`SELECT id, foto FROM fin_lanc WHERE prod_id IS NULL AND id IN (${q})`).bind(...ids).all();
-      if (!ls.results.length) return json({ ok: false, erro: 'lanc' }, 404);
-      await env.DB.prepare(`DELETE FROM fin_lanc WHERE prod_id IS NULL AND id IN (${q})`).bind(...ids).run();
-      const fotos = ls.results.map((l) => l.foto).filter(Boolean).map((f) => 'fin/' + f + '.jpg');
+      // apagar um lançamento (pedido dela em 08/12): as parcelas da mesma compra saem juntas;
+      // venda apagada devolve o produto pro estoque; compra apagada tira as unidades (e desfaz o custo médio)
+      const ls = (await env.DB.prepare(`SELECT * FROM fin_lanc WHERE id IN (${q})`).bind(...ids).all()).results;
+      if (!ls.length) return json({ ok: false, erro: 'lanc' }, 404);
+      const grupos = [...new Set(ls.map((l) => l.grupo).filter(Boolean))];
+      const todas = new Map(ls.map((l) => [l.id, l]));
+      if (grupos.length) {
+        const g = await env.DB.prepare(`SELECT * FROM fin_lanc WHERE grupo IN (${grupos.map(() => '?').join(', ')})`).bind(...grupos).all();
+        g.results.forEach((l) => todas.set(l.id, l));
+      }
+      const lista = [...todas.values()], estoque = [], vistos = new Set();
+      for (const l of lista) {
+        if (!l.prod_id || !l.qtd) continue;
+        const k = l.grupo || 'L' + l.id;
+        if (vistos.has(k)) continue;
+        vistos.add(k);
+        if (l.cat === 'venda') {
+          // volta pelo custo que tinha quando saiu, pra o custo médio não mudar à toa
+          const cv = l.custo_un || 0;
+          estoque.push(env.DB.prepare('UPDATE fin_produtos SET custo = CASE WHEN qtd + ? > 0 AND ? > 0 THEN CAST(ROUND((qtd * custo + ? * ?) * 1.0 / (qtd + ?)) AS INTEGER) ELSE custo END, qtd = qtd + ? WHERE id = ?')
+            .bind(l.qtd, cv, l.qtd, cv, l.qtd, l.qtd, l.prod_id));
+        }
+        else if (l.cat === 'estoque') {
+          const cu = l.custo_un || 0;
+          estoque.push(env.DB.prepare('UPDATE fin_produtos SET custo = CASE WHEN qtd - ? > 0 AND qtd * custo - ? * ? > 0 THEN CAST(ROUND((qtd * custo - ? * ?) * 1.0 / (qtd - ?)) AS INTEGER) ELSE custo END, qtd = MAX(0, qtd - ?) WHERE id = ?')
+            .bind(l.qtd, l.qtd, cu, l.qtd, cu, l.qtd, l.qtd, l.prod_id));
+        }
+      }
+      const todosIds = lista.map((l) => l.id);
+      await env.DB.batch(estoque.concat([env.DB.prepare(`DELETE FROM fin_lanc WHERE id IN (${todosIds.map(() => '?').join(', ')})`).bind(...todosIds)]));
+      const fotos = [...new Set(lista.map((l) => l.foto).filter(Boolean))].map((f) => 'fin/' + f + '.jpg');
       if (fotos.length && env.FOTOS) { try { await env.FOTOS.delete(fotos); } catch (e) { /* a foto fica órfã, sem link */ } }
-      return json({ ok: true, n: ls.results.length });
+      return json({ ok: true, n: todosIds.length });
     }
     return json({ ok: false, erro: 'acao' }, 422);
   }
@@ -223,6 +249,13 @@ export async function apiFin(request, env, p) {
     const medio = Math.round((pr.qtd * pr.custo + qtd * custo) / (pr.qtd + qtd));
     await env.DB.batch(r.linhas.map((l) => insereLanc(env, l)).concat([env.DB.prepare('UPDATE fin_produtos SET qtd = qtd + ?, custo = ? WHERE id = ?').bind(qtd, medio, pr.id)]));
     return json({ ok: true, d: r.linhas[0].d, n: r.linhas.length });
+  }
+
+  // apagar um produto: sai do estoque e das listas; as vendas e compras dele continuam no Financeiro
+  if (p === '/painel/api/fin/produto/apagar') {
+    const r = await env.DB.prepare('UPDATE fin_produtos SET excluido = 1 WHERE id = ? AND excluido = 0').bind(Number(d.id) || 0).run();
+    if (!r.meta.changes) return json({ ok: false, erro: 'produto' }, 404);
+    return json({ ok: true });
   }
 
   // ---------- kit de brinde ----------
