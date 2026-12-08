@@ -100,6 +100,13 @@ details.notas-t li b { color: var(--vinho); }
 .depo-cab { display: flex; align-items: center; gap: 10px; }
 .depo-acoes { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .porque { font-size: 12.5px; color: var(--suave); }
+/* dados de uma pessoa (LGPD) */
+.dados-p { grid-column: 1 / -1; border: 1px solid var(--linha); border-radius: 12px; background: #FFFBF8; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.dados-p b.tit { font: 600 16px Merriweather, serif; color: var(--vinho); }
+.dados-p p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto); }
+.dados-p .alerta { border: 1.5px solid #A33A2E; border-radius: 12px; background: #FDF0EE; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; }
+.dados-p .feito { border-radius: 12px; background: #E3F1E8; color: #23603C; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+
 /* turma aberta: pedidos, alunas, lista de espera e mensagens prontas */
 .t-cab { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .t-cab h2 { margin: 0; font: 600 20px Merriweather, serif; color: var(--vinho); }
@@ -268,7 +275,7 @@ details.notas-t li b { color: var(--vinho); }
       else partes.push(DIAS[r.dia] || '');
       c.appendChild(el('div', 'info', partes.filter(Boolean).join(' · ')));
       var acoes = el('div', 'acoes');
-      var a = el('a', 'wa', 'WhatsApp'); a.href = linkWa(r.wa, r.nome); a.target = '_blank'; a.rel = 'noopener'; acoes.appendChild(a);
+      if (r.wa) { var a = el('a', 'wa', 'WhatsApp'); a.href = linkWa(r.wa, r.nome); a.target = '_blank'; a.rel = 'noopener'; acoes.appendChild(a); }
       var tdP = r.turma_cod && dados.turmas.filter(function (x) { return x.cod === r.turma_cod; })[0];
       if (tdP) { var abT = el('button', 'aba', 'Abrir a turma'); abT.type = 'button'; abT.addEventListener('click', function () { window.__turmas.abre(tdP.cod); trocaAba('turmas'); window.__turmas.abre(tdP.cod); desenha(); }); acoes.appendChild(abT); }
       var s = el('select'); s.setAttribute('aria-label', 'Situação de ' + r.nome);
@@ -276,6 +283,13 @@ details.notas-t li b { color: var(--vinho); }
       s.value = r.status;
       s.addEventListener('change', function () { muda(aba, r, s); });
       acoes.appendChild(s);
+      var abaAqui = aba, bd = el('button', 'aba', 'Dados dela'); bd.type = 'button';
+      bd.addEventListener('click', function () {
+        var ja = c.querySelector('.dados-p'); if (ja) { ja.remove(); return; }
+        var ch = abaAqui === 'pedidos' ? { pedido: r.id } : { espera: r.id };
+        c.appendChild(window.__dados.bloco(ch, r.nome, function () { carrega(); }));
+      });
+      if (r.wa) acoes.appendChild(bd);
       c.appendChild(acoes);
       lista.appendChild(c);
     });
@@ -378,6 +392,7 @@ details.notas-t li b { color: var(--vinho); }
     if (m.fotos_apagadas) s4.appendChild(el('p', 'info', 'Apagadas em ' + data(m.fotos_apagadas) + ' (90 dias).'));
     else { var fts = el('div', 'fts'); (m.fotos || []).forEach(function (p) { var im = el('img', p === 'olhos' ? 'olhos' : null); im.alt = p; im.loading = 'lazy'; im.src = '/painel/api/mapa/' + m.id + '/arquivo/' + p; fts.appendChild(im); }); s4.appendChild(fts); s4.appendChild(el('p', 'info', 'Somem sozinhas 90 dias depois do mapa pronto.')); }
     f.appendChild(s4);
+    f.appendChild(window.__dados.bloco({ mapa: m.id }, m.nome, function () { carrega(); }));
     lista.appendChild(f); window.scrollTo(0, 0);
   }
 
@@ -700,6 +715,7 @@ window.__conteudo = (function () {
       salvar('indicacoes', 'Produto excluído');
     }));
     f.appendChild(acoes);
+    f.appendChild(window.__dados.bloco({ mapa: m.id }, m.nome, function () { carrega(); }));
     lista.appendChild(f); window.scrollTo(0, 0);
   }
 
@@ -826,6 +842,7 @@ window.__conteudo = (function () {
     }));
     if (!novo) ac.appendChild(bt('Excluir tipo', 'aba', function () { excluiTipo(ci); }));
     f.appendChild(ac);
+    f.appendChild(window.__dados.bloco({ mapa: m.id }, m.nome, function () { carrega(); }));
     lista.appendChild(f); window.scrollTo(0, 0); if (novo) nome.focus();
   }
 
@@ -918,6 +935,151 @@ window.__conteudo = (function () {
     if (aba === 'ind') desenhaInd(); else desenhaVid();
   }
   return { desenha: function (a, l, h) { if (a !== aba) sub = 'produtos'; aba = a; lista = l; H = h; desenha(); } };
+})();
+</script>
+<script>
+// ---------- dados de uma pessoa (LGPD, art. 18): baixar uma cópia (.zip com um PDF de tudo e as fotos) ou apagar ----------
+window.__dados = (function () {
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function bt(t, cls, fn) { var b = el('button', cls || 'aba', t); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function primeiro(n) { return String(n || '').trim().split(/\s+/)[0] || 'ela'; }
+  function qs(ch) { return ch.mapa ? 'mapa=' + encodeURIComponent(ch.mapa) : ch.pedido ? 'pedido=' + ch.pedido : 'espera=' + ch.espera; }
+  var js = {};
+  function carregaJs(src) {
+    if (!js[src]) js[src] = new Promise(function (ok, nao) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = nao; document.head.appendChild(s); });
+    return js[src];
+  }
+  function fone(wa) { var d = String(wa || ''); if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2); return d.length === 11 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : d; }
+  function quando(s) { if (!s) return ''; var d = /T/.test(s) ? new Date(s) : new Date(String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? String(s) : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  var ST = { novo: 'Pediu a vaga', pix: 'Esperando o PIX', confirmado: 'Vaga confirmada', desistiu: 'Desistiu', conversando: 'Conversando', esperando: 'Esperando', avisada: 'Avisada', entrou: 'Entrou na turma' };
+  var PREF = { sab: 'Sábado de manhã', sem: 'Dia de semana, à noite', tanto: 'Tanto faz' };
+  var AUT = { A: 'A · mapa e transferência', A2: 'A2 · responsável', B: 'B · novidades', C: 'C · fotos e respostas', D: 'D · análise com IA', E: 'E · uso de imagem' };
+  // o PDF: texto simples, uma seção por parte, com quebra de página
+  function montaPdf(d, nomes) {
+    var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' }), X = 48, W = 595 - 96, y = 60;
+    function txt(t, tam, neg, cor) {
+      doc.setFont('helvetica', neg ? 'bold' : 'normal'); doc.setFontSize(tam || 10.5); doc.setTextColor.apply(doc, cor || [58, 43, 43]);
+      doc.splitTextToSize(String(t == null ? '' : t), W).forEach(function (l) { if (y > 790) { doc.addPage(); y = 60; } doc.text(l, X, y); y += (tam || 10.5) * 1.4; });
+    }
+    function sec(t) { y += 8; if (y > 760) { doc.addPage(); y = 60; } txt(t, 13, true, [140, 40, 56]); y += 2; }
+    function par(r, v) { if (v == null || v === '' || (Array.isArray(v) && !v.length)) return; txt(r + ': ' + (Array.isArray(v) ? v.join(', ') : v)); }
+    txt('Dados de ' + d.nome, 18, true, [140, 40, 56]);
+    txt('Make com Porquê · cópia dos dados pessoais guardados no site (LGPD, art. 18)', 10, false, [106, 85, 82]);
+    txt('Gerado em ' + new Date().toLocaleString('pt-BR'), 10, false, [106, 85, 82]);
+    sec('Cadastro');
+    par('Nome', d.nome); par('E-mail', d.emails); par('WhatsApp', (d.fones || []).map(fone));
+    d.contas.forEach(function (c) { par('Conta no site', c.email + ', criada em ' + quando(c.criado) + (c.ultimo ? ', último acesso em ' + quando(c.ultimo) : '')); });
+    d.mapas.forEach(function (m, i) {
+      sec('Mapa do Meu Rosto' + (d.mapas.length > 1 ? ' (' + (i + 1) + ')' : ''));
+      par('Feito em', quando(m.criado)); par('Turma', m.turma || 'Público'); par('Nome no mapa', m.nome); par('WhatsApp', fone(m.wa)); par('E-mail', m.email);
+      if (m.menor) { par('Menor de 18', 'Sim'); par('Responsável', m.resp_nome); par('WhatsApp do responsável', fone(m.resp_wa)); }
+      var r = m.respostas || {};
+      par('Relação com a maquiagem', r.relacao); par('Frequência', r.frequencia); par('Tempo', r.tempo); par('O que irrita', r.irrita); par('Maior problema', r.problema);
+      par('Formato do rosto (o que ela acha)', r.formato); par('Pele (o que ela diz)', r.pele); par('Alergia', (r.alergia || []).filter(function (x) { return x !== 'Outra'; }).concat(r.alergia_outra ? ['Outra: ' + r.alergia_outra] : [])); par('Quer aprender', r.aprender);
+      var au = m.autorizacoes || {};
+      txt('Autorizações:', 10.5, true);
+      Object.keys(AUT).forEach(function (k) { if (k in au) txt('  ' + AUT[k] + ': ' + (au[k] ? 'sim, em ' + quando(au[k]) : 'não')); });
+      var A = m.analise;
+      if (A) {
+        txt('Resultado:', 10.5, true);
+        par('  Rosto', A.rosto && (A.rosto.formato + '. ' + (A.rosto.explicacao || '')));
+        par('  Olhos', A.olhos && (A.olhos.formato + '. ' + (A.olhos.explicacao || '') + (A.olhos.sombra ? ' Na sombra: ' + A.olhos.sombra : '')));
+        par('  Pele', A.pele && ((A.pele.tipo || '-') + '. ' + (A.pele.explicacao || '')));
+        if (A.aplicacao) { par('  Contorno', A.aplicacao.contorno); par('  Blush', A.aplicacao.blush); par('  Iluminador', A.aplicacao.iluminador); }
+        par('  Técnica', A.tecnica);
+      }
+      if (m.nota != null) par('Nota do mapa', m.nota + (m.nota_txt ? ' · ' + m.nota_txt : ''));
+      par('Fotos', m.fotos_apagadas ? 'já apagadas (somem 90 dias depois do mapa pronto)' : (m.fotos || []).length ? 'na pasta fotos deste arquivo' : 'nenhuma');
+    });
+    if (d.pedidos.length) { sec('Pedidos de vaga'); d.pedidos.forEach(function (p) { txt('• ' + [p.turma || 'Turma não informada', ST[p.status] || p.status, p.status === 'confirmado' ? (p.pago ? 'pago' : 'pagamento pendente') : '', 'pedido em ' + quando(p.criado)].filter(Boolean).join(' · ')); }); }
+    if (d.espera.length) { sec('Lista de espera'); d.espera.forEach(function (e) { txt('• ' + [e.turma || 'A próxima turma', PREF[e.dia] || '', ST[e.status] || e.status, 'desde ' + quando(e.criado)].filter(Boolean).join(' · ')); }); }
+    if (d.favoritos.length) { sec('Favoritos'); d.favoritos.forEach(function (f) { txt('• ' + (f.tipo === 'p' ? 'Produto: ' : 'Vídeo: ') + (nomes[f.tipo + ':' + f.item] || f.item)); }); }
+    if (d.notas.length) { sec('Nota da aula'); d.notas.forEach(function (n) { txt('• ' + n.turma_cod + ': ' + n.nota + (n.texto ? ' · ' + n.texto : '') + ' · em ' + quando(n.criado)); }); }
+    if (d.depoimentos.length) { sec('Depoimentos'); d.depoimentos.forEach(function (x) { txt('• "' + x.texto + '" · ' + [x.nome, x.turma_txt, 'nome no site: ' + (x.aut_nome ? 'autorizado' : 'não'), 'foto: ' + (x.aut_foto ? 'autorizada' : 'não'), 'em ' + quando(x.criado)].filter(Boolean).join(' · ')); }); }
+    return doc.output('blob');
+  }
+  function slug(n) { return String(n || 'aluna').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aluna'; }
+  function baixar(ch, b, st) {
+    b.disabled = true; b.textContent = 'Montando o arquivo…'; st.hidden = true;
+    Promise.all([
+      fetch('/painel/api/pessoa?' + qs(ch), { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch('/painel/api/conteudo', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      carregaJs('/mapa/jspdf.umd.min.js'), carregaJs('/js/jszip.min.js'),
+    ]).then(function (r) {
+      if (!r[0].ok) throw 0;
+      var d = r[0].pessoa, C = r[1], nomes = {};
+      if (C && C.indicacoes) C.indicacoes.cats.forEach(function (c) { c.grupos.forEach(function (g) { g.produtos.forEach(function (x) { nomes['p:' + x.id] = x.marca + ' · ' + x.nome; }); }); });
+      if (C && C.videos) C.videos.temas.forEach(function (t) { (t.videos || []).forEach(function (v) { nomes['v:' + v.id] = v.titulo; }); });
+      var zip = new window.JSZip(), nome = slug(d.nome), arqs = [];
+      zip.file('dados-' + nome + '.pdf', montaPdf(d, nomes));
+      d.mapas.forEach(function (m, i) {
+        var pre = d.mapas.length > 1 ? 'mapa-' + (i + 1) + '-' : '';
+        if (!m.fotos_apagadas) (m.fotos || []).forEach(function (p) { arqs.push(['/painel/api/mapa/' + m.id + '/arquivo/' + p, 'fotos/' + pre + p + '.jpg']); });
+        if (m.pdf) arqs.push(['/painel/api/mapa/' + m.id + '/arquivo/mapa', pre + 'mapa-do-meu-rosto.pdf']);
+      });
+      d.depoimentos.forEach(function (x, i) { if (/^\/img\//.test(x.foto || '')) arqs.push([x.foto, 'fotos/depoimento' + (i ? '-' + (i + 1) : '') + '.jpg']); });
+      return Promise.all(arqs.map(function (a) { return fetch(a[0], { credentials: 'same-origin' }).then(function (r) { if (r.ok) return r.blob().then(function (bl) { zip.file(a[1], bl); }); }).catch(function () {}); }))
+        .then(function () { return zip.generateAsync({ type: 'blob' }); })
+        .then(function (blob) {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dados-' + nome + '.zip'; document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          b.disabled = false; b.textContent = 'Baixar os dados dela';
+          st.textContent = 'Arquivo pronto (.zip): um PDF com o cadastro, as respostas, o mapa e as autorizações da ' + primeiro(d.nome) + ', e as fotos à parte. Mande pra ela pelo WhatsApp ou pelo e-mail.'; st.hidden = false;
+        });
+    }).catch(function () { b.disabled = false; b.textContent = 'Baixar os dados dela'; st.textContent = 'Não consegui montar o arquivo. Tente de novo.'; st.hidden = false; });
+  }
+  // o bloco "Dados da Fulana": na ficha do mapa e nos pedidos e na lista de espera
+  function bloco(ch, nome, aoApagar) {
+    var b = el('section', 'dados-p'); b.setAttribute('aria-label', 'Dados da aluna');
+    b.appendChild(el('b', 'tit', 'Dados da ' + primeiro(nome)));
+    b.appendChild(el('p', null, 'Se ela pedir uma cópia ou pedir pra apagar (LGPD, art. 18), é por aqui. A resposta sai em até 15 dias.'));
+    var ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-start'; ac.style.gridRow = 'auto';
+    var st = el('div', 'feito'); st.hidden = true; st.setAttribute('role', 'status');
+    var bb = bt('Baixar os dados dela', 'principal', function () { baixar(ch, bb, st); });
+    var conf = el('div', 'alerta'); conf.hidden = true; conf.setAttribute('role', 'alert');
+    conf.appendChild(el('b', null, 'Apagar os dados da ' + primeiro(nome) + '?'));
+    var s1 = el('span'); s1.appendChild(el('b', null, 'Sai: ')); s1.appendChild(document.createTextNode('o cadastro, as respostas, as fotos, o mapa, os favoritos, os pedidos, a lista de espera, a nota, o depoimento e a conta dela no site.')); conf.appendChild(s1);
+    var s2 = el('span'); s2.appendChild(el('b', null, 'Fica só o que a lei obriga a guardar: ')); s2.appendChild(document.createTextNode('os registros de acesso, por 6 meses, e a vaga paga na turma, sem o nome e sem o WhatsApp dela.')); conf.appendChild(s2);
+    conf.appendChild(el('span', null, 'Depoimento que você colou do WhatsApp não entra aqui: apague em Depoimentos.'));
+    conf.appendChild(el('span', null, 'Não dá pra desfazer.'));
+    var cb = el('div', 'acoes'); cb.style.justifyContent = 'flex-start'; cb.style.gridRow = 'auto';
+    var ap = bt('Apagar de vez', 'principal', function () {
+      ap.disabled = true;
+      fetch('/painel/api/pessoa/apagar', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ch) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) throw 0;
+          b.textContent = '';
+          var fe = el('div', 'feito'); fe.setAttribute('role', 'status'); fe.appendChild(el('b', null, 'Dados apagados. '));
+          fe.appendChild(document.createTextNode('O mapa, as fotos, as respostas, os pedidos e a conta dela saíram do painel e do site. Ficou só o que a lei obriga a guardar.')); b.appendChild(fe);
+          if (aoApagar) b.appendChild(bt('Voltar pra lista', 'aba', aoApagar));
+        }).catch(function () { ap.disabled = false; window.alert('Não apagou. Tente de novo.'); });
+    });
+    ap.style.background = '#A33A2E';
+    cb.appendChild(ap); cb.appendChild(bt('Cancelar', 'aba', function () { conf.hidden = true; }));
+    conf.appendChild(cb);
+    var achei = el('div'); achei.style.cssText = 'display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:10px;padding:10px;font-size:13.5px';
+    conf.insertBefore(achei, conf.children[1]);
+    var bap = bt('Apagar os dados dela', 'aba', function () {
+      conf.hidden = false; ap.disabled = true; achei.textContent = 'Procurando o que é dela…';
+      fetch('/painel/api/pessoa?' + qs(ch), { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) throw 0;
+        var d = j.pessoa, nm = function (xs) { var v = {}; xs.forEach(function (x) { if (x.nome) v[x.nome] = 1; }); return Object.keys(v).join(', '); };
+        achei.textContent = '';
+        achei.appendChild(el('b', null, 'O que eu achei dela:'));
+        [['Mapas', d.mapas.length, nm(d.mapas)], ['Conta no site', d.contas.length, d.contas.map(function (c) { return c.email; }).join(', ')], ['Pedidos de vaga', d.pedidos.length, nm(d.pedidos)],
+          ['Lista de espera', d.espera.length, ''], ['Favoritos', d.favoritos.length, ''], ['Nota da aula', d.notas.length, ''], ['Depoimento', d.depoimentos.length, '']].forEach(function (x) {
+          if (x[1]) achei.appendChild(el('span', null, x[0] + ': ' + x[1] + (x[2] ? ' (' + x[2] + ')' : '')));
+        });
+        achei.appendChild(el('span', 'porque', 'Confira se é tudo dela antes de apagar.'));
+        ap.disabled = false;
+      }).catch(function () { achei.textContent = 'Não consegui conferir agora. Tente de novo.'; });
+    });
+    bap.style.borderColor = '#A33A2E'; bap.style.color = '#A33A2E';
+    ac.appendChild(bb); ac.appendChild(bap);
+    b.appendChild(ac); b.appendChild(st); b.appendChild(conf);
+    return b;
+  }
+  return { bloco: bloco };
 })();
 </script>
 <script>
@@ -1145,6 +1307,7 @@ window.__turmas = (function () {
       var n = el('div', 'nome', p.nome); n.appendChild(el('span', 'pill ' + (p.pago ? 'ok' : 'venc'), p.pago ? 'Pago' : 'Pagamento pendente')); n.lastChild.style.marginLeft = '8px'; c.appendChild(n);
       c.appendChild(el('div', 'info', [H.fone(p.wa), p.confirmado_em ? 'confirmada ' + quando(p.confirmado_em) : ''].filter(Boolean).join(' · ')));
       var pm = el('div', 'pills'); pm.appendChild(linhaMapa(p)); c.appendChild(pm);
+      if (!p.wa) { c.appendChild(el('div', 'linha-p', 'Os dados dela foram apagados a pedido dela. A vaga paga continua contando na turma.')); lista.appendChild(c); return; }
       var ac = el('div', 'acoes'); ac.style.gridColumn = '1 / -1'; ac.style.justifyContent = 'flex-start'; ac.style.gridRow = 'auto';
       ac.appendChild(bt('Mandar o código', 'principal', function () { abreWa(p.wa, msg('codigo', t, p.nome)); }));
       var w = el('a', 'aba', 'WhatsApp'); w.href = linkWa(p.wa, 'Oi, ' + primeiro(p.nome) + '! Aqui é a Lays, do Make com Porquê.'); w.target = '_blank'; w.rel = 'noopener'; w.style.display = 'inline-flex'; w.style.alignItems = 'center'; w.style.textDecoration = 'none'; ac.appendChild(w);

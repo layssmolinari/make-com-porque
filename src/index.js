@@ -11,6 +11,7 @@ import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
 import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma, lerAjustes, salvaAjustes } from './turma.js';
 import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
+import { apiPessoa } from './pessoa.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -209,6 +210,11 @@ async function painel(request, env, url) {
   }
   if (p.startsWith('/painel/api/depoimento') && request.method === 'POST') {
     const r = await apiDepoPainel(request, env, p);
+    if (r) return r;
+  }
+  // ---------- dados de uma pessoa (LGPD): baixar a cópia ou apagar ----------
+  if (p.startsWith('/painel/api/pessoa')) {
+    const r = await apiPessoa(request, env, p, url);
     if (r) return r;
   }
   // ---------- mensagens prontas, chave PIX e prazo ----------
