@@ -12,6 +12,7 @@ import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica }
 import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma, lerAjustes, salvaAjustes, precoTxt } from './turma.js';
 import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
 import { apiPessoa } from './pessoa.js';
+import { TABELAS_FIN, MIGRACOES_FIN, apiFin } from './financeiro.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -33,12 +34,13 @@ const TABELAS = [
   ...TABELAS_CONTA,
   TABELA_CONTEUDO,
   ...TABELAS_DEPO,
+  ...TABELAS_FIN,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
   if (tabelasProntas) return;
   await db.batch(TABELAS.map((sql) => db.prepare(sql)));
-  for (const sql of MIGRACOES.concat(MIGRACOES_TURMA)) { try { await db.prepare(sql).run(); } catch (e) { /* coluna já existe */ } }
+  for (const sql of MIGRACOES.concat(MIGRACOES_TURMA, MIGRACOES_FIN)) { try { await db.prepare(sql).run(); } catch (e) { /* coluna já existe */ } }
   try { await semeiaDepoimentos(db); } catch (e) { console.error('semente depoimentos', e && e.message); }
   tabelasProntas = true;
 }
@@ -210,6 +212,11 @@ async function painel(request, env, url) {
   }
   if (p.startsWith('/painel/api/depoimento') && request.method === 'POST') {
     const r = await apiDepoPainel(request, env, p);
+    if (r) return r;
+  }
+  // ---------- financeiro ----------
+  if (p === '/painel/api/fin' || p.startsWith('/painel/api/fin/')) {
+    const r = await apiFin(request, env, p);
     if (r) return r;
   }
   // ---------- dados de uma pessoa (LGPD): baixar a cópia ou apagar ----------
