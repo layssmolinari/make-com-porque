@@ -354,6 +354,8 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
 .ag-chip.t-compromisso, .ag-tag.t-compromisso { background: #FBE7E3; color: #8C3B33; }
 .ag-chip.feito { opacity: .55; text-decoration: line-through; }
 .ag-chip.atras { box-shadow: inset 3px 0 0 #A33A2E; }
+.ag-dots { display: none; gap: 3px; justify-content: center; min-height: 6px; }
+.ag-dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
 .ag-dia { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ag-dia-cab { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 .ag-dia-cab b { font: 600 15px/1.3 Merriweather, serif; color: var(--vinho); display: block; }
@@ -376,7 +378,6 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
 .mini.ag-apagar { border-color: #A33A2E; color: #A33A2E; }
 .ag-atras-tit { font: 600 14px Montserrat, sans-serif; color: #A33A2E; margin-top: 4px; }
 .ag-link { background: none; border: 0; padding: 0; color: var(--vinho); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
-.ag-cel { display: none; }
 @media (max-width: 1100px) { .ag-corpo { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .hj-quads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hj-2 { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
@@ -385,10 +386,15 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
   .hj-dia-lista { display: flex; }
   .hj-pc { display: none; }
   .hj-cel { display: inline; }
-  .ag-pc { display: none !important; }
-  .ag-nav.ag-cel { display: flex; }
-  p.ag-cel { display: block; }
-  .hj-semana.ag-cel { display: grid; }
+  .ag-grade { gap: 2px; }
+  .ag-cel-d { min-height: 54px; padding: 6px 0 4px; align-items: center; gap: 4px; }
+  .ag-cel-d > b { font-size: 15px; padding: 0; align-self: center; }
+  .ag-cel-d .ag-chip, .ag-cel-d small { display: none; }
+  .ag-dots { display: flex; }
+  .ag-cel-d.sel { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+  .ag-cel-d.sel .ag-dots i { background: #fff !important; }
+  .ag-cel-d.hoje > b { background: none; color: inherit; padding: 0; }
+  .ag-cel-d.hoje:not(.sel) { border: 2px solid var(--vinho); }
   .ag-nav b { min-width: 0; flex: 1; font-size: 16px; }
   .hj-n { font-size: 24px; }
 }
@@ -2896,13 +2902,8 @@ window.__hoje = (function () {
     junta(x, toast());
     var Y = +S.mes.slice(0, 4), Mo = +S.mes.slice(5, 7);
     function irMes(k) { var dt = new Date(Y, Mo - 1 + k, 1), nm = chave(dt).slice(0, 7), pr = todos.filter(function (e) { return e.d.slice(0, 7) === nm && vis(e); }).map(function (e) { return e.d; }).sort()[0]; S.mes = nm; S.sel = hj.slice(0, 7) === nm ? hj : (pr || nm + '-01'); S.confirma = ''; S.toast = ''; render(); }
-    function irSem(n) { S.sel = mais(S.sel, n); S.mes = S.sel.slice(0, 7); S.confirma = ''; S.toast = ''; render(); }
-    var iniSem = mais(S.sel, -dObj(S.sel).getDay()), fimSem = mais(iniSem, 6), dI = dObj(iniSem), dF = dObj(fimSem);
-    var semTit = dI.getMonth() === dF.getMonth() ? dI.getDate() + ' a ' + dF.getDate() + ' de ' + MESC[dF.getMonth()] : dI.getDate() + ' ' + MESC[dI.getMonth()] + ' a ' + dF.getDate() + ' ' + MESC[dF.getMonth()];
-    x.appendChild(h('div', { cls: 'ag-nav ag-pc' }, h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Mês anterior', onclick: function () { irMes(-1); } }, '‹'), h('b', { 'aria-live': 'polite', txt: cap(MES[Mo - 1]) + ' de ' + Y }),
+    x.appendChild(h('div', { cls: 'ag-nav' }, h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Mês anterior', onclick: function () { irMes(-1); } }, '‹'), h('b', { 'aria-live': 'polite', txt: cap(MES[Mo - 1]) + ' de ' + Y }),
       h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Próximo mês', onclick: function () { irMes(1); } }, '›'), h('button', { type: 'button', cls: 'aba', onclick: function () { S.mes = hj.slice(0, 7); S.sel = hj; S.confirma = ''; render(); } }, 'Hoje')));
-    x.appendChild(h('div', { cls: 'ag-nav ag-cel' }, h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Semana anterior', onclick: function () { irSem(-7); } }, '‹'), h('b', { 'aria-live': 'polite', txt: semTit }),
-      h('button', { type: 'button', cls: 'ag-seta', 'aria-label': 'Próxima semana', onclick: function () { irSem(7); } }, '›'), h('button', { type: 'button', cls: 'aba', onclick: function () { S.mes = hj.slice(0, 7); S.sel = hj; S.confirma = ''; render(); } }, 'Hoje')));
     x.appendChild(h('div', { cls: 'chips', 'aria-label': 'O que mostrar' }, [['tudo', 'Tudo', '']].concat(TIPOS).map(function (o) {
       return h('button', { type: 'button', cls: 'chip', 'aria-pressed': String(S.fil === o[0]), onclick: function () { S.fil = o[0]; S.confirma = ''; S.toast = ''; render(); } }, o[2] ? h('i', { css: 'background:' + o[2] }) : null, o[1]);
     })));
@@ -2915,24 +2916,18 @@ window.__hoje = (function () {
       return p.length ? rot + ': ' + p.join(' · ') : nada;
     }
     var ult = new Date(Y, Mo, 0).getDate();
-    x.appendChild(h('p', { cls: 'fin-nota ag-pc', txt: resumo(S.mes + '-01', S.mes + '-' + String(ult).padStart(2, '0'), 'Em ' + MES[Mo - 1], 'Nada marcado em ' + MES[Mo - 1] + '.') }));
-    x.appendChild(h('p', { cls: 'fin-nota ag-cel', txt: resumo(iniSem, fimSem, 'Nesta semana', 'Nada marcado nesta semana.') }));
+    x.appendChild(h('p', { cls: 'fin-nota', txt: resumo(S.mes + '-01', S.mes + '-' + String(ult).padStart(2, '0'), 'Em ' + MES[Mo - 1], 'Nada marcado em ' + MES[Mo - 1] + '.') }));
     var corpo = h('div', { cls: 'ag-corpo' });
-    // computador: o mês em grade
-    var prim = new Date(Y, Mo - 1, 1), nCel = Math.ceil((prim.getDay() + ult) / 7) * 7, grade = h('div', { cls: 'ag-grade ag-pc', 'aria-label': 'O mês' });
+    // o mês inteiro em grade (pedido dela em 08/12, também no celular: lá cada dia mostra bolinhas com as cores do que tem)
+    var prim = new Date(Y, Mo - 1, 1), nCel = Math.ceil((prim.getDay() + ult) / 7) * 7, grade = h('div', { cls: 'ag-grade', 'aria-label': 'O mês' });
     SEMC.forEach(function (s) { grade.appendChild(h('span', { cls: 'ag-sem', txt: s })); });
     for (var i = 0; i < nCel; i++) (function (i) {
       var dt = new Date(Y, Mo - 1, 1 - prim.getDay() + i), k = chave(dt), fora = dt.getMonth() !== Mo - 1, its = doDia(k), sel = k === S.sel;
       grade.appendChild(h('button', { type: 'button', cls: 'ag-cel-d' + (fora ? ' fora' : '') + (sel ? ' sel' : '') + (k === hj ? ' hoje' : ''), 'aria-pressed': String(sel), 'aria-label': cap(longo(k)) + (k === hj ? ', hoje' : '') + ': ' + (its.length ? plural(its.length, 'coisa', 'coisas') : 'livre'), onclick: function () { S.sel = k; if (fora) S.mes = k.slice(0, 7); S.confirma = ''; S.toast = ''; render(); } },
-        h('b', { txt: String(dt.getDate()) }), its.slice(0, 3).map(function (e) { return h('span', { cls: 'ag-chip t-' + e.tipo + (e.feito ? ' feito' : '') + (atrasado(e) ? ' atras' : ''), txt: e.curto }); }), its.length > 3 ? h('small', { txt: '+ ' + (its.length - 3) + ' mais' }) : null));
+        h('b', { txt: String(dt.getDate()) }), its.slice(0, 3).map(function (e) { return h('span', { cls: 'ag-chip t-' + e.tipo + (e.feito ? ' feito' : '') + (atrasado(e) ? ' atras' : ''), txt: e.curto }); }), its.length > 3 ? h('small', { txt: '+ ' + (its.length - 3) + ' mais' }) : null,
+        h('span', { cls: 'ag-dots', 'aria-hidden': 'true' }, TIPOS.map(function (t) { return t[0]; }).filter(function (t) { return its.some(function (e) { return e.tipo === t; }); }).map(function (t) { return h('i', { css: 'background:' + COR[t] }); }))));
     })(i);
     corpo.appendChild(grade);
-    // celular: a semana numa fileira
-    corpo.appendChild(h('div', { cls: 'hj-semana ag-cel', role: 'tablist', 'aria-label': 'Dias da semana' }, [0, 1, 2, 3, 4, 5, 6].map(function (i) {
-      var k = mais(iniSem, i), its = doDia(k), sel = k === S.sel, tipos = TIPOS.map(function (t) { return t[0]; }).filter(function (t) { return its.some(function (e) { return e.tipo === t; }); });
-      return h('button', { type: 'button', cls: 'hj-dia' + (k === hj ? ' hoje' : ''), role: 'tab', 'aria-selected': String(sel), 'aria-label': cap(longo(k)) + ': ' + (its.length ? plural(its.length, 'coisa', 'coisas') : 'livre'), onclick: function () { S.sel = k; S.mes = k.slice(0, 7); S.confirma = ''; S.toast = ''; render(); } },
-        h('small', { txt: k === hj ? 'hoje' : SEMC[i] }), h('b', { txt: String(dObj(k).getDate()) }), h('span', { cls: 'hj-dots' }, tipos.map(function (t) { return h('i', { css: 'background:' + (sel ? '#fff' : COR[t]) }); })));
-    })));
     // o dia escolhido (e, no dia de hoje, o que ficou pra trás)
     var its = doDia(S.sel), lado = h('aside', { cls: 'ag-dia', 'aria-label': 'O dia escolhido' });
     lado.appendChild(h('div', { cls: 'ag-dia-cab' }, h('div', null, h('b', { 'aria-live': 'polite', txt: S.sel === hj ? 'Hoje · ' + longo(S.sel) : cap(longo(S.sel)) }),
