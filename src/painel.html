@@ -179,6 +179,7 @@ details.notas-t li b { color: var(--vinho); }
       <div class="botoes"><button class="principal" id="t-salvar" type="submit" disabled>Criar turma</button><button class="aba" id="t-cancelar" type="button">Cancelar</button><button class="aba" id="t-excluir" type="button" hidden style="border-color:#A33A2E;color:#A33A2E">Excluir turma</button></div>
     </form>
   </div>
+  <p class="dica" id="dicaPedidos" style="margin:0 0 10px">Pedido marcado como "Confirmado" ocupa uma vaga da turma no site.</p>
   <div class="filtro" id="filtro">
     <label for="f-status">Mostrar:</label>
     <select id="f-status"></select>
@@ -223,6 +224,7 @@ details.notas-t li b { color: var(--vinho); }
     atualizaContas();
     $('area-turma').hidden = aba !== 'turmas';
     $('filtro').hidden = aba === 'turmas' || aba === 'mapas' || aba === 'depo' || aba === 'ind' || aba === 'vid';
+    $('dicaPedidos').hidden = aba !== 'pedidos';
     if (aba === 'turmas') { desenhaTurmas(lista); }
     if (aba === 'mapas') { desenhaMapas(lista); return; }
     if (aba === 'depo') { window.__depo.desenha(lista, { el: el, aviso: aviso, dados: dados, carrega: carrega, data: data }); return; }
@@ -257,7 +259,8 @@ details.notas-t li b { color: var(--vinho); }
       var c = el('div', 'item');
       c.appendChild(el('div', 'nome', t.nome));
       var info = el('div', 'info');
-      info.appendChild(document.createTextNode([t.hora, t.local, t.vagas + ' vagas', t.preco, STT[t.status] || t.status].filter(Boolean).join(' · ') + ' · Código '));
+      var vg = t.vagas + ' vagas' + (t.confirmadas ? ' (' + t.confirmadas + (t.confirmadas === 1 ? ' confirmada' : ' confirmadas') + ')' : '');
+      info.appendChild(document.createTextNode([t.hora, t.local, vg, t.preco, STT[t.status] || t.status].filter(Boolean).join(' · ') + ' · Código '));
       info.appendChild(el('span', 'cod', t.cod));
       c.appendChild(info);
       var ns = (dados.notasAula || []).filter(function (n) { return n.turma_cod === t.cod; });

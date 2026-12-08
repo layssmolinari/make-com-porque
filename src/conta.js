@@ -1,4 +1,4 @@
-import { extrasDe, hojeBR } from './turma.js';
+import { extrasDe, hojeBR, turmasDoSite, proximaDaLista } from './turma.js';
 import { lerConteudo, lojaDe } from './conteudo.js';
 import { nomeSite } from './depoimentos.js';
 
@@ -93,8 +93,8 @@ async function turmaDaConta(env, c) {
     minhaNota: nt.results[0] ? nt.results[0].nota : null, mandouDepo: !!dp.results[0] };
 }
 async function proximaTurma(env) {
-  const t = await env.DB.prepare("SELECT cod, data, hora, local, preco FROM turmas WHERE status = 'aberta' AND data >= ? ORDER BY data LIMIT 1").bind(hojeBR()).first();
-  return t ? { dataTxt: dataLonga(t.data), hora: t.hora, preco: t.preco } : null;
+  const t = proximaDaLista(await turmasDoSite(env));
+  return t ? { dataTxt: dataLonga(t.data), hora: t.hora, preco: t.preco, vagas: t.vagas } : null;
 }
 
 export async function apiConta(request, env, url) {

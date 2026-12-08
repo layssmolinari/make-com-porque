@@ -2,6 +2,7 @@
 // Fica guardado como um documento JSON por parte (pequeno: centenas de itens, não milhares).
 import SEMENTE from './conteudo_semente.json';
 import { depoimentosDoSite } from './depoimentos.js';
+import { turmasDoSite } from './turma.js';
 
 export const TABELA_CONTEUDO = `CREATE TABLE IF NOT EXISTS conteudo (
   chave TEXT PRIMARY KEY, json TEXT NOT NULL, atualizado TEXT NOT NULL DEFAULT (datetime('now')))`;
@@ -83,7 +84,9 @@ export async function conteudoPublico(env) {
 }
 
 export async function apiConteudoPublico(env) {
-  return json(await conteudoPublico(env));
+  const c = await conteudoPublico(env);
+  try { c.turmas = await turmasDoSite(env); } catch (e) { c.turmas = []; }
+  return json(c);
 }
 
 export async function apiConteudoPainel(request, env, url) {

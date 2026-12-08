@@ -7,6 +7,8 @@ export const MIGRACOES_TURMA = [
   'ALTER TABLE turmas ADD COLUMN duvidas TEXT',
   'ALTER TABLE turmas ADD COLUMN produtos TEXT',
   'ALTER TABLE contas ADD COLUMN turma_cod TEXT',
+  'ALTER TABLE pedidos ADD COLUMN turma_cod TEXT',
+  'ALTER TABLE espera ADD COLUMN turma_cod TEXT',
 ];
 
 export const PADRAO = {
@@ -48,3 +50,31 @@ export function extrasDe(t) {
 export function hojeBR() {
   return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 }
+
+// ---------- turmas no site (página Turmas, Home, Curso e Minha área) ----------
+// Aparecem as turmas de hoje em diante que não estão encerradas. Vagas livres = vagas da turma menos os pedidos
+// confirmados no painel (os que vieram pelo site); "Lotada" no painel zera as vagas.
+const DIAS_S = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+export const PRECO_PADRAO = 'R$ 340'; // o aprovado em 01/12, quando a turma não tem preço
+export async function confirmadasPorTurma(env) {
+  const r = await env.DB.prepare("SELECT turma_cod AS cod, COUNT(*) AS n FROM pedidos WHERE status = 'confirmado' AND turma_cod IS NOT NULL GROUP BY turma_cod").all();
+  const c = {}; r.results.forEach((x) => { c[x.cod] = x.n; }); return c;
+}
+export async function turmasDoSite(env) {
+  const [ts, conf] = await Promise.all([
+    env.DB.prepare("SELECT cod, data, hora, local, vagas, preco, status FROM turmas WHERE status != 'encerrada' AND data >= ? ORDER BY data, cod").bind(hojeBR()).all(),
+    confirmadasPorTurma(env),
+  ]);
+  return ts.results.map((t) => {
+    const [a, m, d] = t.data.split('-').map(Number);
+    const wd = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
+    const total = Math.max(0, Number(t.vagas) || 0);
+    const vagas = t.status === 'lotada' ? 0 : Math.max(0, total - (conf[t.cod] || 0));
+    const local = tx(t.local, 160);
+    return { cod: t.cod, data: t.data, dia: String(d), mes: MESES[m - 1], nome: DIAS_S[wd].charAt(0).toUpperCase() + DIAS_S[wd].slice(1) + ', ' + d + '/' + m,
+      hora: tx(t.hora, 60), local: local && !/goi[aâ]nia/i.test(local) ? local + ', Goiânia' : local, preco: tx(t.preco, 40) || PRECO_PADRAO, vagas, total };
+  });
+}
+// a próxima com vaga; se todas estiverem lotadas, a primeira
+export const proximaDaLista = (lista) => lista.find((t) => t.vagas > 0) || lista[0] || null;

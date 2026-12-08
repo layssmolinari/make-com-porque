@@ -9,7 +9,7 @@ import PAINEL from './painel.html';
 import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
-import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO } from './turma.js';
+import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma } from './turma.js';
 import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
 
 const TABELAS = [
@@ -69,14 +69,18 @@ async function api(request, env, url) {
   if (nome.length < 2 || wa.length < 10 || wa.length > 13) return json({ ok: false, erro: 'dados' }, 422);
   await preparaBanco(env.DB);
   const de = url.hostname;
+  // a turma escolhida no site (pelo código), pra contar as vagas quando a Lays confirmar
+  const codT = texto(d.cod, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const tc = codT.length >= 7 ? await env.DB.prepare("SELECT cod FROM turmas WHERE cod = ? AND status != 'encerrada'").bind(codT).first() : null;
+  const turmaCod = tc ? tc.cod : null;
   if (url.pathname === '/api/pedido') {
     const ja = d.jaMapa === true ? 1 : d.jaMapa === false ? 0 : null;
-    await env.DB.prepare('INSERT INTO pedidos (turma, nome, wa, ja_mapa, origem) VALUES (?, ?, ?, ?, ?)').bind(turma, nome, wa, ja, de).run();
+    await env.DB.prepare('INSERT INTO pedidos (turma, nome, wa, ja_mapa, origem, turma_cod) VALUES (?, ?, ?, ?, ?, ?)').bind(turma, nome, wa, ja, de, turmaCod).run();
     return json({ ok: true });
   }
   if (url.pathname === '/api/espera') {
     const dia = ['sab', 'sem', 'tanto'].includes(d.dia) ? d.dia : 'tanto';
-    await env.DB.prepare('INSERT INTO espera (turma, nome, wa, dia, origem) VALUES (?, ?, ?, ?, ?)').bind(turma, nome, wa, dia, de).run();
+    await env.DB.prepare('INSERT INTO espera (turma, nome, wa, dia, origem, turma_cod) VALUES (?, ?, ?, ?, ?, ?)').bind(turma, nome, wa, dia, de, turmaCod).run();
     return json({ ok: true });
   }
   return json({ ok: false, erro: 'rota' }, 404);
@@ -153,7 +157,8 @@ async function painel(request, env, url) {
         FROM mapas ORDER BY criado DESC LIMIT 500`),
     ]);
     const dp = await dadosDepoPainel(env);
-    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
+    const conf = await confirmadasPorTurma(env);
+    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0 })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');
