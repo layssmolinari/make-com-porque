@@ -7,6 +7,7 @@
 import { confereAcesso } from './acesso.js';
 import PAINEL from './painel.html';
 import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
+import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -25,11 +26,13 @@ const TABELAS = [
      cod TEXT NOT NULL UNIQUE, data TEXT NOT NULL, hora TEXT, local TEXT,
      vagas INTEGER, preco TEXT, status TEXT NOT NULL DEFAULT 'aberta')`,
   TABELA_MAPAS,
+  ...TABELAS_CONTA,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
   if (tabelasProntas) return;
   await db.batch(TABELAS.map((sql) => db.prepare(sql)));
+  for (const sql of MIGRACOES) { try { await db.prepare(sql).run(); } catch (e) { /* coluna já existe */ } }
   tabelasProntas = true;
 }
 
@@ -38,6 +41,7 @@ const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const soDigitos = (v) => texto(v, 30).replace(/\D/g, '');
 
 async function api(request, env, url) {
+  if (url.pathname === '/api/conta' || url.pathname.startsWith('/api/conta/')) { await preparaBanco(env.DB); return apiConta(request, env, url); }
   if (url.pathname === '/api/mapa' || url.pathname.startsWith('/api/mapa/')) return apiMapa(request, env, url, null, () => preparaBanco(env.DB));
   if (url.pathname === '/api/turma' && request.method === 'GET') {
     const cod = texto(url.searchParams.get('cod'), 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -208,7 +212,7 @@ export default {
       return env.ASSETS.fetch(new Request(new URL('/embreve.html', url), request));
     }
     if (arquivo) return env.ASSETS.fetch(request);
-    if (/^\/mapa(\/[a-z0-9]{7,8}|\/ver\/[a-f0-9]{16})?\/?$/i.test(url.pathname)) {
+    if (/^\/(mapa(\/[a-z0-9]{7,8}|\/ver\/[a-f0-9]{16})?|entrar|minha-area)\/?$/i.test(url.pathname)) {
       const mp = await env.ASSETS.fetch(new Request(new URL('/mapa.html', url), request));
       const rm = new Response(mp.body, mp);
       rm.headers.set('X-Robots-Tag', 'noindex, nofollow');

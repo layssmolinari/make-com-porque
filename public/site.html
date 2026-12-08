@@ -178,7 +178,7 @@ tela.addEventListener('click', (e) => {
   if (/\.dc\.html$/.test(h)) {
     e.preventDefault();
     const nome = h.split('/').pop().replace(/\.dc\.html$/, '');
-    if (/^Mapa/.test(nome)) { location.href = '/mapa'; return; } if (B.link[nome]) ir(B.link[nome]); else aviso(EMBREVE);
+    if (/^Mapa/.test(nome)) { location.href = '/mapa'; return; } if (/^Login/.test(nome)) { location.href = '/entrar'; return; } if (/^MeuMapa/.test(nome)) { location.href = '/minha-area'; return; } if (B.link[nome]) ir(B.link[nome]); else aviso(EMBREVE);
     return;
   }
   if (h === '' || h === '#') { e.preventDefault(); if (!a.__clique) aviso(EMBREVE); return; }

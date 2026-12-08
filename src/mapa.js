@@ -188,7 +188,7 @@ async function mandaEmail(env, m, pdf, url) {
 <p style="font-size:13px;color:#7C6663">Guarde este e-mail: o link é só seu. As fotos do scan são apagadas 90 dias depois que o mapa fica pronto.</p>
 <p>Um beijo,<br>Lays</p>
 <p style="font-size:12px;color:#7C6663">Make com Porquê · @laysmolinari · Pra falar sobre os seus dados: layssmolinari@gmail.com</p></div>`;
-  const r = await fetch('https://api.resend.com/emails', {
+  const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
     body: JSON.stringify({

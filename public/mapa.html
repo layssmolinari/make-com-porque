@@ -276,6 +276,12 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
     <p class="alerta" id="rAviso" hidden style="color:var(--texto)"></p>
     <button type="button" class="btn" id="baixar">Baixar o PDF</button>
     <p class="sub centro" id="pdfStatus" role="status" aria-live="polite" style="text-align:center"></p>
+    <div class="caixa destaque" id="blocoSalvar">
+      <b>Salvar meu mapa</b>
+      <p class="sub">Salvando, você ganha a sua área: o mapa fica guardado pra ver quando quiser. Sem senha: é só um código no e-mail.</p>
+      <button type="button" class="btn2" id="irSalvar">Salvar meu mapa</button>
+    </div>
+    <div class="caixa" id="blocoArea" hidden><b id="areaOi"></b><div class="nav"><a class="btn2" href="/indicacoes" style="display:inline-flex;align-items:center;text-decoration:none">Indicações</a><a class="btn2" href="/videos" style="display:inline-flex;align-items:center;text-decoration:none">Vídeos</a><button type="button" class="link" id="sair">Sair</button></div></div>
     <div class="caixa" id="blocoNota">
       <b>De 0 a 10, quanto você indicaria o Mapa do Meu Rosto pra uma amiga?</b>
       <div class="notas" id="notas" role="group" aria-label="Nota de 0 a 10"></div>
@@ -287,6 +293,42 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
       </div>
       <p id="notaOk" hidden style="font-weight:600;color:#23603C">Obrigada pela nota! A Lays lê todas as respostas, uma por uma.</p>
     </div>
+  </section>
+
+  <!-- salvar / entrar: e-mail -->
+  <section class="card" data-tela="salvar" hidden>
+    <div><h2 id="salvarTit">Salvar o seu mapa</h2><p class="sub" style="margin-top:4px" id="salvarSub">Sem senha pra decorar. Eu te mando um código de 6 números e você digita aqui. Pra entrar de novo depois, é o mesmo caminho.</p></div>
+    <label class="campo" for="emailCod">Seu e-mail<input id="emailCod" type="email" autocomplete="email" maxlength="120"></label>
+    <p class="erro" id="salvarErro" hidden></p>
+    <div class="nav"><button type="button" class="link" data-voltar id="salvarVoltar">‹ Voltar</button><button type="button" class="btn" id="mandarCodigo">Mandar o código</button></div>
+    <p class="sub" style="font-size:13px">Uso o seu e-mail só pra mandar o código de entrada e falar sobre o seu mapa. <a href="/privacidade">Privacidade</a></p>
+  </section>
+
+  <!-- código -->
+  <section class="card" data-tela="codigo" hidden>
+    <div><h2>Digite o código</h2><p class="sub" style="margin-top:4px">Mandei 6 números pra <b id="codDestino"></b>. Ele vale por 10 minutos. Se não achar, olhe o spam.</p></div>
+    <label class="campo" for="codigo">Código de 6 números<input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" style="font-size:24px;letter-spacing:8px;text-align:center"></label>
+    <p class="erro" id="codigoErro" hidden></p>
+    <button type="button" class="btn" id="confirmar" disabled>Confirmar</button>
+    <div class="nav" style="justify-content:space-between"><button type="button" class="link" id="reenviar">Mandar de novo</button><button type="button" class="link" data-voltar>Trocar o e-mail</button></div>
+  </section>
+
+  <!-- salvo -->
+  <section class="card" data-tela="salvo" hidden>
+    <div><h2 id="salvoTit">Seu mapa está salvo</h2><p class="sub" style="margin-top:4px">Agora o site é seu. Por onde quer começar?</p></div>
+    <a class="caixa" href="/minha-area" style="text-decoration:none;color:inherit"><b>Meu mapa ›</b><span class="sub" id="salvoResumo"></span></a>
+    <a class="caixa" href="/indicacoes" style="text-decoration:none;color:inherit"><b>Indicações ›</b><span class="sub">Os produtos que a Lays usa e indica</span></a>
+    <a class="caixa" href="/videos" style="text-decoration:none;color:inherit"><b>Vídeos ›</b><span class="sub">Dicas por tema</span></a>
+    <p class="sub">Pra entrar depois: "Entrar", no menu, e o código chega de novo no seu e-mail. Sem senha.</p>
+  </section>
+
+  <!-- minha área sem mapa -->
+  <section class="card" data-tela="semMapa" hidden>
+    <span class="script" id="semMapaOi"></span>
+    <h2>Você ainda não tem um mapa salvo</h2>
+    <p class="sub">Faça o seu Mapa do Meu Rosto: leva uns 5 minutos.</p>
+    <a class="btn" href="/mapa" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Fazer o meu mapa</a>
+    <button type="button" class="link" data-sair>Sair</button>
   </section>
 
   <!-- ver um mapa: estado -->
@@ -737,11 +779,74 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
     }).catch(function () { b.disabled = false; T('pdfStatus', 'Não consegui montar o PDF agora. Tente de novo.'); });
   });
 
+  // ---------- salvar o mapa / entrar (código por e-mail) ----------
+  var modoCod = 'salvar', emailCod = '';
+  function post(url, corpo) { return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(corpo) }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); }); }
+  var ERRO_COD = { email: 'Confira o e-mail.', espera: 'Acabei de mandar um código. Espere 1 minuto pra pedir outro.', limite: 'Muitos códigos pedidos. Tente de novo daqui a 1 hora.', envio: 'Não consegui mandar o e-mail agora. Tente de novo em instantes.', sem_email: 'O envio de e-mail ainda não está ligado.' };
+  $('irSalvar').addEventListener('click', function () {
+    modoCod = 'salvar'; $('salvarTit').textContent = 'Salvar o seu mapa'; $('salvarVoltar').hidden = false;
+    $('emailCod').value = $('emailCod').value || $('email').value.trim(); erroEm('salvarErro', ''); ir('salvar');
+  });
+  function pedirCodigo(b) {
+    var e = $('emailCod').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { erroEm('salvarErro', 'Confira o e-mail.'); $('emailCod').focus(); return; }
+    if (b) b.disabled = true;
+    post('/api/conta/codigo', { email: e }).then(function (j) {
+      if (b) b.disabled = false;
+      if (!j.ok && j.erro !== 'espera') return erroEm(atual === 'codigo' ? 'codigoErro' : 'salvarErro', ERRO_COD[j.erro] || ERRO_COD.envio);
+      emailCod = e; T('codDestino', e); $('codigo').value = ''; $('confirmar').disabled = true; erroEm('codigoErro', j.ok ? '' : ERRO_COD.espera);
+      if (atual !== 'codigo') ir('codigo'); else T('codigoErro', 'Mandei um código novo.'), $('codigoErro').hidden = false;
+      $('codigo').focus();
+    }).catch(function () { if (b) b.disabled = false; erroEm('salvarErro', 'Sem conexão. Tente de novo.'); });
+  }
+  $('mandarCodigo').addEventListener('click', function () { pedirCodigo(this); });
+  $('reenviar').addEventListener('click', function () { pedirCodigo(this); });
+  $('codigo').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); $('confirmar').disabled = this.value.length !== 6; if (this.value.length === 6) $('confirmar').click(); });
+  $('confirmar').addEventListener('click', function () {
+    var b = this; if (b.disabled) return; b.disabled = true;
+    var corpo = { email: emailCod, codigo: $('codigo').value, nome: $('nome').value.trim() || (mapa && mapa.nome) || '', wa: $('wa').value };
+    if (modoCod === 'salvar' && id && chave) corpo.mapa = { id: id, k: chave };
+    post('/api/conta/entrar', corpo).then(function (j) {
+      if (!j.ok) {
+        b.disabled = false;
+        var E = { codigo: 'Código errado. Confira os 6 números.' + (j.resta > 0 ? ' Restam ' + j.resta + ' tentativas.' : ''), expirou: 'Esse código venceu. Toque em "Mandar de novo".', tentativas: 'Muitas tentativas erradas. Toque em "Mandar de novo".' };
+        return erroEm('codigoErro', E[j.erro] || 'Não deu certo. Tente de novo.');
+      }
+      historico = [];
+      if (modoCod === 'entrar') { location.href = '/minha-area'; return; }
+      var a = mapa && mapa.analise;
+      T('salvoTit', 'Seu mapa está salvo, ' + ((j.conta.nome || mapa.nome || '').split(' ')[0] || 'linda'));
+      T('salvoResumo', a ? 'Rosto ' + a.rosto.formato.toLowerCase() + ', olho ' + a.olhos.formato.toLowerCase() + (a.pele.tipo ? ', pele ' + a.pele.tipo.toLowerCase() : '') : 'O seu mapa guardado');
+      ir('salvo', true);
+    }).catch(function () { b.disabled = false; erroEm('codigoErro', 'Sem conexão. Tente de novo.'); });
+  });
+  function sair() { post('/api/conta/sair', {}).then(function () { location.href = '/'; }); }
+  $('sair').addEventListener('click', sair);
+  $$('[data-sair]').forEach(function (b) { b.addEventListener('click', sair); });
+
   // ---------- início: qual página abrir ----------
   function avisa(t, x) { T('avTit', t); T('avTxt', x); ir('aviso', true); }
   var cam1 = location.pathname.replace(/\/+$/, '');
   var mVer = /^\/mapa\/ver\/([a-f0-9]{16})$/.exec(cam1), mCod = /^\/mapa\/([a-z0-9]{7,8})$/i.exec(cam1);
-  if (mVer) {
+  if (cam1 === '/entrar') {
+    fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.conta) { location.replace('/minha-area'); return; }
+      modoCod = 'entrar'; $('salvarTit').textContent = 'Entrar na minha área'; $('salvarVoltar').hidden = true;
+      $('salvarSub').textContent = 'Sem senha: eu te mando um código de 6 números no e-mail que você usou no mapa.';
+      ir('salvar', true);
+    }).catch(function () { avisa('Sem conexão', 'Confira a internet e tente de novo.'); });
+  } else if (cam1 === '/minha-area') {
+    $$('[data-tela]').forEach(function (s) { s.hidden = true; });
+    fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.conta) { location.replace('/entrar'); return; }
+      var primeiro = (j.conta.nome || '').split(' ')[0] || 'linda';
+      if (!j.mapa) { T('semMapaOi', 'oi, ' + primeiro); return ir('semMapa', true); }
+      if (j.mapa.status !== 'pronto') return avisa('oi, ' + primeiro, j.mapa.status === 'aguardando_responsavel' ? 'A Lays ainda está confirmando com o seu responsável. Assim que ele confirmar, o seu mapa aparece aqui.' : 'O seu mapa está a caminho. A Lays te avisa pelo WhatsApp.');
+      mapa = j.mapa; id = j.mapa.id; chave = j.mapa.k; fotos = null;
+      $('blocoSalvar').hidden = true; $('blocoArea').hidden = false; T('areaOi', 'Minha área · ' + j.conta.email);
+      mostraMapa(false); T('rOi', 'oi, ' + primeiro);
+    }).catch(function () { avisa('Sem conexão', 'Confira a internet e abra de novo.'); });
+  } else if (mVer) {
     id = mVer[1]; chave = new URLSearchParams(location.search).get('k') || '';
     $$('[data-tela]').forEach(function (s) { s.hidden = true; });
     fetch('/api/mapa/' + id + '?k=' + encodeURIComponent(chave), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
