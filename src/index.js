@@ -14,6 +14,7 @@ import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from 
 import { apiPessoa } from './pessoa.js';
 import { TABELAS_FIN, MIGRACOES_FIN, apiFin } from './financeiro.js';
 import { TABELAS_AGENDA, apiAgenda } from './agenda.js';
+import { TABELAS_METRICAS, apiEvento, apiMetricas } from './metricas.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -37,6 +38,7 @@ const TABELAS = [
   ...TABELAS_DEPO,
   ...TABELAS_FIN,
   ...TABELAS_AGENDA,
+  ...TABELAS_METRICAS,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
@@ -53,6 +55,7 @@ const soDigitos = (v) => texto(v, 30).replace(/\D/g, '');
 
 async function api(request, env, url) {
   if (url.pathname === '/api/conteudo' && request.method === 'GET') { await preparaBanco(env.DB); return apiConteudoPublico(env); }
+  if (url.pathname === '/api/ev' && request.method === 'POST') { await preparaBanco(env.DB); return apiEvento(request, env); }
   if (url.pathname === '/api/conta' || url.pathname.startsWith('/api/conta/')) { await preparaBanco(env.DB); return apiConta(request, env, url); }
   if (url.pathname === '/api/mapa' || url.pathname.startsWith('/api/mapa/')) return apiMapa(request, env, url, null, () => preparaBanco(env.DB));
   if (url.pathname === '/api/turma' && request.method === 'GET') {
@@ -216,6 +219,9 @@ async function painel(request, env, url) {
     const r = await apiDepoPainel(request, env, p);
     if (r) return r;
   }
+  // ---------- números do site (cliques, cupons e vídeos) ----------
+  if (p === '/painel/api/metricas' && request.method === 'GET') return apiMetricas(url, env);
+
   // ---------- agenda ----------
   if (p === '/painel/api/agenda' || p.startsWith('/painel/api/agenda/')) {
     const r = await apiAgenda(request, env, p);

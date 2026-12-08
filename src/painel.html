@@ -296,6 +296,7 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
 .hj-emdia { background: var(--cartao); border: 1px dashed var(--linha); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 2px; align-items: center; text-align: center; color: var(--suave); }
 .hj-script { font: 400 32px/1.25 Waterfall, cursive; color: #8A6623; }
 .hj-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; align-items: start; }
+.hj-2.hj-2iguais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hj-turma-cab { display: flex; gap: 14px; align-items: center; }
 .hj-dias { width: 72px; height: 72px; border-radius: 50%; background: #F6DCD6; color: var(--vinho); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; }
 .hj-dias b { font: 700 26px/1 Montserrat, sans-serif; }
@@ -386,7 +387,7 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
 .ag-atras-tit { font: 600 14px Montserrat, sans-serif; color: #A33A2E; margin-top: 4px; }
 .ag-link { background: none; border: 0; padding: 0; color: var(--vinho); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 @media (max-width: 1100px) { .ag-corpo { grid-template-columns: 1fr; } }
-@media (max-width: 900px) { .hj-quads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hj-2 { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .hj-quads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hj-2, .hj-2.hj-2iguais { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .hj-colunas { display: none; }
   .hj-semana { display: grid; }
@@ -2594,7 +2595,7 @@ window.__fin = (function () {
 // O Hoje é a entrada do painel. A Agenda abre por ele ("Ver o mês", no celular "Abrir a agenda").
 // Turmas, dinheiro e os lembretes automáticos vêm das outras seções; aqui só se guarda o que ela põe à mão.
 window.__hoje = (function () {
-  var H = null, alvo = null, ativo = false, A = null, FC = null, FD = null, MT = null, pedindo = false;
+  var H = null, alvo = null, ativo = false, A = null, FC = null, FD = null, MET = {}, pedindo = false;
   var S = { modo: 'hoje', per: 'semana', toast: '', dSel: 0, mes: '', sel: '', fils: [], rolar: false, tocou: '', f: null, ed: 0, confirma: '', mexidos: [], mexIds: [], salvando: false, lembrar: false };
   var SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], SEMC = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   var MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -2813,7 +2814,8 @@ window.__hoje = (function () {
     x.appendChild(cartaoTurma());
     x.appendChild(proximos7());
     x.appendChild(numeros());
-    x.appendChild(h('div', { cls: 'hj-2' }, notas(), atalhos()));
+    x.appendChild(h('div', { cls: 'hj-2 hj-2iguais' }, rendeu(), notas()));
+    x.appendChild(atalhos());
     return x;
   }
   function pendencias() {
@@ -2903,9 +2905,38 @@ window.__hoje = (function () {
     function conta(de, ate) { return mp.filter(function (m) { var d = local(m.criado).slice(0, 10); return d >= de && d <= ate; }).length; }
     var n = conta(P.de, P.ate), a = conta(P.antDe, P.antAte), dif = n - a;
     var x = h('div', { cls: 'fin-stats hj-nums' });
-    x.appendChild(h('div', { cls: 'fin-stat' }, h('span', { txt: 'Mapas feitos' }), h('b', { txt: String(n) }), h('small', { css: 'color:' + (dif > 0 ? '#23603C' : dif < 0 ? '#A33A2E' : 'var(--suave)'), txt: (dif > 0 ? '▲ ' + dif + ' a mais ' : dif < 0 ? '▼ ' + (-dif) + ' a menos ' : '= o mesmo ') + P.rot })));
-    if (MT) MT(x, P); // cliques, cupons e vídeos (quando o site contar)
+    x.appendChild(tileNum('Mapas feitos', n, a, P));
+    // cliques nos links, cupons copiados e vídeos abertos: o site conta desde 08/12, só números somados
+    var M = metricas(P);
+    [['link', 'Cliques nos links'], ['cupom', 'Cupons copiados'], ['video', 'Vídeos abertos']].forEach(function (o) {
+      x.appendChild(M.per ? tileNum(o[1], M.per[o[0]] || 0, (M.ant && M.ant[o[0]]) || 0, P) : h('div', { cls: 'fin-stat' }, h('span', { txt: o[1] }), h('b', { txt: M.erro ? '—' : '…' }), h('small', { txt: M.erro ? 'não consegui carregar' : 'carregando' })));
+    });
     return x;
+  }
+  function tileNum(t, n, a, P) {
+    var dif = n - a;
+    return h('div', { cls: 'fin-stat' }, h('span', { txt: t }), h('b', { txt: String(n) }), h('small', { css: 'color:' + (dif > 0 ? '#23603C' : dif < 0 ? '#A33A2E' : 'var(--suave)'), txt: (dif > 0 ? '▲ ' + dif + ' a mais ' : dif < 0 ? '▼ ' + (-dif) + ' a menos ' : '= o mesmo ') + P.rot }));
+  }
+  // os números do site por período (guardados até sair do Hoje)
+  function metricas(P) {
+    var k = P.de + '|' + P.ate;
+    if (MET[k]) return MET[k];
+    MET[k] = { carregando: true };
+    fetch('/painel/api/metricas?de=' + P.de + '&ate=' + P.ate + '&ade=' + P.antDe + '&aate=' + P.antAte, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); }).then(function (j) { MET[k] = j.ok ? j : { erro: true }; render(); })
+      .catch(function () { MET[k] = { erro: true }; render(); });
+    return MET[k];
+  }
+  // o que mais rendeu no período: o produto mais clicado, o vídeo mais aberto e o cupom mais copiado
+  function rendeu() {
+    var P = periodo(hoje(), S.per), M = metricas(P), T = (M && M.tops) || {};
+    var c = h('section', { cls: 'fin-card' }, h('h3', null, h('span', { txt: 'O que mais rendeu' }), h('small', { txt: S.per === 'semana' ? 'nesta semana' : 'neste mês' })));
+    function linha(rot, it, um, varios) { return h('div', { cls: 'fin-kv' }, h('span', { txt: rot }), h('b', { css: 'white-space:normal;text-align:right', txt: !M.per ? (M.erro ? '—' : '…') : it ? (it.nome || it.item) + ' · ' + plural(it.n, um, varios) : 'ainda nenhum' })); }
+    c.appendChild(linha('Produto mais clicado', T.link, 'clique', 'cliques'));
+    c.appendChild(linha('Vídeo mais aberto', T.video, 'abertura', 'aberturas'));
+    c.appendChild(linha('Cupom mais copiado', T.cupom && { nome: T.cupom.item + (T.cupom.nome ? ' · ' + T.cupom.nome : ''), n: T.cupom.n }, 'cópia', 'cópias'));
+    c.appendChild(h('p', { cls: 'fin-nota', txt: 'O site conta os cliques desde ' + (M.desde ? dm(M.desde) : '08/12') + ', só em números somados, sem ligar ao nome de ninguém.' }));
+    return c;
   }
   function notas() {
     var hj = hoje(), ym = hj.slice(0, 7), mp = ((H.dados && H.dados.mapas) || []).filter(function (m) { return m.nota != null && local(m.criado).slice(0, 7) === ym; });
@@ -3074,9 +3105,9 @@ window.__hoje = (function () {
 
   return {
     desenha: function (lista, ctx) { H = ctx; alvo = lista; ativo = true; if (!A || !FC) carrega(); else if (!pedindo) { recarregaAgenda(); window.__fin.contas(H, function (C, F) { FC = C; FD = F; }); } render(); },
-    volta: function () { ativo = false; S.modo = 'hoje'; S.toast = ''; S.confirma = ''; S.mexidos = []; S.mexIds = []; S.lembrar = false; S.dSel = 0; },
+    volta: function () { ativo = false; MET = {}; S.modo = 'hoje'; S.toast = ''; S.confirma = ''; S.mexidos = []; S.mexIds = []; S.lembrar = false; S.dSel = 0; },
     agenda: function () { return { aberta: S.modo !== 'hoje' }; },
-    metricas: function (fn) { MT = fn; }
+    metricas: function () { MET = {}; }
   };
 })();
 </script>
