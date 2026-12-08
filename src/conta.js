@@ -1,5 +1,6 @@
 import { extrasDe, hojeBR } from './turma.js';
 import { lerConteudo, lojaDe } from './conteudo.js';
+import { nomeSite } from './depoimentos.js';
 
 // Minha área: entrar sem senha, com um código de 6 números mandado por e-mail (Resend).
 // A sessão fica num cookie (só o servidor lê); no banco fica só o hash dele.
@@ -83,8 +84,13 @@ async function turmaDaConta(env, c) {
     ind.cats.forEach((ct) => ct.grupos.forEach((g) => g.produtos.forEach((p) => { if (p.publicado && p.link) mapa[p.id] = { p, etapa: ct.etapas ? g.nome : ct.nome }; })));
     prods = x.produtos.filter((q) => mapa[q.id]).map((q) => { const { p, etapa } = mapa[q.id]; return { id: p.id, marca: p.marca, nome: p.nome, etapa, cupom: p.cupom, foto: (p.fotos || [])[0] || '', url: '/produto?id=' + p.id, link: p.link, cta: lojaDe(p.link).cta, nota: q.nota }; });
   }
+  const [nt, dp] = await env.DB.batch([
+    env.DB.prepare('SELECT nota FROM notas_aula WHERE conta_id = ? AND turma_cod = ?').bind(c.id, t.cod),
+    env.DB.prepare('SELECT status FROM depoimentos WHERE conta_id = ? AND turma_cod = ? ORDER BY id DESC LIMIT 1').bind(c.id, t.cod),
+  ]);
   return { cod: t.cod, nome: 'Turma de ' + dataLonga(t.data).replace(/^./, (l) => l.toLowerCase()), data: t.data, dataTxt: dataLonga(t.data) + (t.hora ? ', ' + t.hora : ''), hora: t.hora, local: t.local, grupo: x.grupo,
-    levar: x.levar, duvidas: x.duvidas, produtos: prods, faltam, momento: faltam < 0 ? 'depois' : 'antes', encerrada: t.status === 'encerrada' };
+    levar: x.levar, duvidas: x.duvidas, produtos: prods, faltam, momento: faltam < 0 ? 'depois' : 'antes', aulaFoi: faltam <= 0, encerrada: t.status === 'encerrada',
+    minhaNota: nt.results[0] ? nt.results[0].nota : null, mandouDepo: !!dp.results[0] };
 }
 async function proximaTurma(env) {
   const t = await env.DB.prepare("SELECT cod, data, hora, local, preco FROM turmas WHERE status = 'aberta' AND data >= ? ORDER BY data LIMIT 1").bind(hojeBR()).first();
@@ -183,6 +189,30 @@ export async function apiConta(request, env, url) {
     const t = cod.length >= 7 ? await env.DB.prepare("SELECT cod FROM turmas WHERE cod = ? AND status != 'encerrada'").bind(cod).first() : null;
     if (!t) return json({ ok: false, erro: 'turma' }, 422);
     await env.DB.prepare('UPDATE contas SET turma_cod = ? WHERE id = ?').bind(t.cod, c.id).run();
+    return json({ ok: true });
+  }
+  if ((p === '/api/conta/nota-aula' || p === '/api/conta/depoimento') && request.method === 'POST') {
+    const c = await contaDaSessao(request, env);
+    if (!c) return json({ ok: false, erro: 'login' }, 401);
+    const t = await turmaDaConta(env, c);
+    if (!t || !t.aulaFoi) return json({ ok: false, erro: 'turma' }, 422);
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false }, 400); }
+    if (p === '/api/conta/nota-aula') {
+      const n = Number(d.nota);
+      if (!Number.isInteger(n) || n < 0 || n > 10) return json({ ok: false, erro: 'dados' }, 422);
+      await env.DB.prepare(`INSERT INTO notas_aula (conta_id, turma_cod, nota, texto) VALUES (?, ?, ?, ?)
+        ON CONFLICT(conta_id, turma_cod) DO UPDATE SET nota = excluded.nota, texto = excluded.texto, criado = datetime('now')`).bind(c.id, t.cod, n, tx(d.texto, 300)).run();
+      return json({ ok: true });
+    }
+    const texto = tx(d.texto, 300);
+    if (texto.length < 10) return json({ ok: false, erro: 'curto' }, 422);
+    const hoje = await env.DB.prepare("SELECT COUNT(*) AS n FROM depoimentos WHERE conta_id = ? AND criado > datetime('now', '-1 day')").bind(c.id).first();
+    if (hoje.n >= 3) return json({ ok: false, erro: 'limite' }, 429);
+    let nomeC = c.nome || '';
+    if (!nomeC) { const m = await env.DB.prepare('SELECT nome FROM mapas WHERE conta_id = ? ORDER BY criado DESC LIMIT 1').bind(c.id).first(); nomeC = (m && m.nome) || ''; }
+    const nome = nomeSite(nomeC) || 'Aluna';
+    await env.DB.prepare(`INSERT INTO depoimentos (origem, conta_id, turma_cod, nome, turma_txt, texto, aut_nome, aut_foto, status) VALUES ('site', ?, ?, ?, ?, ?, ?, ?, 'pra_aprovar')`)
+      .bind(c.id, t.cod, nome, t.nome, texto, d.autNome ? 1 : 0, d.autFoto ? 1 : 0).run();
     return json({ ok: true });
   }
   if (p === '/api/conta/sair' && request.method === 'POST') {

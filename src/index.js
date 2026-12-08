@@ -10,6 +10,7 @@ import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
 import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO } from './turma.js';
+import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -30,12 +31,14 @@ const TABELAS = [
   TABELA_MAPAS,
   ...TABELAS_CONTA,
   TABELA_CONTEUDO,
+  ...TABELAS_DEPO,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
   if (tabelasProntas) return;
   await db.batch(TABELAS.map((sql) => db.prepare(sql)));
   for (const sql of MIGRACOES.concat(MIGRACOES_TURMA)) { try { await db.prepare(sql).run(); } catch (e) { /* coluna já existe */ } }
+  try { await semeiaDepoimentos(db); } catch (e) { console.error('semente depoimentos', e && e.message); }
   tabelasProntas = true;
 }
 
@@ -149,7 +152,8 @@ async function painel(request, env, url) {
         json_extract(analise, '$.rosto.formato') AS rosto, json_extract(analise, '$.olhos.formato') AS olhos, json_extract(analise, '$.pele.tipo') AS pele
         FROM mapas ORDER BY criado DESC LIMIT 500`),
     ]);
-    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), mapas: d.results, padrao: PADRAO, status: STATUS });
+    const dp = await dadosDepoPainel(env);
+    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');
@@ -195,6 +199,10 @@ async function painel(request, env, url) {
   }
   if (p === '/painel/api/conteudo' || p === '/painel/api/foto') {
     const r = await apiConteudoPainel(request, env, url);
+    if (r) return r;
+  }
+  if (p.startsWith('/painel/api/depoimento') && request.method === 'POST') {
+    const r = await apiDepoPainel(request, env, p);
     if (r) return r;
   }
   if (p === '/painel/api/turma/excluir' && request.method === 'POST') {

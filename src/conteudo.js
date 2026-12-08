@@ -1,6 +1,7 @@
 // Indicações (produtos e cupons) e Vídeos: a Lays cadastra no painel; o site lê daqui.
 // Fica guardado como um documento JSON por parte (pequeno: centenas de itens, não milhares).
 import SEMENTE from './conteudo_semente.json';
+import { depoimentosDoSite } from './depoimentos.js';
 
 export const TABELA_CONTEUDO = `CREATE TABLE IF NOT EXISTS conteudo (
   chave TEXT PRIMARY KEY, json TEXT NOT NULL, atualizado TEXT NOT NULL DEFAULT (datetime('now')))`;
@@ -76,7 +77,9 @@ export async function conteudoPublico(env) {
   })).filter((c) => c.grupos.length);
   const cupons = ind.doc.cupons.filter((c) => !c.validade || c.validade >= hoje);
   const temas = vid.doc.temas.map((t) => Object.assign({}, t, { videos: t.videos.filter((v) => v.publicado) })).filter((t) => t.videos.length);
-  return { indicacoes: { cats, cupons, filtros: FILTROS.indicacoes }, videos: { temas, filtros: FILTROS.videos } };
+  let depoimentos = [];
+  try { depoimentos = await depoimentosDoSite(env); } catch (e) { depoimentos = []; }
+  return { indicacoes: { cats, cupons, filtros: FILTROS.indicacoes }, videos: { temas, filtros: FILTROS.videos }, depoimentos };
 }
 
 export async function apiConteudoPublico(env) {

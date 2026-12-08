@@ -16,10 +16,45 @@
 html, body { margin: 0; }
 body { background: var(--fundo); color: var(--texto); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; overflow-x: clip; }
 a { color: var(--vinho); }
-header.topo { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto; padding: 16px 16px 4px; }
-header.topo a.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-header.topo img { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ouro); }
-header.topo b { font: 600 17px Lora, serif; color: var(--vinho); }
+/* topo do site (o mesmo das outras páginas): logo, Entrar ou a inicial, e o menu */
+.st-in { max-width: 1180px; margin: 0 auto; padding: 16px 16px 6px; display: flex; align-items: center; gap: 8px; }
+.st-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-grow: 1; min-width: 0; }
+.st-lm { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ouro); display: flex; align-items: center; justify-content: center; font: 400 14px Lora, serif; color: var(--vinho); background: var(--papel); flex: none; box-sizing: border-box; }
+.st-nome { font: 600 17px Lora, serif; color: var(--vinho); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.st-nav { display: none; }
+.st-dir { display: flex; align-items: center; gap: 8px; flex: none; }
+.st-entrar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--linha); background: var(--papel); color: var(--vinho); font: 600 13px Montserrat, sans-serif; text-decoration: none; white-space: nowrap; box-sizing: border-box; }
+.st-ini { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ouro); background: var(--rosa); color: var(--vinho); display: flex; align-items: center; justify-content: center; font: 600 17px Lora, serif; text-decoration: none; box-sizing: border-box; }
+.st-cta { display: none; }
+.st-bt { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--linha); background: var(--papel); color: var(--vinho); display: flex; align-items: center; justify-content: center; padding: 0; flex: none; cursor: pointer; }
+.st-veu { position: fixed; inset: 0; z-index: 60; background: rgba(58, 43, 43, .35); }
+.st-folha { background: var(--papel2); border-radius: 0 0 24px 24px; padding: 18px 16px 22px; display: flex; flex-direction: column; gap: 6px; max-width: 640px; margin: 0 auto; box-sizing: border-box; }
+.st-folha-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.st-folha-topo b { font: 600 18px Lora, serif; color: var(--vinho); }
+.st-folha a, .st-folha button.st-item { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 14px; font: 600 16px Montserrat, sans-serif; text-decoration: none; box-sizing: border-box; background: var(--fundo); color: var(--texto); width: 100%; border: 0; text-align: left; cursor: pointer; }
+.st-folha a::after { content: '›'; color: var(--vinho); font-size: 22px; }
+.st-folha [aria-current="page"] { background: var(--rosa); color: var(--vinho); }
+.st-folha button.st-item { color: var(--vinho); background: transparent; border: 1.5px solid var(--linha); justify-content: center; margin-top: 4px; }
+@media (min-width: 800px) {
+  .st-in { padding: 20px 28px 8px; gap: 12px; }
+  .st-lm { width: 44px; height: 44px; font-size: 16px; }
+  .st-nome { font-size: 19px; }
+  .st-entrar { border: 0; background: transparent; font-size: 14.5px; }
+  .st-cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--vinho); color: #fff; font: 600 14.5px Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
+  .st-veu { background: transparent; }
+  .st-folha { position: absolute; right: max(16px, calc((100vw - 1180px) / 2 + 28px)); top: 72px; width: 290px; border: 1px solid var(--linha); border-radius: 18px; padding: 10px; box-shadow: 0 12px 40px rgba(58, 43, 43, .18); }
+  .st-folha a, .st-folha button.st-item { min-height: 48px; font-size: 15px; font-weight: 500; }
+}
+@media (min-width: 1100px) {
+  .st-logo { flex: none; }
+  .st-nav { display: flex; gap: 2px; flex: 1 1 0; min-width: 0; justify-content: center; }
+  .st-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--texto); font: 500 14.5px Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
+  .st-nav a[aria-current="page"] { background: var(--rosa); color: var(--vinho); font-weight: 600; }
+  .st-bt.st-abre { display: none; }
+}
+.st-ocultar-cta .st-cta { display: none !important; }
+.so-pc { display: none; }
+@media (min-width: 1100px) { .so-pc { display: inline-flex; } }
 main { max-width: 640px; margin: 0 auto; padding: 8px 16px 40px; }
 .passos { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 14px; }
 .passos .barras { display: flex; gap: 6px; }
@@ -156,12 +191,38 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 </style>
 </head>
 <body>
-<header class="topo"><a class="logo" href="/" aria-label="Voltar pro início"><img src="/mapa/logo.jpg" alt=""><b>Mapa do Meu Rosto</b></a></header>
+<header class="site-topo" id="siteTopo">
+  <div class="st-in">
+    <a class="st-logo" href="/" aria-label="Make com Porquê, voltar pro início"><span class="st-lm" aria-hidden="true">LM</span><span class="st-nome">Make com Porquê</span></a>
+    <nav class="st-nav" aria-label="Menu principal">
+      <a href="/mapa" data-sec="mapa">Mapa do Meu Rosto</a><a href="/indicacoes">Indicações</a><a href="/videos">Vídeos</a><a href="/curso">O curso</a><a href="/turmas">Turmas</a>
+    </nav>
+    <div class="st-dir">
+      <a class="st-entrar" id="stEntrar" href="/entrar" data-sec="entrar">Entrar</a>
+      <a class="st-ini" id="stIni" href="/minha-area" aria-label="Minha área" title="Minha área" hidden></a>
+      <a class="st-cta" href="/mapa">Fazer meu mapa</a>
+      <button type="button" class="st-bt st-abre" id="stAbre" aria-label="Abrir menu" aria-expanded="false" aria-controls="stMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div class="st-veu" id="stMenu" hidden>
+    <nav class="st-folha" aria-label="Menu">
+      <div class="st-folha-topo"><b>Menu</b><button type="button" class="st-bt" id="stFecha" aria-label="Fechar menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <a href="/mapa" data-sec="mapa">Mapa do Meu Rosto</a>
+      <a href="/indicacoes">Indicações</a>
+      <a href="/videos">Vídeos</a>
+      <a href="/curso">O curso</a>
+      <a href="/turmas">Próximas turmas</a>
+      <a href="/entrar" id="stMEntrar" data-sec="entrar">Entrar na minha área</a>
+      <a href="/minha-area" id="stMArea" data-sec="area" hidden>Minha área</a>
+      <button type="button" class="st-item" id="stMSair" data-sair hidden>Sair</button>
+    </nav>
+  </div>
+</header>
 <main>
   <div class="passos" id="passos" hidden><div class="barras" aria-hidden="true"></div><small id="passoTxt"></small></div>
   <div class="alerta" id="alerta" role="alert" hidden></div>
   <div class="area-topo" id="areaTopo" hidden>
-    <div class="linha"><span class="script" id="areaOi"></span><button type="button" class="link" data-sair>Sair</button></div>
+    <div class="linha"><span class="script" id="areaOi"></span><button type="button" class="link so-pc" data-sair>Sair</button></div>
     <div class="abas-area" role="tablist" aria-label="Sua área">
       <button type="button" role="tab" data-aba="resultado" aria-selected="true">Meu mapa</button>
       <button type="button" role="tab" data-aba="necessaire" aria-selected="false">Minha necessaire</button>
@@ -342,6 +403,34 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   <section class="card" data-tela="turma" hidden>
     <div id="tAluna" hidden style="display:flex;flex-direction:column;gap:14px">
       <div><h2 id="tNome"></h2><p style="margin-top:4px;font-weight:600" id="tData"></p><p class="sub" id="tFaltam"></p></div>
+      <div id="tDepois" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="caixa" id="tNotaBox">
+        <b>De 0 a 10, quanto você indicaria a aula pra uma amiga?</b>
+        <div class="notas" id="tNotas" role="group" aria-label="Nota da aula, de 0 a 10"></div>
+        <div id="tNotaLeg" style="display:flex;justify-content:space-between;font-size:12px;color:var(--cinza)"><span>0 = não indicaria</span><span>10 = indicaria com certeza</span></div>
+        <div id="tNotaMais" hidden style="display:flex;flex-direction:column;gap:8px">
+          <label class="campo" for="tNotaTxt">O que eu posso melhorar? <small>(se quiser)</small><textarea id="tNotaTxt" maxlength="300"></textarea></label>
+          <small class="sub"><span id="tNotaConta">0 de 300 letras</span> · Vai com o seu nome, só pra Lays. Não aparece no site.</small>
+          <button type="button" class="btn2" id="tMandarNota">Mandar a nota</button>
+        </div>
+        <div id="tNotaOk" hidden><b style="color:#23603C" id="tNotaOkTit"></b><p class="sub">A Lays lê todas as respostas, uma por uma.</p></div>
+      </div>
+      <div id="tDepoBox" style="display:flex;flex-direction:column;gap:14px">
+        <button type="button" class="btn" id="tAbrirDepo">Me conta como foi (depoimento)</button>
+        <div class="caixa" id="tDepoForm" hidden>
+          <div><h3>Me conta como foi</h3><p class="sub" style="margin-top:4px">O que você aprendeu, como se sentiu, o que mudou na sua make.</p></div>
+          <label class="campo" for="tDepoTxt">Seu depoimento<textarea id="tDepoTxt" maxlength="300" rows="4" placeholder="Ex.: entendi o porquê de cada passo e hoje faço a make sozinha."></textarea></label>
+          <small class="sub" id="tDepoConta">0 de 300 letras</small>
+          <p class="erro" id="tDepoErro" hidden></p>
+          <label class="ok"><input type="checkbox" id="tDepoNome"><span>Pode aparecer no site, com o meu nome (ex.: <span id="tDepoEx"></span>)</span></label>
+          <label class="ok"><input type="checkbox" id="tDepoFoto"><span>Pode usar uma foto minha junto.<br><small class="sub">A Lays te pede a foto pelo WhatsApp.</small></span></label>
+          <p class="sub" style="font-size:13px">A Lays lê antes de qualquer coisa ir pro site. Sem as autorizações, ele fica só com ela. Quer tirar depois? É só pedir.</p>
+          <div class="nav"><button type="button" class="link" id="tDepoCancela">Agora não</button><button type="button" class="btn" id="tMandarDepo">Mandar pra Lays</button></div>
+        </div>
+        <div class="caixa" id="tDepoOk" hidden style="gap:4px"><b style="color:#23603C">Recebi! Obrigada por contar como foi.</b><p class="sub" id="tDepoOkTxt" style="margin-top:4px"></p></div>
+      </div>
+      <a class="btn2" id="tAvancada" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Quero a turma avançada</a>
+      </div>
       <a class="btn" id="tGrupo" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none" hidden>Entrar no grupo da turma</a>
       <div class="caixa" id="tProdsBox" hidden><h3>Produtos da aula</h3><p class="sub" id="tProdsSub"></p><div id="tProds" style="display:flex;flex-direction:column;gap:10px"></div><p class="sub" style="font-size:12.5px">Publicidade (links de afiliada): você paga o mesmo.</p></div>
       <div class="caixa" id="tMapaOk" hidden><b>Seu mapa já está comigo.</b><p class="sub">Eu levo impresso pra aula. Quer ver de novo? Está na aba "Meu mapa".</p></div>
@@ -433,6 +522,25 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ---------- topo do site: menu, Entrar ou a inicial de quem entrou ----------
+  var caminho = location.pathname.replace(/\/+$/, '');
+  var secAtual = /^\/mapa(\/|$)/.test(caminho) ? 'mapa' : caminho === '/entrar' ? 'entrar' : caminho === '/minha-area' ? 'area' : '';
+  $$('#siteTopo [data-sec]').forEach(function (a) { if (a.getAttribute('data-sec') === secAtual) a.setAttribute('aria-current', 'page'); });
+  if (secAtual === 'mapa') $('siteTopo').classList.add('st-ocultar-cta');
+  function menu(on) { $('stMenu').hidden = !on; $('stAbre').setAttribute('aria-expanded', String(on)); (on ? $('stFecha') : $('stAbre')).focus(); }
+  $('stAbre').addEventListener('click', function () { menu(true); });
+  $('stFecha').addEventListener('click', function () { menu(false); });
+  $('stMenu').addEventListener('click', function (e) { if (e.target === this) menu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('stMenu').hidden) menu(false); });
+  var contaP = fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, conta: null, erroRede: true }; });
+  contaP.then(function (j) {
+    if (!j || !j.conta) return;
+    var ini = ((j.conta.nome || j.conta.email || '?').trim().charAt(0) || '?').toUpperCase();
+    $('stEntrar').hidden = true; $('stIni').textContent = ini; $('stIni').hidden = false;
+    if (secAtual === 'area') $('stIni').setAttribute('aria-current', 'page');
+    $('stMEntrar').hidden = true; $('stMArea').hidden = false; $('stMSair').hidden = false;
+  });
 
   // perguntas (as opções têm que ser iguais às do servidor)
   var Q = {
@@ -897,7 +1005,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   function abreArea(abaInicial) {
     modoArea = true;
     Promise.all([
-      fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }),
+      contaP.then(function (j) { if (j.erroRede) throw 0; return j; }),
       fetch('/api/conteudo', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
     ]).then(function (rs) {
       var j = rs[0]; CONT = rs[1];
@@ -1048,7 +1156,54 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
     $('tWa').href = 'https://wa.me/' + WA_LAYS + '?text=' + encodeURIComponent('Oi, Lays! Sou da ' + t.nome.charAt(0).toLowerCase() + t.nome.slice(1) + ' e tenho uma dúvida: ');
     T('tLocal', t.local);
     $('tMapaLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.local + ', Goiânia');
+    montaDepois(t);
   }
+  // ---- depois da aula: nota e depoimento
+  var notaAula = null;
+  function nomeSite(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return 'Beatriz M.'; var a = p[0].charAt(0).toUpperCase() + p[0].slice(1).toLowerCase(); return p.length > 1 ? a + ' ' + p[p.length - 1].charAt(0).toUpperCase() + '.' : a; }
+  function montaDepois(t) {
+    $('tDepois').hidden = !t.aulaFoi;
+    if (!t.aulaFoi) return;
+    // no dia da aula, ficam no fim; depois da aula, sobem pro topo
+    if (t.faltam === 0) $('tAluna').appendChild($('tDepois'));
+    var notaFeita = t.minhaNota != null;
+    $('tNotas').hidden = notaFeita; $('tNotaLeg').hidden = notaFeita; $('tNotaBox').querySelector('b').hidden = notaFeita;
+    $('tNotaOk').hidden = !notaFeita; if (notaFeita) T('tNotaOkTit', t.minhaNota >= 9 ? 'Que bom! Obrigada pela nota ' + t.minhaNota + '.' : 'Obrigada pela nota ' + t.minhaNota + '.');
+    var box = $('tNotas'); box.textContent = '';
+    for (var n = 0; n <= 10; n++) (function (n) {
+      var b = el('button', null, String(n)); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { notaAula = n; $$('#tNotas button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('tNotaMais').hidden = false; });
+      box.appendChild(b);
+    })(n);
+    $('tAbrirDepo').hidden = t.mandouDepo; $('tDepoForm').hidden = true; $('tDepoOk').hidden = !t.mandouDepo;
+    if (t.mandouDepo) T('tDepoOkTxt', 'A Lays lê com carinho.');
+    T('tDepoEx', nomeSite(AREA.conta.nome));
+    $('tAvancada').href = 'https://wa.me/' + WA_LAYS + '?text=' + encodeURIComponent('Oi, Lays! Fiz a ' + t.nome.charAt(0).toLowerCase() + t.nome.slice(1) + ' e quero saber da turma avançada.');
+  }
+  $('tNotaTxt').addEventListener('input', function () { T('tNotaConta', this.value.length + ' de 300 letras'); });
+  $('tMandarNota').addEventListener('click', function () {
+    if (notaAula === null) return; var b = this; b.disabled = true;
+    fetch('/api/conta/nota-aula', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ nota: notaAula, texto: $('tNotaTxt').value }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        b.disabled = false; if (!j.ok) throw 0;
+        AREA.turma.minhaNota = notaAula; $('tNotaMais').hidden = true; montaDepois(AREA.turma);
+      }).catch(function () { b.disabled = false; alerta('Não consegui mandar a nota agora. Tente de novo.'); });
+  });
+  $('tAbrirDepo').addEventListener('click', function () { $('tAbrirDepo').hidden = true; $('tDepoForm').hidden = false; erroEm('tDepoErro', ''); $('tDepoTxt').focus(); });
+  $('tDepoCancela').addEventListener('click', function () { $('tDepoForm').hidden = true; $('tAbrirDepo').hidden = false; $('tAbrirDepo').focus(); });
+  $('tDepoTxt').addEventListener('input', function () { T('tDepoConta', this.value.length + ' de 300 letras'); if (this.value.trim().length >= 10) erroEm('tDepoErro', ''); });
+  $('tMandarDepo').addEventListener('click', function () {
+    var txt = $('tDepoTxt').value.trim();
+    if (txt.length < 10) { erroEm('tDepoErro', 'Escreva um pouquinho mais: pelo menos uma frase.'); $('tDepoTxt').focus(); return; }
+    var b = this, autNome = $('tDepoNome').checked, autFoto = $('tDepoFoto').checked; b.disabled = true;
+    fetch('/api/conta/depoimento', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ texto: txt, autNome: autNome, autFoto: autFoto }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        b.disabled = false;
+        if (!j.ok) return erroEm('tDepoErro', j.erro === 'limite' ? 'Você já mandou hoje. Amanhã dá pra mandar outro.' : 'Não consegui mandar agora. Tente de novo.');
+        $('tDepoForm').hidden = true; $('tDepoOk').hidden = false; AREA.turma.mandouDepo = true;
+        T('tDepoOkTxt', 'A Lays lê com carinho. ' + (!autNome ? 'Ele fica só com ela, porque você não autorizou aparecer no site.' : autFoto ? 'Se ela aprovar, ele pode aparecer no site com o seu nome. A Lays te pede a foto pelo WhatsApp.' : 'Se ela aprovar, ele pode aparecer no site com o seu nome.'));
+      }).catch(function () { b.disabled = false; erroEm('tDepoErro', 'Sem conexão. Tente de novo.'); });
+  });
   $('entrarTurma').addEventListener('click', function () {
     var b = this, cod = $('codArea').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!cod) return erroEm('codAreaErro', 'Digite o código da turma.');
@@ -1066,7 +1221,8 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   var cam1 = location.pathname.replace(/\/+$/, '');
   var mVer = /^\/mapa\/ver\/([a-f0-9]{16})$/.exec(cam1), mCod = /^\/mapa\/([a-z0-9]{7,8})$/i.exec(cam1);
   if (cam1 === '/entrar') {
-    fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    contaP.then(function (j) {
+      if (j.erroRede) throw 0;
       if (j.conta) { location.replace('/minha-area'); return; }
       modoCod = 'entrar'; $('salvarTit').textContent = 'Entrar na minha área'; $('salvarVoltar').hidden = true;
       $('salvarSub').textContent = 'Sem senha: eu te mando um código de 6 números no e-mail que você usou no mapa.';
