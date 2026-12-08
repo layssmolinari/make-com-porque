@@ -233,10 +233,10 @@ async function novoMapa(request, env, url, prepara) {
   // limites de uso (protegem o gasto com a IA)
   const ip = await hash((request.headers.get('cf-connecting-ip') || '') + '|mcp');
   const [porIp, total] = await env.DB.batch([
-    env.DB.prepare("SELECT COUNT(*) AS n FROM mapas WHERE ip = ? AND criado > datetime('now', '-1 day')").bind(ip),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM mapas WHERE criado > datetime('now', '-1 day')"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM mapas WHERE ip = ? AND criado > datetime('now', '-1 day') AND status NOT IN ('erro', 'sem_rosto')").bind(ip),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM mapas WHERE criado > datetime('now', '-1 day') AND status NOT IN ('erro', 'sem_rosto')"),
   ]);
-  if (porIp.results[0].n >= LIMITE_IP_DIA || total.results[0].n >= LIMITE_DIA) return json({ ok: false, erro: 'limite' }, 429);
+  if (porIp.results[0].n >= (Number(env.LIMITE_IP_DIA) || LIMITE_IP_DIA) || total.results[0].n >= (Number(env.LIMITE_DIA) || LIMITE_DIA)) return json({ ok: false, erro: 'limite' }, 429);
   // fotos
   const poses = POSES[modo], fotos = [];
   for (let i = 0; i < poses.length; i++) {
