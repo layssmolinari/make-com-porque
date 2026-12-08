@@ -11,6 +11,9 @@ export const TABELAS_CONTA = [
   `CREATE TABLE IF NOT EXISTS sessoes (
      hash TEXT PRIMARY KEY, conta_id INTEGER NOT NULL,
      criado TEXT NOT NULL DEFAULT (datetime('now')), expira TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS favoritos (
+     conta_id INTEGER NOT NULL, tipo TEXT NOT NULL, item TEXT NOT NULL,
+     criado TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (conta_id, tipo, item))`,
 ];
 // colunas novas em tabelas que já existem (dá erro se já existir; é ignorado)
 export const MIGRACOES = ['ALTER TABLE mapas ADD COLUMN conta_id INTEGER'];
@@ -65,10 +68,21 @@ export async function apiConta(request, env, url) {
   if (p === '/api/conta' && request.method === 'GET') {
     const c = await contaDaSessao(request, env);
     if (!c) return json({ ok: true, conta: null });
-    const m = await env.DB.prepare("SELECT id, chave, nome, status, pronto, analise, menor, pdf, nota FROM mapas WHERE conta_id = ? ORDER BY criado DESC LIMIT 1").bind(c.id).first();
-    let mapa = null;
-    if (m) { const a = m.analise ? JSON.parse(m.analise) : null; if (a) delete a.para_lays; mapa = { id: m.id, k: m.chave, nome: m.nome, status: m.status, pronto: m.pronto, analise: a, menor: !!m.menor, pdf: !!m.pdf, nota: m.nota }; }
-    return json({ ok: true, conta: { nome: c.nome, email: c.email }, mapa });
+    const m = await env.DB.prepare("SELECT id, chave, nome, status, pronto, analise, respostas, menor, pdf, nota FROM mapas WHERE conta_id = ? ORDER BY criado DESC LIMIT 1").bind(c.id).first();
+    let mapa = null, perfil = null;
+    if (m) {
+      const a = m.analise ? JSON.parse(m.analise) : null; if (a) delete a.para_lays;
+      mapa = { id: m.id, k: m.chave, nome: m.nome, status: m.status, pronto: m.pronto, analise: a, menor: !!m.menor, pdf: !!m.pdf, nota: m.nota };
+      // o que o "Pelo meu mapa" usa (menor de 18: desligado, ECA Digital art. 22)
+      if (a && m.status === 'pronto' && !m.menor) {
+        const r = JSON.parse(m.respostas || '{}');
+        const rosto = a.croqui === 'triangulo-invertido' ? 'triangulo' : a.croqui;
+        perfil = { pele: String(a.pele.tipo || '').toLowerCase(), olho: String(a.olho_img || '').replace('-', '_'), rosto, alergias: (r.alergia || []).includes('Fragrância') ? ['fragrancia'] : [] };
+      }
+    }
+    const fv = await env.DB.prepare('SELECT tipo, item FROM favoritos WHERE conta_id = ? ORDER BY criado').bind(c.id).all();
+    const favs = { p: [], v: [] }; fv.results.forEach((x) => { if (favs[x.tipo]) favs[x.tipo].push(x.item); });
+    return json({ ok: true, conta: { nome: c.nome, email: c.email }, mapa, perfil, favs });
   }
   if (p === '/api/conta/codigo' && request.method === 'POST') {
     let d; try { d = await request.json(); } catch (e) { return json({ ok: false }, 400); }
@@ -113,6 +127,19 @@ export async function apiConta(request, env, url) {
     await env.DB.prepare(`INSERT INTO sessoes (hash, conta_id, expira) VALUES (?, ?, datetime('now', '+${DIAS_SESSAO} days'))`).bind(await sha(token), conta.id).run();
     const cookie = `${COOKIE}=${token}; Path=/; Max-Age=${DIAS_SESSAO * 86400}; HttpOnly; Secure; SameSite=Lax`;
     return json({ ok: true, conta: { nome: conta.nome, email: conta.email } }, 200, { 'set-cookie': cookie });
+  }
+  if (p === '/api/conta/fav' && request.method === 'POST') {
+    const c = await contaDaSessao(request, env);
+    if (!c) return json({ ok: false, erro: 'login' }, 401);
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false }, 400); }
+    const tipo = d.tipo === 'v' ? 'v' : d.tipo === 'p' ? 'p' : null, item = typeof d.item === 'string' && /^[a-z0-9]{4,16}$/.test(d.item) ? d.item : null;
+    if (!tipo || !item) return json({ ok: false, erro: 'dados' }, 422);
+    if (d.on) {
+      const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM favoritos WHERE conta_id = ?').bind(c.id).first();
+      if (n.n >= 300) return json({ ok: false, erro: 'limite' }, 429);
+      await env.DB.prepare('INSERT OR IGNORE INTO favoritos (conta_id, tipo, item) VALUES (?, ?, ?)').bind(c.id, tipo, item).run();
+    } else await env.DB.prepare('DELETE FROM favoritos WHERE conta_id = ? AND tipo = ? AND item = ?').bind(c.id, tipo, item).run();
+    return json({ ok: true });
   }
   if (p === '/api/conta/sair' && request.method === 'POST') {
     const t = lerCookie(request);
