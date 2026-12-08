@@ -1,3 +1,6 @@
+import { extrasDe, hojeBR } from './turma.js';
+import { lerConteudo, lojaDe } from './conteudo.js';
+
 // Minha área: entrar sem senha, com um código de 6 números mandado por e-mail (Resend).
 // A sessão fica num cookie (só o servidor lê); no banco fica só o hash dele.
 
@@ -58,6 +61,36 @@ async function ligaMapas(env, conta, mapa) {
   await env.DB.prepare('UPDATE mapas SET conta_id = ? WHERE lower(email) = ? AND conta_id IS NULL').bind(conta.id, conta.email).run();
 }
 
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function dataLonga(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return '';
+  const wd = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
+  return DIAS[wd].charAt(0).toUpperCase() + DIAS[wd].slice(1) + ', ' + Number(m[3]) + '/' + Number(m[2]);
+}
+const diasEntre = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+
+// a turma dela: a que ela entrou pelo código (no mapa ou na Minha área)
+async function turmaDaConta(env, c) {
+  let cod = c.turma_cod;
+  if (!cod) { const m = await env.DB.prepare("SELECT turma FROM mapas WHERE conta_id = ? AND tipo = 'aluna' AND turma IS NOT NULL ORDER BY criado DESC LIMIT 1").bind(c.id).first(); cod = m && m.turma; }
+  if (!cod) return null;
+  const t = await env.DB.prepare('SELECT * FROM turmas WHERE cod = ?').bind(cod).first();
+  if (!t) return null;
+  const x = extrasDe(t), hoje = hojeBR(), faltam = diasEntre(hoje, t.data);
+  let prods = [];
+  if (x.produtos.length) {
+    const ind = (await lerConteudo(env, 'indicacoes')).doc, mapa = {};
+    ind.cats.forEach((ct) => ct.grupos.forEach((g) => g.produtos.forEach((p) => { if (p.publicado && p.link) mapa[p.id] = { p, etapa: ct.etapas ? g.nome : ct.nome }; })));
+    prods = x.produtos.filter((q) => mapa[q.id]).map((q) => { const { p, etapa } = mapa[q.id]; return { id: p.id, marca: p.marca, nome: p.nome, etapa, cupom: p.cupom, foto: (p.fotos || [])[0] || '', url: '/produto?id=' + p.id, link: p.link, cta: lojaDe(p.link).cta, nota: q.nota }; });
+  }
+  return { cod: t.cod, nome: 'Turma de ' + dataLonga(t.data).replace(/^./, (l) => l.toLowerCase()), data: t.data, dataTxt: dataLonga(t.data) + (t.hora ? ', ' + t.hora : ''), hora: t.hora, local: t.local, grupo: x.grupo,
+    levar: x.levar, duvidas: x.duvidas, produtos: prods, faltam, momento: faltam < 0 ? 'depois' : 'antes', encerrada: t.status === 'encerrada' };
+}
+async function proximaTurma(env) {
+  const t = await env.DB.prepare("SELECT cod, data, hora, local, preco FROM turmas WHERE status = 'aberta' AND data >= ? ORDER BY data LIMIT 1").bind(hojeBR()).first();
+  return t ? { dataTxt: dataLonga(t.data), hora: t.hora, preco: t.preco } : null;
+}
+
 export async function apiConta(request, env, url) {
   const p = url.pathname;
   if (request.method === 'POST') {
@@ -82,7 +115,7 @@ export async function apiConta(request, env, url) {
     }
     const fv = await env.DB.prepare('SELECT tipo, item FROM favoritos WHERE conta_id = ? ORDER BY criado').bind(c.id).all();
     const favs = { p: [], v: [] }; fv.results.forEach((x) => { if (favs[x.tipo]) favs[x.tipo].push(x.item); });
-    return json({ ok: true, conta: { nome: c.nome, email: c.email }, mapa, perfil, favs });
+    return json({ ok: true, conta: { nome: c.nome || (m && m.nome) || '', email: c.email }, mapa, perfil, favs, turma: await turmaDaConta(env, c), proxima: await proximaTurma(env) });
   }
   if (p === '/api/conta/codigo' && request.method === 'POST') {
     let d; try { d = await request.json(); } catch (e) { return json({ ok: false }, 400); }
@@ -123,6 +156,7 @@ export async function apiConta(request, env, url) {
       ON CONFLICT(email) DO UPDATE SET ultimo = datetime('now'), nome = COALESCE(contas.nome, excluded.nome), wa = COALESCE(contas.wa, excluded.wa)`).bind(email, nome || null, wa || null).run();
     const conta = await env.DB.prepare('SELECT * FROM contas WHERE email = ?').bind(email).first();
     await ligaMapas(env, conta, d.mapa);
+    if (!conta.nome) await env.DB.prepare('UPDATE contas SET nome = (SELECT nome FROM mapas WHERE conta_id = ? ORDER BY criado DESC LIMIT 1) WHERE id = ?').bind(conta.id, conta.id).run();
     const token = aleatorio(32);
     await env.DB.prepare(`INSERT INTO sessoes (hash, conta_id, expira) VALUES (?, ?, datetime('now', '+${DIAS_SESSAO} days'))`).bind(await sha(token), conta.id).run();
     const cookie = `${COOKIE}=${token}; Path=/; Max-Age=${DIAS_SESSAO * 86400}; HttpOnly; Secure; SameSite=Lax`;
@@ -139,6 +173,16 @@ export async function apiConta(request, env, url) {
       if (n.n >= 300) return json({ ok: false, erro: 'limite' }, 429);
       await env.DB.prepare('INSERT OR IGNORE INTO favoritos (conta_id, tipo, item) VALUES (?, ?, ?)').bind(c.id, tipo, item).run();
     } else await env.DB.prepare('DELETE FROM favoritos WHERE conta_id = ? AND tipo = ? AND item = ?').bind(c.id, tipo, item).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/conta/turma' && request.method === 'POST') {
+    const c = await contaDaSessao(request, env);
+    if (!c) return json({ ok: false, erro: 'login' }, 401);
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false }, 400); }
+    const cod = tx(d.cod, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const t = cod.length >= 7 ? await env.DB.prepare("SELECT cod FROM turmas WHERE cod = ? AND status != 'encerrada'").bind(cod).first() : null;
+    if (!t) return json({ ok: false, erro: 'turma' }, 422);
+    await env.DB.prepare('UPDATE contas SET turma_cod = ? WHERE id = ?').bind(t.cod, c.id).run();
     return json({ ok: true });
   }
   if (p === '/api/conta/sair' && request.method === 'POST') {

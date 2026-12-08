@@ -91,6 +91,34 @@ ul.lista, ol.lista { margin: 0; padding-left: 20px; display: flex; flex-directio
 .fotos input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 footer.rodape { text-align: center; padding: 10px 16px 30px; color: var(--cinza); font-size: 12.5px; }
 footer.rodape .script { font-size: 26px; color: var(--vinho); }
+/* minha área: abas, necessaire e turma */
+.area-topo { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.area-topo .linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.abas-area { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.abas-area button { min-height: 44px; padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--vinho); background: transparent; color: var(--vinho); font: 600 13.5px/1.2 Montserrat, sans-serif; cursor: pointer; white-space: normal; }
+.abas-area button[aria-selected="true"] { background: var(--vinho); color: #fff; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--linha); background: var(--papel); color: var(--suave); font: 600 13.5px Montserrat, sans-serif; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--vinho); background: var(--rosa); color: var(--vinho); }
+.itemf { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--linha); border-radius: 16px; padding: 12px; background: var(--papel); }
+.itemf .ft { width: 64px; height: 64px; border-radius: 12px; flex: none; background: var(--rosa) center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: var(--vinho); font-size: 12px; }
+.itemf .tx { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.itemf .mc { font-size: 12px; font-weight: 700; color: var(--vinho); }
+.itemf .nm { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.itemf .sb { font-size: 12.5px; color: var(--cinza); }
+.itemf .ac { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.mini { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--vinho); color: #fff; font: 600 13px Montserrat, sans-serif; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.mini.claro { background: transparent; border: 1.5px solid var(--linha); color: var(--vinho); }
+.cupom { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1.5px dashed var(--ouro); background: #FDF3E1; color: #6B4A12; font: 600 13px Montserrat, sans-serif; cursor: pointer; }
+.check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--vinho); margin: 1px 0 0; flex: none; }
+.check:has(input:checked) span { text-decoration: line-through; color: var(--cinza); }
+details.duv { border-bottom: 1px solid var(--linha); }
+details.duv summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 48px; font-weight: 600; font-size: 14.5px; }
+details.duv summary::-webkit-details-marker { display: none; }
+details.duv summary::after { content: '+'; font: 600 20px Montserrat, sans-serif; color: var(--vinho); }
+details.duv[open] summary::after { content: '−'; }
+details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 /* câmera */
 #cam { position: fixed; inset: 0; z-index: 50; background: #1B1214; color: #fff; display: flex; flex-direction: column; }
 #cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
@@ -132,6 +160,14 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
 <main>
   <div class="passos" id="passos" hidden><div class="barras" aria-hidden="true"></div><small id="passoTxt"></small></div>
   <div class="alerta" id="alerta" role="alert" hidden></div>
+  <div class="area-topo" id="areaTopo" hidden>
+    <div class="linha"><span class="script" id="areaOi"></span><button type="button" class="link" data-sair>Sair</button></div>
+    <div class="abas-area" role="tablist" aria-label="Sua área">
+      <button type="button" role="tab" data-aba="resultado" aria-selected="true">Meu mapa</button>
+      <button type="button" role="tab" data-aba="necessaire" aria-selected="false">Minha necessaire</button>
+      <button type="button" role="tab" data-aba="turma" aria-selected="false" id="abaTurma">O curso</button>
+    </div>
+  </div>
 
   <!-- 0. o que é o mapa -->
   <section class="card" data-tela="sobre">
@@ -281,7 +317,7 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
       <p class="sub">Salvando, você ganha a sua área: o mapa fica guardado pra ver quando quiser. Sem senha: é só um código no e-mail.</p>
       <button type="button" class="btn2" id="irSalvar">Salvar meu mapa</button>
     </div>
-    <div class="caixa" id="blocoArea" hidden><b id="areaOi"></b><div class="nav"><a class="btn2" href="/indicacoes" style="display:inline-flex;align-items:center;text-decoration:none">Indicações</a><a class="btn2" href="/videos" style="display:inline-flex;align-items:center;text-decoration:none">Vídeos</a><button type="button" class="link" id="sair">Sair</button></div></div>
+    <div class="caixa" id="blocoArea" hidden style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="caixa" id="blocoNota">
       <b>De 0 a 10, quanto você indicaria o Mapa do Meu Rosto pra uma amiga?</b>
       <div class="notas" id="notas" role="group" aria-label="Nota de 0 a 10"></div>
@@ -292,6 +328,36 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
         <button type="button" class="btn2" id="mandarNota">Mandar a nota</button>
       </div>
       <p id="notaOk" hidden style="font-weight:600;color:#23603C">Obrigada pela nota! A Lays lê todas as respostas, uma por uma.</p>
+    </div>
+  </section>
+
+  <!-- minha área: necessaire -->
+  <section class="card" data-tela="necessaire" hidden>
+    <div><h2>Minha necessaire</h2><p class="sub" style="margin-top:4px">Tudo o que você curtiu com o coração nas indicações e nos vídeos.</p></div>
+    <div class="chips" id="necFiltro" role="group" aria-label="Mostrar"></div>
+    <div id="necLista" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <!-- minha área: minha turma / o curso -->
+  <section class="card" data-tela="turma" hidden>
+    <div id="tAluna" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div><h2 id="tNome"></h2><p style="margin-top:4px;font-weight:600" id="tData"></p><p class="sub" id="tFaltam"></p></div>
+      <a class="btn" id="tGrupo" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none" hidden>Entrar no grupo da turma</a>
+      <div class="caixa" id="tProdsBox" hidden><h3>Produtos da aula</h3><p class="sub" id="tProdsSub"></p><div id="tProds" style="display:flex;flex-direction:column;gap:10px"></div><p class="sub" style="font-size:12.5px">Publicidade (links de afiliada): você paga o mesmo.</p></div>
+      <div class="caixa" id="tMapaOk" hidden><b>Seu mapa já está comigo.</b><p class="sub">Eu levo impresso pra aula. Quer ver de novo? Está na aba "Meu mapa".</p></div>
+      <div class="caixa" id="tLevarBox"><h3>O que levar</h3><p class="sub" id="tLevarTxt"></p><div id="tLevar" style="display:flex;flex-direction:column;gap:4px"></div></div>
+      <div class="caixa" id="tDuvBox"><h3>Dúvidas</h3><div id="tDuv"></div><a class="btn2" id="tWa" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Me chama no WhatsApp</a></div>
+      <div class="caixa"><h3>Como chegar</h3><p id="tLocal"></p><a class="btn2" id="tMapaLink" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir no mapa</a></div>
+    </div>
+    <div id="tPublico" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div><span class="script">seu mapa é o começo</span><h2 style="margin-top:4px">Na aula, a gente faz a make no seu rosto</h2><p class="sub" style="margin-top:6px" id="cursoTxt"></p></div>
+      <div class="caixa" id="cursoProx" hidden><b id="cursoProxTit"></b><p class="sub" id="cursoProxSub"></p></div>
+      <a class="btn" href="/turmas" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Quero minha vaga</a>
+      <a class="btn2" href="/curso" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Saber mais sobre o curso</a>
+      <div class="caixa"><b>Já garanti a minha vaga</b><p class="sub">Digite o código da sua turma. Ele está na mensagem da Lays.</p>
+        <label class="campo" for="codArea">Código da turma<input id="codArea" type="text" autocomplete="off" autocapitalize="characters" placeholder="Ex.: SAB1312" maxlength="12"></label>
+        <p class="erro" id="codAreaErro" hidden></p>
+        <button type="button" class="btn2" id="entrarTurma">Entrar na minha turma</button></div>
     </div>
   </section>
 
@@ -423,13 +489,16 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
   // ---------- navegação ----------
   var PASSOS = { contato: 0, p1: 1, p2: 1, p3: 1, scan: 2, fotos: 2, pronto: 2, autoriza: 3, carregando: 4, resultado: 4 };
   var NOMES = ['Quem é você', 'Perguntas', 'Scan do rosto', 'Autorizações', 'Seu mapa'];
-  var historico = [], atual = null;
+  var historico = [], atual = null, modoArea = false, AREA = null, CONT = null, telaMapa = 'resultado';
   function ir(tela, semHistorico) {
     if (atual && !semHistorico && atual !== tela) historico.push(atual);
     atual = tela;
     $$('[data-tela]').forEach(function (s) { s.hidden = s.getAttribute('data-tela') !== tela; });
     $('alerta').hidden = true;
-    var n = PASSOS[tela];
+    var abaArea = { resultado: 'resultado', semMapa: 'resultado', necessaire: 'necessaire', turma: 'turma' }[tela];
+    $('areaTopo').hidden = !(modoArea && abaArea);
+    if (modoArea && abaArea) $$('.abas-area button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-aba') === abaArea)); });
+    var n = modoArea ? undefined : PASSOS[tela];
     $('passos').hidden = n === undefined;
     if (n !== undefined) {
       var b = $('passos').querySelector('.barras'); b.textContent = '';
@@ -821,8 +890,176 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
     }).catch(function () { b.disabled = false; erroEm('codigoErro', 'Sem conexão. Tente de novo.'); });
   });
   function sair() { post('/api/conta/sair', {}).then(function () { location.href = '/'; }); }
-  $('sair').addEventListener('click', sair);
   $$('[data-sair]').forEach(function (b) { b.addEventListener('click', sair); });
+
+  // ---------- minha área: meu mapa, minha necessaire, minha turma ----------
+  var WA_LAYS = '5562984960665';
+  function abreArea(abaInicial) {
+    modoArea = true;
+    Promise.all([
+      fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch('/api/conteudo', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+    ]).then(function (rs) {
+      var j = rs[0]; CONT = rs[1];
+      if (!j.conta) { location.replace('/entrar'); return; }
+      AREA = j;
+      var primeiro = (j.conta.nome || '').split(' ')[0] || 'linda';
+      T('areaOi', 'oi, ' + primeiro);
+      $('abaTurma').textContent = j.turma ? 'Minha turma' : 'O curso';
+      $('rOi').hidden = true; $('semMapaOi').hidden = true;
+      var sm = document.querySelector('[data-tela="semMapa"]'), smSair = sm.querySelector('[data-sair]'); if (smSair) smSair.hidden = true;
+      if (j.mapa && j.mapa.status === 'pronto') {
+        mapa = j.mapa; id = j.mapa.id; chave = j.mapa.k; fotos = null; telaMapa = 'resultado';
+        $('blocoSalvar').hidden = true; $('blocoArea').hidden = false; montaBlocoArea();
+        mostraMapa(false);
+      } else {
+        telaMapa = 'semMapa';
+        if (j.mapa) {
+          sm.querySelector('h2').textContent = 'Seu mapa está a caminho';
+          sm.querySelector('.sub').textContent = j.mapa.status === 'aguardando_responsavel' ? 'A Lays ainda está confirmando com o seu responsável. Assim que ele confirmar, o seu mapa aparece aqui.' : 'A Lays está cuidando do seu mapa e te avisa pelo WhatsApp.';
+          sm.querySelector('a.btn').hidden = true;
+        }
+      }
+      montaNecessaire(); montaTurma();
+      var aba = { necessaire: 'necessaire', turma: 'turma' }[abaInicial] || telaMapa;
+      ir(aba, true);
+    }).catch(function () { avisa('Sem conexão', 'Confira a internet e abra de novo.'); });
+  }
+  $$('.abas-area button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var a = b.getAttribute('data-aba'); ir(a === 'resultado' ? telaMapa : a, true);
+      try { history.replaceState({}, '', '/minha-area' + (a === 'resultado' ? '' : '?aba=' + a)); } catch (e) {}
+    });
+  });
+  function montaBlocoArea() {
+    var p = AREA.perfil, box = $('blocoArea'); box.textContent = '';
+    var mk = function (href, tit, sub) { var a = document.createElement('a'); a.className = 'itemf'; a.href = href; a.style.textDecoration = 'none'; a.style.color = 'inherit'; var t = document.createElement('div'); t.className = 'tx'; var b = document.createElement('b'); b.textContent = tit + ' ›'; var sp = document.createElement('span'); sp.className = 'sb'; sp.textContent = sub; t.appendChild(b); t.appendChild(sp); a.appendChild(t); return a; };
+    box.style.background = 'transparent'; box.style.border = '0'; box.style.padding = '0';
+    if (p) {
+      box.appendChild(mk('/indicacoes?mapa=1', 'Produtos pra mim', 'Filtrados pra pele ' + p.pele));
+      box.appendChild(mk('/videos?mapa=1', 'Vídeos pro meu olho', 'Os que combinam com o seu olho e o seu rosto vêm primeiro'));
+    } else {
+      box.appendChild(mk('/indicacoes', 'Indicações', 'Os produtos que a Lays usa e indica'));
+      box.appendChild(mk('/videos', 'Vídeos', 'Dicas por tema'));
+    }
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function cardItem(o) {
+    // o: { foto, play, marca, nome, sub, nota, botoes: [{t, href, alvo, fn, claro, cls}] }
+    var c = el('div', 'itemf'), ft = el('div', 'ft', o.play ? '▶' : (o.foto ? '' : 'foto'));
+    if (o.foto) ft.style.backgroundImage = "url('" + o.foto + "')";
+    c.appendChild(ft);
+    var t = el('div', 'tx'); if (o.marca) t.appendChild(el('span', 'mc', o.marca)); t.appendChild(el('span', 'nm', o.nome));
+    if (o.nota) t.appendChild(el('span', 'sb', o.nota)); if (o.sub) t.appendChild(el('span', 'sb', o.sub));
+    var ac = el('div', 'ac');
+    (o.botoes || []).forEach(function (b) {
+      var x = el(b.href ? 'a' : 'button', b.cls || ('mini' + (b.claro ? ' claro' : '')), b.t);
+      if (b.href) { x.href = b.href; if (b.alvo) { x.target = '_blank'; x.rel = 'noopener'; } } else { x.type = 'button'; x.addEventListener('click', function () { b.fn(x); }); }
+      if (b.aria) x.setAttribute('aria-label', b.aria);
+      ac.appendChild(x);
+    });
+    t.appendChild(ac); c.appendChild(t); return c;
+  }
+  function copia(cod, b) { try { navigator.clipboard.writeText(cod); } catch (e) {} var antes = b.textContent; b.textContent = 'Cupom copiado!'; setTimeout(function () { b.textContent = antes; }, 2000); }
+  // ---- necessaire
+  var necFiltro = 'todos';
+  function itensNecessaire() {
+    var out = [], favs = AREA.favs || { p: [], v: [] };
+    if (!CONT) return out;
+    var P = {}, V = {};
+    CONT.indicacoes.cats.forEach(function (c) { c.grupos.forEach(function (g) { g.produtos.forEach(function (x) { P[x.id] = { x: x, onde: c.etapas ? g.nome : c.nome }; }); }); });
+    CONT.videos.temas.forEach(function (t) { t.videos.forEach(function (v) { V[v.id] = { v: v, tema: t.nome }; }); });
+    favs.p.forEach(function (idp) { if (P[idp]) out.push({ tipo: 'p', id: idp, d: P[idp] }); });
+    favs.v.forEach(function (idv) { if (V[idv]) out.push({ tipo: 'v', id: idv, d: V[idv] }); });
+    return out;
+  }
+  function tiraFav(it) {
+    var f = AREA.favs[it.tipo], i = f.indexOf(it.id); if (i >= 0) f.splice(i, 1);
+    fetch('/api/conta/fav', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ tipo: it.tipo, item: it.id, on: false }) }).catch(function () {});
+    montaNecessaire();
+  }
+  function montaNecessaire() {
+    var todos = itensNecessaire(), nP = todos.filter(function (x) { return x.tipo === 'p'; }).length, nV = todos.length - nP;
+    var fb = $('necFiltro'); fb.textContent = '';
+    [['todos', 'Tudo · ' + todos.length], ['p', 'Produtos · ' + nP], ['v', 'Vídeos · ' + nV]].forEach(function (o) {
+      var b = el('button', null, o[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(necFiltro === o[0])); b.addEventListener('click', function () { necFiltro = o[0]; montaNecessaire(); }); fb.appendChild(b);
+    });
+    var box = $('necLista'); box.textContent = '';
+    var lista = todos.filter(function (x) { return necFiltro === 'todos' || x.tipo === necFiltro; });
+    if (!lista.length) {
+      var v = el('div', 'caixa'); v.appendChild(el('p', 'sub', 'Nada aqui ainda. Toque no coração em qualquer produto ou vídeo e ele aparece na sua necessaire.'));
+      var nv = el('div', 'nav'); var a1 = el('a', 'btn2', 'Ver as indicações'); a1.href = '/indicacoes'; a1.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none'; var a2 = el('a', 'btn2', 'Ver os vídeos'); a2.href = '/videos'; a2.style.cssText = a1.style.cssText; nv.appendChild(a1); nv.appendChild(a2); v.appendChild(nv);
+      box.appendChild(v); return;
+    }
+    lista.forEach(function (it) {
+      if (it.tipo === 'p') {
+        var x = it.d.x, bts = [{ t: 'Ver produto', href: '/produto?id=' + x.id }];
+        if (x.cupom) bts.push({ t: 'Cupom ' + x.cupom, cls: 'cupom', fn: function (b) { copia(x.cupom, b); }, aria: 'Copiar o cupom ' + x.cupom });
+        bts.push({ t: 'Tirar', claro: true, fn: function () { tiraFav(it); }, aria: 'Tirar ' + x.nome + ' da necessaire' });
+        box.appendChild(cardItem({ foto: (x.fotos || [])[0], marca: x.marca, nome: x.nome, sub: it.d.onde + ' · ' + x.loja, botoes: bts }));
+      } else {
+        var vd = it.d.v;
+        box.appendChild(cardItem({ play: true, marca: it.d.tema, nome: vd.titulo, sub: 'Vídeo · ' + vd.plat, botoes: [{ t: 'Assistir', href: vd.link, alvo: true }, { t: 'Tirar', claro: true, fn: function () { tiraFav(it); }, aria: 'Tirar ' + vd.titulo + ' da necessaire' }] }));
+      }
+    });
+  }
+  // ---- minha turma / o curso
+  function montaTurma() {
+    var t = AREA.turma;
+    $('tAluna').hidden = !t; $('tPublico').hidden = !!t;
+    if (!t) {
+      var a = AREA.mapa && AREA.mapa.status === 'pronto' && AREA.mapa.analise;
+      T('cursoTxt', (a ? 'Você já sabe que tem rosto ' + a.rosto.formato.toLowerCase() + ' e olho ' + a.olhos.formato.toLowerCase() + '. ' : '') + 'No Make com Porquê, 4 horas em grupo pequeno, você aprende a usar isso na sua própria pele, com a sua necessaire, e entende o porquê de cada passo.');
+      var px = AREA.proxima; $('cursoProx').hidden = !px;
+      if (px) { T('cursoProxTit', 'Próxima turma: ' + px.dataTxt.charAt(0).toLowerCase() + px.dataTxt.slice(1)); T('cursoProxSub', ['Goiânia', px.hora, px.preco].filter(Boolean).join(' · ')); }
+      return;
+    }
+    T('tNome', t.nome); T('tData', t.dataTxt);
+    T('tFaltam', t.faltam > 1 ? 'Faltam ' + t.faltam + ' dias' : t.faltam === 1 ? 'É amanhã!' : t.faltam === 0 ? 'É hoje!' : 'A aula já foi. Obrigada por ter vindo!');
+    if (t.grupo) { $('tGrupo').href = t.grupo; $('tGrupo').hidden = false; }
+    $('tMapaOk').hidden = !(AREA.mapa && AREA.mapa.status === 'pronto') || t.momento === 'depois';
+    // produtos da aula (depois da aula, sobem pro topo)
+    var pb = $('tProdsBox'); pb.hidden = !t.produtos.length;
+    if (t.produtos.length) {
+      T('tProdsSub', 'Os que eu usei ou citei na sua aula · ' + t.produtos.length);
+      var lp = $('tProds'); lp.textContent = '';
+      t.produtos.forEach(function (x) {
+        var bts = [{ t: 'Ver produto', href: x.url }];
+        if (x.cupom) bts.push({ t: 'Cupom ' + x.cupom, cls: 'cupom', fn: function (b) { copia(x.cupom, b); }, aria: 'Copiar o cupom ' + x.cupom });
+        lp.appendChild(cardItem({ foto: x.foto, marca: x.etapa + ' · ' + x.marca, nome: x.nome, nota: x.nota, botoes: bts }));
+      });
+      if (t.momento === 'antes') pb.parentNode.appendChild(pb);
+    }
+    // o que levar (fica marcado só neste aparelho)
+    var chaveL = 'mcp_levar_' + t.cod, feitos = [];
+    try { feitos = JSON.parse(localStorage.getItem(chaveL) || '[]'); } catch (e) { feitos = []; }
+    var lv = $('tLevar'); lv.textContent = '';
+    $('tLevarBox').hidden = !t.levar.length || t.momento === 'depois';
+    var conta = function () { T('tLevarTxt', feitos.length + ' de ' + t.levar.length + ' separados · marque o que já separou'); };
+    t.levar.forEach(function (x, i) {
+      var l = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = feitos.indexOf(i) >= 0;
+      c.addEventListener('change', function () { feitos = c.checked ? feitos.concat([i]) : feitos.filter(function (k) { return k !== i; }); try { localStorage.setItem(chaveL, JSON.stringify(feitos)); } catch (e) {} conta(); });
+      l.appendChild(c); l.appendChild(el('span', null, x)); lv.appendChild(l);
+    });
+    conta();
+    var dv = $('tDuv'); dv.textContent = '';
+    $('tDuvBox').querySelector('h3').hidden = false;
+    t.duvidas.forEach(function (d) { var de = el('details', 'duv'); de.appendChild(el('summary', null, d[0])); de.appendChild(el('p', null, d[1])); dv.appendChild(de); });
+    $('tWa').href = 'https://wa.me/' + WA_LAYS + '?text=' + encodeURIComponent('Oi, Lays! Sou da ' + t.nome.charAt(0).toLowerCase() + t.nome.slice(1) + ' e tenho uma dúvida: ');
+    T('tLocal', t.local);
+    $('tMapaLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.local + ', Goiânia');
+  }
+  $('entrarTurma').addEventListener('click', function () {
+    var b = this, cod = $('codArea').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!cod) return erroEm('codAreaErro', 'Digite o código da turma.');
+    b.disabled = true;
+    fetch('/api/conta/turma', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ cod: cod }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        b.disabled = false;
+        if (!j.ok) return erroEm('codAreaErro', 'Não achei essa turma. Confira o código na mensagem da Lays.');
+        location.href = '/minha-area?aba=turma';
+      }).catch(function () { b.disabled = false; erroEm('codAreaErro', 'Sem conexão. Tente de novo.'); });
+  });
 
   // ---------- início: qual página abrir ----------
   function avisa(t, x) { T('avTit', t); T('avTxt', x); ir('aviso', true); }
@@ -837,15 +1074,7 @@ footer.rodape .script { font-size: 26px; color: var(--vinho); }
     }).catch(function () { avisa('Sem conexão', 'Confira a internet e tente de novo.'); });
   } else if (cam1 === '/minha-area') {
     $$('[data-tela]').forEach(function (s) { s.hidden = true; });
-    fetch('/api/conta', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j.conta) { location.replace('/entrar'); return; }
-      var primeiro = (j.conta.nome || '').split(' ')[0] || 'linda';
-      if (!j.mapa) { T('semMapaOi', 'oi, ' + primeiro); return ir('semMapa', true); }
-      if (j.mapa.status !== 'pronto') return avisa('oi, ' + primeiro, j.mapa.status === 'aguardando_responsavel' ? 'A Lays ainda está confirmando com o seu responsável. Assim que ele confirmar, o seu mapa aparece aqui.' : 'O seu mapa está a caminho. A Lays te avisa pelo WhatsApp.');
-      mapa = j.mapa; id = j.mapa.id; chave = j.mapa.k; fotos = null;
-      $('blocoSalvar').hidden = true; $('blocoArea').hidden = false; T('areaOi', 'Minha área · ' + j.conta.email);
-      mostraMapa(false); T('rOi', 'oi, ' + primeiro);
-    }).catch(function () { avisa('Sem conexão', 'Confira a internet e abra de novo.'); });
+    abreArea(new URLSearchParams(location.search).get('aba'));
   } else if (mVer) {
     id = mVer[1]; chave = new URLSearchParams(location.search).get('k') || '';
     $$('[data-tela]').forEach(function (s) { s.hidden = true; });

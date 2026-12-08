@@ -9,6 +9,7 @@ import PAINEL from './painel.html';
 import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
+import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO } from './turma.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -34,7 +35,7 @@ let tabelasProntas = false;
 async function preparaBanco(db) {
   if (tabelasProntas) return;
   await db.batch(TABELAS.map((sql) => db.prepare(sql)));
-  for (const sql of MIGRACOES) { try { await db.prepare(sql).run(); } catch (e) { /* coluna já existe */ } }
+  for (const sql of MIGRACOES.concat(MIGRACOES_TURMA)) { try { await db.prepare(sql).run(); } catch (e) { /* coluna já existe */ } }
   tabelasProntas = true;
 }
 
@@ -52,7 +53,7 @@ async function api(request, env, url) {
     await preparaBanco(env.DB);
     const t = await env.DB.prepare("SELECT cod, data, hora, local FROM turmas WHERE cod = ? AND status != 'encerrada'").bind(cod).first();
     if (!t) return json({ ok: false, erro: 'turma' }, 404);
-    return json({ ok: true, turma: comNome(t) });
+    return json({ ok: true, turma: { cod: t.cod, data: t.data, hora: t.hora, local: t.local, nome: (nomeDaTurma(t.data) || {}).nome || t.cod } });
   }
   if (request.method !== 'POST') return json({ ok: false, erro: 'método' }, 405);
   // só aceita pedido vindo do próprio site
@@ -89,7 +90,7 @@ export function nomeDaTurma(data) {
   const wd = d.getUTCDay();
   return { cod: ABREV[wd] + m[3] + m[2], nome: 'Turma de ' + DIAS[wd] + ', ' + Number(m[3]) + '/' + Number(m[2]) };
 }
-const comNome = (t) => Object.assign({}, t, { nome: (nomeDaTurma(t.data) || {}).nome || t.cod });
+const comNome = (t) => Object.assign({}, t, extrasDe(t), { nome: (nomeDaTurma(t.data) || {}).nome || t.cod });
 
 async function salvaTurma(env, d) {
   const base = nomeDaTurma(texto(d.data, 10));
@@ -104,13 +105,15 @@ async function salvaTurma(env, d) {
     // o código só muda se a data mudar (o link já mandado continua valendo enquanto a data for a mesma)
     let cod = atual.cod;
     if (atual.data !== d.data) cod = await codLivre(env, base.cod, id);
-    await env.DB.prepare('UPDATE turmas SET cod = ?, data = ?, hora = ?, local = ?, vagas = ?, preco = ?, status = ? WHERE id = ?')
-      .bind(cod, d.data, hora, local, vagas, preco, status, id).run();
+    const x = limpaExtras(d);
+    await env.DB.prepare('UPDATE turmas SET cod = ?, data = ?, hora = ?, local = ?, vagas = ?, preco = ?, status = ?, grupo = ?, levar = ?, duvidas = ?, produtos = ? WHERE id = ?')
+      .bind(cod, d.data, hora, local, vagas, preco, status, x.grupo, x.levar, x.duvidas, x.produtos, id).run();
     return { ok: true, cod };
   }
   const cod = await codLivre(env, base.cod, 0);
-  await env.DB.prepare('INSERT INTO turmas (cod, data, hora, local, vagas, preco, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(cod, d.data, hora, local, vagas, preco, status).run();
+  const x = limpaExtras(d);
+  await env.DB.prepare('INSERT INTO turmas (cod, data, hora, local, vagas, preco, status, grupo, levar, duvidas, produtos) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(cod, d.data, hora, local, vagas, preco, status, x.grupo, x.levar, x.duvidas, x.produtos).run();
   return { ok: true, cod };
 }
 // duas turmas no mesmo dia: DOM1312, DOM1312B, DOM1312C...
@@ -146,7 +149,7 @@ async function painel(request, env, url) {
         json_extract(analise, '$.rosto.formato') AS rosto, json_extract(analise, '$.olhos.formato') AS olhos, json_extract(analise, '$.pele.tipo') AS pele
         FROM mapas ORDER BY criado DESC LIMIT 500`),
     ]);
-    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), mapas: d.results, status: STATUS });
+    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), mapas: d.results, padrao: PADRAO, status: STATUS });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');

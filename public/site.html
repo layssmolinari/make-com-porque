@@ -195,8 +195,9 @@ function mostra(rota) {
   // quem entrou com o mapa salvo: coração, "Pelo meu mapa" e os favoritos dela
   if (C && U && U.conta) {
     const fp = (U.favs && U.favs.p) || [], fvv = (U.favs && U.favs.v) || [];
-    if (/^Indicacoes/.test(arq)) { const n = []; C.indicacoes.cats.forEach((c) => c.grupos.forEach((g) => g.produtos.forEach((x) => { if (fp.includes(x.id)) n.push(x.nome); }))); inst.state = Object.assign({}, inst.state, { temMapa: !!U.perfil, favs: n }); }
-    if (/^Videos/.test(arq)) { const n = []; C.videos.temas.forEach((t) => t.videos.forEach((v) => { if (fvv.includes(v.id)) n.push(v.titulo); })); inst.state = Object.assign({}, inst.state, { temMapa: !!U.perfil, favs: n }); }
+    const pedeMapa = !!U.perfil && new URLSearchParams(location.search).has('mapa');
+    if (/^Indicacoes/.test(arq)) { const n = []; C.indicacoes.cats.forEach((c) => c.grupos.forEach((g) => g.produtos.forEach((x) => { if (fp.includes(x.id)) n.push(x.nome); }))); inst.state = Object.assign({}, inst.state, { temMapa: !!U.perfil, favs: n }, pedeMapa ? { mapa: true } : {}); }
+    if (/^Videos/.test(arq)) { const n = []; C.videos.temas.forEach((t) => t.videos.forEach((v) => { if (fvv.includes(v.id)) n.push(v.titulo); })); inst.state = Object.assign({}, inst.state, { temMapa: !!U.perfil, favs: n }, pedeMapa ? { mapa: true } : {}); }
     if (/^Produto/.test(arq) && window.__C && window.__C.prod) inst.state = Object.assign({}, inst.state, { fav: fp.includes(window.__C.prod.p.id) });
   }
   atual = { rota, arq, inst, m, cel };
@@ -235,6 +236,13 @@ tela.addEventListener('click', (e) => {
   if (bt.getAttribute('aria-hidden') === 'true' || bt.getAttribute('tabindex') === '-1') return;
   aviso(EMBREVE);
 });
+// a bolinha da "Minha área" mostra a inicial de quem entrou
+function poeInicial() {
+  if (!U || !U.conta) return;
+  const ini = ((U.conta.nome || U.conta.email || '?').trim().charAt(0) || '?').toUpperCase();
+  tela.querySelectorAll('a[aria-label="Minha área"]').forEach((a) => { if (!a.children.length && a.textContent !== ini) a.textContent = ini; });
+}
+new MutationObserver(poeInicial).observe(tela, { childList: true, subtree: true, characterData: true });
 // ---------- o que vai pro painel da Lays ----------
 const WA_LAYS = '5562984960665';
 const manda = (url, dados) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(dados), keepalive: true }).catch(() => {});

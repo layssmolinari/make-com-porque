@@ -37,8 +37,11 @@ main { max-width: 980px; margin: 0 auto; padding: 20px; }
 .aviso.on { opacity: 1; }
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
 .form { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.form > * { min-width: 0; }
+.form input, .form select, .form textarea { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
 .form h2 { grid-column: 1 / -1; margin: 0; font: 600 18px Lora, serif; color: var(--vinho); }
 .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--suave); }
+.campo textarea { min-height: 76px; border-radius: 10px; border: 1px solid var(--linha); padding: 10px; font: 400 15px Montserrat, sans-serif; color: var(--texto); resize: vertical; }
 .campo input, .campo select { min-height: 44px; border-radius: 10px; border: 1px solid var(--linha); padding: 0 10px; font: 500 15px Montserrat, sans-serif; color: var(--texto); background: #fff; }
 .gerado { grid-column: 1 / -1; font-size: 13px; color: var(--suave); }
 .gerado b { display: inline-block; font: 700 15px Montserrat, sans-serif; letter-spacing: .06em; background: #FDF3E1; border: 1.5px dashed var(--ouro); color: #6B4A12; padding: 4px 10px; border-radius: 10px; margin-right: 6px; }
@@ -107,6 +110,12 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
       <label class="campo">Preço<input type="text" id="t-preco" placeholder="Ex.: R$ 340" maxlength="40"></label>
       <label class="campo" id="t-status-campo" hidden>Situação<select id="t-status"><option value="aberta">Aberta</option><option value="lotada">Lotada</option><option value="encerrada">Encerrada</option></select></label>
       <p class="gerado" id="t-gerado">Escolha a data: o código e o link são gerados sozinhos.</p>
+      <h2 style="margin-top:8px">O que a aluna vê em "Minha turma"</h2>
+      <p class="gerado" style="margin-top:-6px">Aparece na área dela no site, depois que ela entra com o código da turma. Turma nova já começa com os textos da última.</p>
+      <label class="campo" style="grid-column: 1 / -1">Link do grupo da turma no WhatsApp <span class="dica">Opcional. O link de convite do grupo (https://chat.whatsapp.com/...).</span><input type="url" id="t-grupo" maxlength="300" placeholder="https://chat.whatsapp.com/..."></label>
+      <label class="campo" style="grid-column: 1 / -1">O que levar <span class="dica">Uma coisa por linha.</span><textarea id="t-levar" rows="6"></textarea></label>
+      <div class="campo" style="grid-column: 1 / -1" role="group" aria-label="Dúvidas">Dúvidas <span class="dica">Pergunta e resposta. Dúvida sem as duas partes não aparece pra aluna.</span><div id="t-duvidas" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="aba" id="t-mais-duvida" style="align-self:flex-start">+ Dúvida</button></div>
+      <div class="campo" style="grid-column: 1 / -1" role="group" aria-label="Produtos da aula">Produtos da aula <span class="dica">O que você usou ou citou na aula. Aparece pra aluna com o cupom e o link. Só entram produtos que já estão nas Indicações.</span><div id="t-prods" style="display:flex;flex-direction:column;gap:8px"></div><select id="t-add-prod" style="min-height:44px;border-radius:10px;border:1px solid var(--linha);padding:0 10px;font:500 14px Montserrat,sans-serif;background:#fff"><option value="">+ Escolher um produto das Indicações</option></select></div>
       <div class="botoes"><button class="principal" id="t-salvar" type="submit" disabled>Criar turma</button><button class="aba" id="t-cancelar" type="button">Cancelar</button><button class="aba" id="t-excluir" type="button" hidden style="border-color:#A33A2E;color:#A33A2E">Excluir turma</button></div>
     </form>
   </div>
@@ -311,8 +320,55 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     var ok = !!g && $('t-hora').value.trim() && $('t-local').value.trim() && Number($('t-vagas').value) >= 1;
     $('t-salvar').disabled = !ok;
   }
+  // ---------- textos da "Minha turma" (dúvidas e produtos da aula) ----------
+  var fDuv = [], fProds = [], indProds = null;
+  function desenhaDuvidas() {
+    var box = $('t-duvidas'); box.textContent = '';
+    fDuv.forEach(function (d, i) {
+      var it = el('div'); it.style.cssText = 'border:1px solid var(--linha);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:#FFFBF8';
+      var q = el('input'); q.type = 'text'; q.maxLength = 160; q.value = d[0]; q.placeholder = 'Pergunta'; q.setAttribute('aria-label', 'Pergunta ' + (i + 1)); q.addEventListener('input', function () { d[0] = q.value; });
+      var r = el('textarea'); r.maxLength = 700; r.rows = 3; r.value = d[1]; r.placeholder = 'Resposta'; r.setAttribute('aria-label', 'Resposta ' + (i + 1)); r.addEventListener('input', function () { d[1] = r.value; });
+      r.style.cssText = 'min-height:70px;border-radius:10px;border:1px solid var(--linha);padding:8px 10px;font:400 14px Montserrat,sans-serif;color:var(--texto)';
+      var ac = el('div', 'chips');
+      var b = function (t, fn) { var x = el('button', 'aba', t); x.type = 'button'; x.style.minHeight = '36px'; x.style.padding = '0 12px'; x.style.fontSize = '13px'; x.addEventListener('click', fn); ac.appendChild(x); };
+      if (i > 0) b('↑ Subir', function () { fDuv.splice(i - 1, 0, fDuv.splice(i, 1)[0]); desenhaDuvidas(); });
+      b('Tirar', function () { fDuv.splice(i, 1); desenhaDuvidas(); });
+      it.appendChild(q); it.appendChild(r); it.appendChild(ac); box.appendChild(it);
+    });
+  }
+  function desenhaProds() {
+    var box = $('t-prods'); box.textContent = '';
+    var mapaP = {}; (indProds || []).forEach(function (p) { mapaP[p.id] = p; });
+    fProds.forEach(function (q, i) {
+      var p = mapaP[q.id];
+      var it = el('div'); it.style.cssText = 'border:1px solid var(--linha);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:#FFFBF8';
+      it.appendChild(el('b', null, p ? p.marca + ' · ' + p.nome : 'Produto que saiu das Indicações'));
+      var n = el('input'); n.type = 'text'; n.maxLength = 120; n.value = q.nota || ''; n.placeholder = 'Uma nota pra ela (opcional). Ex.: o tom que ficou lindo em você'; n.setAttribute('aria-label', 'Nota do produto'); n.addEventListener('input', function () { q.nota = n.value; });
+      var tira = el('button', 'aba', 'Tirar'); tira.type = 'button'; tira.style.alignSelf = 'flex-start'; tira.style.minHeight = '36px'; tira.addEventListener('click', function () { fProds.splice(i, 1); desenhaProds(); });
+      it.appendChild(n); it.appendChild(tira); box.appendChild(it);
+    });
+    var sel = $('t-add-prod'); while (sel.options.length > 1) sel.remove(1);
+    (indProds || []).filter(function (p) { return !fProds.some(function (q) { return q.id === p.id; }); }).forEach(function (p) { var o = el('option', null, p.onde + ' · ' + p.marca + ' · ' + p.nome); o.value = p.id; sel.appendChild(o); });
+  }
+  function carregaIndProds() {
+    if (indProds) return Promise.resolve();
+    return fetch('/painel/api/conteudo', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      indProds = [];
+      j.indicacoes.cats.forEach(function (c) { c.grupos.forEach(function (g) { g.produtos.forEach(function (p) { indProds.push({ id: p.id, marca: p.marca, nome: p.nome, onde: c.etapas ? g.nome : c.nome }); }); }); });
+    }).catch(function () { indProds = []; });
+  }
+  $('t-mais-duvida').addEventListener('click', function () { fDuv.push(['', '']); desenhaDuvidas(); var ins = $('t-duvidas').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); });
+  $('t-add-prod').addEventListener('change', function () { var v = this.value; if (!v) return; fProds.push({ id: v, nota: '' }); this.value = ''; desenhaProds(); });
+
   function abreForm(t) {
     editando = t || null;
+    // textos: os da turma; turma nova começa com os da última turma (ou os padrão)
+    var base = t || (dados.turmas && dados.turmas[0]) || dados.padrao || {};
+    $('t-grupo').value = t ? (t.grupo || '') : '';
+    $('t-levar').value = (base.levar || []).join('\n');
+    fDuv = (base.duvidas || []).map(function (d) { return [d[0], d[1]]; }); desenhaDuvidas();
+    fProds = t ? (t.produtos || []).map(function (q) { return { id: q.id, nota: q.nota || '' }; }) : [];
+    carregaIndProds().then(desenhaProds); desenhaProds();
     $('form-turma').hidden = false; $('nova-turma').hidden = true;
     $('form-tit').textContent = t ? 'Editar turma' : 'Nova turma';
     $('t-salvar').textContent = t ? 'Salvar' : 'Criar turma';
@@ -330,7 +386,11 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
   $('form-turma').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('t-salvar'); if (b.disabled) return; b.disabled = true;
-    var corpo = { data: $('t-data').value, hora: $('t-hora').value, local: $('t-local').value, vagas: Number($('t-vagas').value), preco: $('t-preco').value, status: $('t-status').value };
+    var g = $('t-grupo').value.trim();
+    if (g && !/^https:\/\//.test(g)) { b.disabled = false; aviso('O link do grupo precisa começar com https://'); $('t-grupo').focus(); return; }
+    var corpo = { data: $('t-data').value, hora: $('t-hora').value, local: $('t-local').value, vagas: Number($('t-vagas').value), preco: $('t-preco').value, status: $('t-status').value,
+      grupo: g, levar: $('t-levar').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean),
+      duvidas: fDuv.map(function (d) { return [d[0].trim(), d[1].trim()]; }).filter(function (d) { return d[0] && d[1]; }), produtos: fProds };
     if (editando) corpo.id = editando.id;
     fetch('/painel/api/turma', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(corpo) })
       .then(function (x) { return x.json(); })
