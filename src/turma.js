@@ -9,6 +9,11 @@ export const MIGRACOES_TURMA = [
   'ALTER TABLE contas ADD COLUMN turma_cod TEXT',
   'ALTER TABLE pedidos ADD COLUMN turma_cod TEXT',
   'ALTER TABLE espera ADD COLUMN turma_cod TEXT',
+  'ALTER TABLE pedidos ADD COLUMN pix_em TEXT',
+  'ALTER TABLE pedidos ADD COLUMN prazo TEXT',
+  'ALTER TABLE pedidos ADD COLUMN pago INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE pedidos ADD COLUMN confirmado_em TEXT',
+  'ALTER TABLE espera ADD COLUMN avisada_em TEXT',
 ];
 
 export const PADRAO = {
@@ -53,12 +58,13 @@ export function hojeBR() {
 
 // ---------- turmas no site (página Turmas, Home, Curso e Minha área) ----------
 // Aparecem as turmas de hoje em diante que não estão encerradas. Vagas livres = vagas da turma menos os pedidos
-// confirmados no painel (os que vieram pelo site); "Lotada" no painel zera as vagas.
+// confirmados ou guardados no painel; "Lotada" no painel zera as vagas.
 const DIAS_S = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export const PRECO_PADRAO = 'R$ 340'; // o aprovado em 01/12, quando a turma não tem preço
+// vaga ocupada: aluna confirmada ou vaga guardada esperando o PIX (mesmo com a reserva vencida, até a Lays liberar)
 export async function confirmadasPorTurma(env) {
-  const r = await env.DB.prepare("SELECT turma_cod AS cod, COUNT(*) AS n FROM pedidos WHERE status = 'confirmado' AND turma_cod IS NOT NULL GROUP BY turma_cod").all();
+  const r = await env.DB.prepare("SELECT turma_cod AS cod, COUNT(*) AS n FROM pedidos WHERE status IN ('confirmado', 'pix') AND turma_cod IS NOT NULL GROUP BY turma_cod").all();
   const c = {}; r.results.forEach((x) => { c[x.cod] = x.n; }); return c;
 }
 export async function turmasDoSite(env) {
@@ -78,3 +84,27 @@ export async function turmasDoSite(env) {
 }
 // a próxima com vaga; se todas estiverem lotadas, a primeira
 export const proximaDaLista = (lista) => lista.find((t) => t.vagas > 0) || lista[0] || null;
+
+// ---------- mensagens prontas do WhatsApp, chave PIX e prazo da reserva (a Lays muda no painel) ----------
+// Textos sugeridos no canvas (30/11); a Lays troca pelo jeito dela de falar.
+export const MSGS_PADRAO = {
+  pix: 'Oi, {nome}! Sua vaga está guardada até {prazo}, na turma de {turma}. O valor é {valor}, no PIX: {chave}. Me manda o comprovante aqui que eu confirmo.',
+  lembrar: 'Oi, {nome}! Passando pra lembrar do PIX da turma de {turma}: {valor}, na chave {chave}. A vaga fica guardada até {prazo}.',
+  codigo: 'Recebi, {nome}! Vaga confirmada na turma de {turma}. Antes da aula, faça o seu Mapa do Meu Rosto por este link: {link}. Se pedir código, é {codigo}.',
+  aviso: 'Oi, {nome}! Abriu vaga na turma de {turma}, das {hora}. São {valor}. Quer? Me responde aqui que eu te mando o PIX.',
+};
+export const PRAZOS = [12, 24, 48];
+export async function lerAjustes(env) {
+  const r = await env.DB.prepare("SELECT json FROM conteudo WHERE chave = 'ajustes'").first();
+  let d = {}; try { d = r ? JSON.parse(r.json) : {}; } catch (e) { d = {}; }
+  const msgs = Object.assign({}, MSGS_PADRAO);
+  for (const k of Object.keys(MSGS_PADRAO)) if (d.msgs && typeof d.msgs[k] === 'string' && d.msgs[k].trim()) msgs[k] = d.msgs[k];
+  return { pix: typeof d.pix === 'string' ? d.pix : '', prazo: PRAZOS.includes(d.prazo) ? d.prazo : 12, msgs };
+}
+export async function salvaAjustes(env, d) {
+  const msgs = {};
+  for (const k of Object.keys(MSGS_PADRAO)) msgs[k] = typeof (d.msgs && d.msgs[k]) === 'string' ? d.msgs[k].trim().slice(0, 600) : MSGS_PADRAO[k];
+  const a = { pix: tx(d.pix, 120), prazo: PRAZOS.includes(Number(d.prazo)) ? Number(d.prazo) : 12, msgs };
+  await env.DB.prepare("INSERT INTO conteudo (chave, json, atualizado) VALUES ('ajustes', ?, datetime('now')) ON CONFLICT(chave) DO UPDATE SET json = excluded.json, atualizado = excluded.atualizado").bind(JSON.stringify(a)).run();
+  return lerAjustes(env);
+}

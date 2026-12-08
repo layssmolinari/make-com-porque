@@ -9,7 +9,7 @@ import PAINEL from './painel.html';
 import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
-import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma } from './turma.js';
+import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma, lerAjustes, salvaAjustes } from './turma.js';
 import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
 
 const TABELAS = [
@@ -135,7 +135,7 @@ async function codLivre(env, cod, id) {
 
 const STATUS = {
   turmas: ['aberta', 'lotada', 'encerrada'],
-  pedidos: ['novo', 'conversando', 'confirmado', 'desistiu'],
+  pedidos: ['novo', 'pix', 'confirmado', 'desistiu', 'conversando'],
   espera: ['esperando', 'avisada', 'entrou', 'desistiu'],
 };
 
@@ -158,7 +158,8 @@ async function painel(request, env, url) {
     ]);
     const dp = await dadosDepoPainel(env);
     const conf = await confirmadasPorTurma(env);
-    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0 })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
+    const ajustes = await lerAjustes(env);
+    return json({ ok: true, email, ajustes, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0 })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');
@@ -209,6 +210,59 @@ async function painel(request, env, url) {
   if (p.startsWith('/painel/api/depoimento') && request.method === 'POST') {
     const r = await apiDepoPainel(request, env, p);
     if (r) return r;
+  }
+  // ---------- mensagens prontas, chave PIX e prazo ----------
+  if (p === '/painel/api/ajustes' && request.method === 'POST') {
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false, erro: 'formato' }, 400); }
+    return json({ ok: true, ajustes: await salvaAjustes(env, d) });
+  }
+  // ---------- pedido de vaga: PIX, lembrete, confirmar, pago, desistiu ----------
+  if (p === '/painel/api/pedido/acao' && request.method === 'POST') {
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false, erro: 'formato' }, 400); }
+    const id = Number(d.id);
+    const ped = Number.isInteger(id) ? await env.DB.prepare('SELECT * FROM pedidos WHERE id = ?').bind(id).first() : null;
+    if (!ped) return json({ ok: false, erro: 'pedido' }, 404);
+    const { prazo } = await lerAjustes(env);
+    const ate = new Date(Date.now() + prazo * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+    if (d.acao === 'pix') await env.DB.prepare("UPDATE pedidos SET status = 'pix', pix_em = datetime('now'), prazo = ? WHERE id = ?").bind(ate, id).run();
+    else if (d.acao === 'lembrar') {
+      // reserva vencida: o lembrete guarda a vaga de novo pelo mesmo prazo
+      const venceu = ped.prazo && ped.prazo < new Date().toISOString().slice(0, 19).replace('T', ' ');
+      await env.DB.prepare("UPDATE pedidos SET status = 'pix', prazo = ? WHERE id = ?").bind(venceu || !ped.prazo ? ate : ped.prazo, id).run();
+    } else if (d.acao === 'confirmar') await env.DB.prepare("UPDATE pedidos SET status = 'confirmado', confirmado_em = datetime('now'), pago = 1 WHERE id = ?").bind(id).run();
+    else if (d.acao === 'pago' || d.acao === 'naopago') await env.DB.prepare('UPDATE pedidos SET pago = ? WHERE id = ?').bind(d.acao === 'pago' ? 1 : 0, id).run();
+    else if (d.acao === 'desistiu') await env.DB.prepare("UPDATE pedidos SET status = 'desistiu' WHERE id = ?").bind(id).run();
+    else return json({ ok: false, erro: 'acao' }, 422);
+    return json({ ok: true, pedido: await env.DB.prepare('SELECT * FROM pedidos WHERE id = ?').bind(id).first() });
+  }
+  // pedido que chegou por fora do site (WhatsApp, Instagram): entra na turma como pedido novo
+  if (p === '/painel/api/pedido/novo' && request.method === 'POST') {
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false, erro: 'formato' }, 400); }
+    const nome = texto(d.nome, 80), wa = soDigitos(d.wa);
+    if (nome.length < 2 || wa.length < 10 || wa.length > 13) return json({ ok: false, erro: 'dados' }, 422);
+    const t = await env.DB.prepare('SELECT cod, data FROM turmas WHERE cod = ?').bind(texto(d.cod, 12)).first();
+    if (!t) return json({ ok: false, erro: 'turma' }, 404);
+    const ja = d.jaMapa === true ? 1 : d.jaMapa === false ? 0 : null;
+    await env.DB.prepare("INSERT INTO pedidos (turma, nome, wa, ja_mapa, origem, turma_cod) VALUES (?, ?, ?, ?, 'painel', ?)").bind((nomeDaTurma(t.data) || {}).nome || t.cod, nome, wa, ja, t.cod).run();
+    return json({ ok: true });
+  }
+  // lista de espera: avisada, "ela quer a vaga" (vira pedido na turma) ou saiu
+  if (p === '/painel/api/espera/acao' && request.method === 'POST') {
+    let d; try { d = await request.json(); } catch (e) { return json({ ok: false, erro: 'formato' }, 400); }
+    const id = Number(d.id);
+    const e = Number.isInteger(id) ? await env.DB.prepare('SELECT * FROM espera WHERE id = ?').bind(id).first() : null;
+    if (!e) return json({ ok: false, erro: 'espera' }, 404);
+    if (d.acao === 'avisada') await env.DB.prepare("UPDATE espera SET status = 'avisada', avisada_em = datetime('now') WHERE id = ?").bind(id).run();
+    else if (d.acao === 'saiu') await env.DB.prepare("UPDATE espera SET status = 'desistiu' WHERE id = ?").bind(id).run();
+    else if (d.acao === 'quer') {
+      const t = await env.DB.prepare('SELECT cod, data FROM turmas WHERE cod = ?').bind(texto(d.cod, 12)).first();
+      if (!t) return json({ ok: false, erro: 'turma' }, 404);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO pedidos (turma, nome, wa, origem, turma_cod) VALUES (?, ?, ?, 'espera', ?)").bind((nomeDaTurma(t.data) || {}).nome || t.cod, e.nome, e.wa, t.cod),
+        env.DB.prepare("UPDATE espera SET status = 'entrou' WHERE id = ?").bind(id),
+      ]);
+    } else return json({ ok: false, erro: 'acao' }, 422);
+    return json({ ok: true });
   }
   if (p === '/painel/api/turma/excluir' && request.method === 'POST') {
     let d;
