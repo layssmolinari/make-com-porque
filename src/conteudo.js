@@ -80,7 +80,7 @@ export async function conteudoPublico(env) {
 }
 
 export async function apiConteudoPublico(env) {
-  return json(await conteudoPublico(env), 200, { 'cache-control': 'public, max-age=60' });
+  return json(await conteudoPublico(env));
 }
 
 export async function apiConteudoPainel(request, env, url) {
