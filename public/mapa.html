@@ -1066,11 +1066,14 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
       var x = el(b.href ? 'a' : 'button', b.cls || ('mini' + (b.claro ? ' claro' : '')), b.t);
       if (b.href) { x.href = b.href; if (b.alvo) { x.target = '_blank'; x.rel = 'noopener'; } } else { x.type = 'button'; x.addEventListener('click', function () { b.fn(x); }); }
       if (b.aria) x.setAttribute('aria-label', b.aria);
+      if (b.conta) x.addEventListener('click', function () { conta(b.conta[0], b.conta[1]); });
       ac.appendChild(x);
     });
     t.appendChild(ac); c.appendChild(t); return c;
   }
-  function copia(cod, b) { try { navigator.clipboard.writeText(cod); } catch (e) {} var antes = b.textContent; b.textContent = 'Cupom copiado!'; setTimeout(function () { b.textContent = antes; }, 2000); }
+  // contagem de cliques do site (só números somados, sem ligar ao nome)
+  function conta(t, id) { try { var corpo = JSON.stringify({ t: t, id: String(id || '').slice(0, 120) }); if (navigator.sendBeacon) navigator.sendBeacon('/api/ev', new Blob([corpo], { type: 'text/plain' })); else fetch('/api/ev', { method: 'POST', body: corpo, keepalive: true }).catch(function () {}); } catch (e) {} }
+  function copia(cod, b, marca) { try { navigator.clipboard.writeText(cod); } catch (e) {} conta('cupom', (marca || '') + '|' + cod); var antes = b.textContent; b.textContent = 'Cupom copiado!'; setTimeout(function () { b.textContent = antes; }, 2000); }
   // ---- necessaire
   var necFiltro = 'todos';
   function itensNecessaire() {
@@ -1104,12 +1107,12 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
     lista.forEach(function (it) {
       if (it.tipo === 'p') {
         var x = it.d.x, bts = [{ t: 'Ver produto', href: '/produto?id=' + x.id }];
-        if (x.cupom) bts.push({ t: 'Cupom ' + x.cupom, cls: 'cupom', fn: function (b) { copia(x.cupom, b); }, aria: 'Copiar o cupom ' + x.cupom });
+        if (x.cupom) bts.push({ t: 'Cupom ' + x.cupom, cls: 'cupom', fn: function (b) { copia(x.cupom, b, x.marca); }, aria: 'Copiar o cupom ' + x.cupom });
         bts.push({ t: 'Tirar', claro: true, fn: function () { tiraFav(it); }, aria: 'Tirar ' + x.nome + ' da necessaire' });
         box.appendChild(cardItem({ foto: (x.fotos || [])[0], marca: x.marca, nome: x.nome, sub: it.d.onde + ' · ' + x.loja, botoes: bts }));
       } else {
         var vd = it.d.v;
-        box.appendChild(cardItem({ play: true, marca: it.d.tema, nome: vd.titulo, sub: 'Vídeo · ' + vd.plat, botoes: [{ t: 'Assistir', href: vd.link, alvo: true }, { t: 'Tirar', claro: true, fn: function () { tiraFav(it); }, aria: 'Tirar ' + vd.titulo + ' da necessaire' }] }));
+        box.appendChild(cardItem({ play: true, marca: it.d.tema, nome: vd.titulo, sub: 'Vídeo · ' + vd.plat, botoes: [{ t: 'Assistir', href: vd.link, alvo: true, conta: ['video', it.id] }, { t: 'Tirar', claro: true, fn: function () { tiraFav(it); }, aria: 'Tirar ' + vd.titulo + ' da necessaire' }] }));
       }
     });
   }
@@ -1135,7 +1138,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
       var lp = $('tProds'); lp.textContent = '';
       t.produtos.forEach(function (x) {
         var bts = [{ t: 'Ver produto', href: x.url }];
-        if (x.cupom) bts.push({ t: 'Cupom ' + x.cupom, cls: 'cupom', fn: function (b) { copia(x.cupom, b); }, aria: 'Copiar o cupom ' + x.cupom });
+        if (x.cupom) bts.push({ t: 'Cupom ' + x.cupom, cls: 'cupom', fn: function (b) { copia(x.cupom, b, x.marca); }, aria: 'Copiar o cupom ' + x.cupom });
         lp.appendChild(cardItem({ foto: x.foto, marca: x.etapa + ' · ' + x.marca, nome: x.nome, nota: x.nota, botoes: bts }));
       });
       if (t.momento === 'antes') pb.parentNode.appendChild(pb);

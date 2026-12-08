@@ -2934,7 +2934,7 @@ window.__hoje = (function () {
     function linha(rot, it, um, varios) { return h('div', { cls: 'fin-kv' }, h('span', { txt: rot }), h('b', { css: 'white-space:normal;text-align:right', txt: !M.per ? (M.erro ? '—' : '…') : it ? (it.nome || it.item) + ' · ' + plural(it.n, um, varios) : 'ainda nenhum' })); }
     c.appendChild(linha('Produto mais clicado', T.link, 'clique', 'cliques'));
     c.appendChild(linha('Vídeo mais aberto', T.video, 'abertura', 'aberturas'));
-    c.appendChild(linha('Cupom mais copiado', T.cupom && { nome: T.cupom.item + (T.cupom.nome ? ' · ' + T.cupom.nome : ''), n: T.cupom.n }, 'cópia', 'cópias'));
+    c.appendChild(linha('Cupom mais copiado', T.cupom, 'cópia', 'cópias'));
     c.appendChild(h('p', { cls: 'fin-nota', txt: 'O site conta os cliques desde ' + (M.desde ? dm(M.desde) : '08/12') + ', só em números somados, sem ligar ao nome de ninguém.' }));
     return c;
   }
