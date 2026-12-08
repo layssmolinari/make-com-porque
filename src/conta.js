@@ -1,6 +1,7 @@
 import { extrasDe, hojeBR, turmasDoSite, proximaDaLista } from './turma.js';
 import { lerConteudo, lojaDe } from './conteudo.js';
 import { nomeSite } from './depoimentos.js';
+import { registraAcesso } from './registros.js';
 
 // Minha área: entrar sem senha, com um código de 6 números mandado por e-mail (Resend).
 // A sessão fica num cookie (só o servidor lê); no banco fica só o hash dele.
@@ -165,6 +166,7 @@ export async function apiConta(request, env, url) {
     if (!conta.nome) await env.DB.prepare('UPDATE contas SET nome = (SELECT nome FROM mapas WHERE conta_id = ? ORDER BY criado DESC LIMIT 1) WHERE id = ?').bind(conta.id, conta.id).run();
     const token = aleatorio(32);
     await env.DB.prepare(`INSERT INTO sessoes (hash, conta_id, expira) VALUES (?, ?, datetime('now', '+${DIAS_SESSAO} days'))`).bind(await sha(token), conta.id).run();
+    await registraAcesso(env, request, 'entrada', conta.id);
     const cookie = `${COOKIE}=${token}; Path=/; Max-Age=${DIAS_SESSAO * 86400}; HttpOnly; Secure; SameSite=Lax`;
     return json({ ok: true, conta: { nome: conta.nome, email: conta.email } }, 200, { 'set-cookie': cookie });
   }
@@ -211,8 +213,9 @@ export async function apiConta(request, env, url) {
     let nomeC = c.nome || '';
     if (!nomeC) { const m = await env.DB.prepare('SELECT nome FROM mapas WHERE conta_id = ? ORDER BY criado DESC LIMIT 1').bind(c.id).first(); nomeC = (m && m.nome) || ''; }
     const nome = nomeSite(nomeC) || 'Aluna';
-    await env.DB.prepare(`INSERT INTO depoimentos (origem, conta_id, turma_cod, nome, turma_txt, texto, aut_nome, aut_foto, status) VALUES ('site', ?, ?, ?, ?, ?, ?, ?, 'pra_aprovar')`)
+    const r = await env.DB.prepare(`INSERT INTO depoimentos (origem, conta_id, turma_cod, nome, turma_txt, texto, aut_nome, aut_foto, status) VALUES ('site', ?, ?, ?, ?, ?, ?, ?, 'pra_aprovar')`)
       .bind(c.id, t.cod, nome, t.nome, texto, d.autNome ? 1 : 0, d.autFoto ? 1 : 0).run();
+    await registraAcesso(env, request, 'depoimento', r.meta && r.meta.last_row_id);
     return json({ ok: true });
   }
   if (p === '/api/conta/sair' && request.method === 'POST') {

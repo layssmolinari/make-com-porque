@@ -15,6 +15,7 @@ import { apiPessoa } from './pessoa.js';
 import { TABELAS_FIN, MIGRACOES_FIN, apiFin } from './financeiro.js';
 import { TABELAS_AGENDA, apiAgenda } from './agenda.js';
 import { TABELAS_METRICAS, apiEvento, apiMetricas } from './metricas.js';
+import { TABELAS_REGISTROS, registraAcesso, limpaRegistros } from './registros.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -39,6 +40,7 @@ const TABELAS = [
   ...TABELAS_FIN,
   ...TABELAS_AGENDA,
   ...TABELAS_METRICAS,
+  ...TABELAS_REGISTROS,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
@@ -83,12 +85,14 @@ async function api(request, env, url) {
   const turmaCod = tc ? tc.cod : null;
   if (url.pathname === '/api/pedido') {
     const ja = d.jaMapa === true ? 1 : d.jaMapa === false ? 0 : null;
-    await env.DB.prepare('INSERT INTO pedidos (turma, nome, wa, ja_mapa, origem, turma_cod) VALUES (?, ?, ?, ?, ?, ?)').bind(turma, nome, wa, ja, de, turmaCod).run();
+    const r = await env.DB.prepare('INSERT INTO pedidos (turma, nome, wa, ja_mapa, origem, turma_cod) VALUES (?, ?, ?, ?, ?, ?)').bind(turma, nome, wa, ja, de, turmaCod).run();
+    await registraAcesso(env, request, 'pedido', r.meta && r.meta.last_row_id);
     return json({ ok: true });
   }
   if (url.pathname === '/api/espera') {
     const dia = ['sab', 'sem', 'tanto'].includes(d.dia) ? d.dia : 'tanto';
-    await env.DB.prepare('INSERT INTO espera (turma, nome, wa, dia, origem, turma_cod) VALUES (?, ?, ?, ?, ?, ?)').bind(turma, nome, wa, dia, de, turmaCod).run();
+    const r = await env.DB.prepare('INSERT INTO espera (turma, nome, wa, dia, origem, turma_cod) VALUES (?, ?, ?, ?, ?, ?)').bind(turma, nome, wa, dia, de, turmaCod).run();
+    await registraAcesso(env, request, 'espera', r.meta && r.meta.last_row_id);
     return json({ ok: true });
   }
   return json({ ok: false, erro: 'rota' }, 404);
@@ -320,6 +324,7 @@ export default {
   async scheduled(event, env, ctx) {
     await preparaBanco(env.DB);
     ctx.waitUntil(limpaFotos(env));
+    ctx.waitUntil(limpaRegistros(env)); // registros de acesso: 6 meses
   },
   async fetch(request, env) {
     const url = new URL(request.url);

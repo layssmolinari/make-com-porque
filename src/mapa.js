@@ -1,6 +1,7 @@
 // Mapa do Meu Rosto: recebe o questionário e as fotos, guarda (D1 + R2), pede a análise ao Claude
 // e devolve o resultado. As fotos ficam no R2 (pasta privada) e são apagadas 90 dias depois.
 import { PROMPT, normaliza, FORMATOS, PELES } from './mapa_prompt.js';
+import { registraAcesso } from './registros.js';
 
 export const MODELO = 'claude-sonnet-5-5';
 const DIAS_FOTOS = 90;
@@ -258,6 +259,7 @@ async function novoMapa(request, env, url, prepara) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, chave, turma ? 'aluna' : 'publico', turma ? turma.cod : null, nome, wa, email || null, menor ? 1 : 0, respNome || null, respWa || null,
       JSON.stringify(autorizacoes), JSON.stringify(respostas), modo, JSON.stringify(poses), status, ip).run();
+  await registraAcesso(env, request, 'mapa', id);
   if (menor) return json({ ok: true, id, chave, status });
   const r = await gerarMapa(env, id);
   if (!r.ok) return json({ ok: false, id, chave, erro: r.erro }, r.erro === 'sem_rosto' ? 422 : 502);
