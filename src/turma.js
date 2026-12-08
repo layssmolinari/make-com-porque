@@ -62,6 +62,13 @@ export function hojeBR() {
 const DIAS_S = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export const PRECO_PADRAO = 'R$ 340'; // o aprovado em 01/12, quando a turma não tem preço
+// preço digitado só com o número ("340", "340,00") ganha o "R$" na frente; o resto fica como ela escreveu
+export function precoTxt(v) {
+  const p = tx(v, 40);
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$|^\d+([.,]\d{1,2})?$/.test(p)) return 'R$ ' + p.replace(/\.(\d{1,2})$/, ',$1');
+  if (/^r\$\s*\d/i.test(p)) return 'R$ ' + p.replace(/^r\$\s*/i, '');
+  return p;
+}
 // vaga ocupada: aluna confirmada ou vaga guardada esperando o PIX (mesmo com a reserva vencida, até a Lays liberar)
 export async function confirmadasPorTurma(env) {
   const r = await env.DB.prepare("SELECT turma_cod AS cod, COUNT(*) AS n FROM pedidos WHERE status IN ('confirmado', 'pix') AND turma_cod IS NOT NULL GROUP BY turma_cod").all();
@@ -79,7 +86,7 @@ export async function turmasDoSite(env) {
     const vagas = t.status === 'lotada' ? 0 : Math.max(0, total - (conf[t.cod] || 0));
     const local = tx(t.local, 160);
     return { cod: t.cod, data: t.data, dia: String(d), mes: MESES[m - 1], nome: DIAS_S[wd].charAt(0).toUpperCase() + DIAS_S[wd].slice(1) + ', ' + d + '/' + m,
-      hora: tx(t.hora, 60), local: local && !/goi[aâ]nia/i.test(local) ? local + ', Goiânia' : local, preco: tx(t.preco, 40) || PRECO_PADRAO, vagas, total };
+      hora: tx(t.hora, 60), local: local && !/goi[aâ]nia/i.test(local) ? local + ', Goiânia' : local, preco: precoTxt(t.preco) || PRECO_PADRAO, vagas, total };
   });
 }
 // a próxima com vaga; se todas estiverem lotadas, a primeira

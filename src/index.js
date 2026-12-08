@@ -9,7 +9,7 @@ import PAINEL from './painel.html';
 import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 import { TABELAS_CONTA, MIGRACOES, apiConta } from './conta.js';
 import { TABELA_CONTEUDO, apiConteudoPublico, apiConteudoPainel, imagemPublica } from './conteudo.js';
-import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma, lerAjustes, salvaAjustes } from './turma.js';
+import { MIGRACOES_TURMA, limpaExtras, extrasDe, PADRAO, confirmadasPorTurma, lerAjustes, salvaAjustes, precoTxt } from './turma.js';
 import { TABELAS_DEPO, semeiaDepoimentos, dadosDepoPainel, apiDepoPainel } from './depoimentos.js';
 import { apiPessoa } from './pessoa.js';
 
@@ -103,7 +103,7 @@ const comNome = (t) => Object.assign({}, t, extrasDe(t), { nome: (nomeDaTurma(t.
 async function salvaTurma(env, d) {
   const base = nomeDaTurma(texto(d.data, 10));
   const vagas = Number(d.vagas);
-  const hora = texto(d.hora, 40), local = texto(d.local, 120), preco = texto(d.preco, 40);
+  const hora = texto(d.hora, 40), local = texto(d.local, 120), preco = precoTxt(texto(d.preco, 40));
   const status = STATUS.turmas.includes(d.status) ? d.status : 'aberta';
   if (!base || !hora || !local || !Number.isInteger(vagas) || vagas < 1 || vagas > 99) return { ok: false, erro: 'dados' };
   if (d.id) {
@@ -160,7 +160,7 @@ async function painel(request, env, url) {
     const dp = await dadosDepoPainel(env);
     const conf = await confirmadasPorTurma(env);
     const ajustes = await lerAjustes(env);
-    return json({ ok: true, email, ajustes, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0 })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
+    return json({ ok: true, email, ajustes, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0, preco: precoTxt(t.preco) })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');
