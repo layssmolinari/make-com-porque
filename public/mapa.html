@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mapa do Meu Rosto · Make com Porquê</title>
+<link rel="icon" href="/mapa/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Lora:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root { color-scheme: light; --vinho: #8C2838; --vinho2: #6E1E2C; --ouro: #C49E57; --ouro2: #8A6623; --texto: #3A2B2B; --suave: #5A4644; --cinza: #7C6663; --fundo: #F7EEE7; --papel: #FFFDFB; --papel2: #FFFBF8; --linha: #EADBD0; --rosa: #F6DCD6; --erro: #A33A2E; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--fundo); color: var(--texto); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; overflow-x: clip; }
+a { color: var(--vinho); }
+header.topo { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto; padding: 16px 16px 4px; }
+header.topo a.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+header.topo img { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ouro); }
+header.topo b { font: 600 17px Lora, serif; color: var(--vinho); }
+main { max-width: 640px; margin: 0 auto; padding: 8px 16px 40px; }
+.passos { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 14px; }
+.passos .barras { display: flex; gap: 6px; }
+.passos .barras span { flex: 1; height: 8px; border-radius: 999px; border: 1.5px solid var(--linha); background: transparent; }
+.passos .barras span.feito { background: var(--vinho); border-color: var(--vinho); }
+.passos .barras span.agora { background: var(--rosa); border-color: var(--vinho); }
+.passos small { font-size: 12.5px; color: var(--cinza); }
+.card { background: var(--papel); border: 1px solid var(--linha); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 700px) { .card { padding: 26px 28px; } }
+h1:focus, h2:focus { outline: none; }
+h1, h2 { font: 600 23px/1.2 Lora, serif; color: var(--vinho); margin: 0; text-wrap: balance; }
+h3 { font: 600 17px Lora, serif; color: var(--vinho); margin: 0; }
+p { margin: 0; }
+.sub { color: var(--suave); font-size: 14.5px; }
+.script { font: 400 30px/1 Allura, cursive; color: var(--ouro2); }
+.caixa { background: var(--papel2); border: 1px solid var(--linha); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.btn { min-height: 50px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--vinho); color: #fff; font: 600 16px Montserrat, sans-serif; cursor: pointer; width: 100%; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn2 { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--vinho); background: transparent; color: var(--vinho); font: 600 15px Montserrat, sans-serif; cursor: pointer; }
+.link { background: none; border: 0; color: var(--vinho); font: 600 14px Montserrat, sans-serif; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 4px; }
+.nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.nav .btn { flex: 1; width: auto; min-width: 180px; }
+label.campo { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+label.campo small { font-weight: 400; color: var(--cinza); }
+input[type=text], input[type=tel], input[type=email], textarea { width: 100%; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--linha); background: #fff; padding: 12px 14px; font: 400 16px Montserrat, sans-serif; color: var(--texto); }
+textarea { min-height: 88px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, .opt:has(input:focus-visible), .ok:has(input:focus-visible) { outline: 3px solid var(--ouro); outline-offset: 2px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: 600; font-size: 15px; padding: 0; margin-bottom: 8px; }
+legend small { display: block; font-weight: 400; color: var(--cinza); }
+.opts { display: grid; gap: 8px; }
+.opts.linha { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.opt { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 48px; border: 1.5px solid var(--linha); border-radius: 14px; background: #fff; cursor: pointer; font-size: 15px; }
+.opt input { width: 20px; height: 20px; accent-color: var(--vinho); margin: 0; flex: none; }
+.opt:has(input:checked) { border-color: var(--vinho); background: var(--rosa); }
+.ok { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; min-height: 44px; cursor: pointer; }
+.ok input { width: 22px; height: 22px; accent-color: var(--vinho); margin: 2px 0 0; flex: none; }
+.destaque { border: 1.5px solid var(--ouro); background: #FDF7EC; border-radius: 16px; padding: 12px 14px; }
+.erro { color: var(--erro); font-size: 13.5px; }
+.campo-erro input, .campo-erro textarea, fieldset.campo-erro .opt { border-color: var(--erro); }
+.alerta { background: #FDF0EE; border: 1px solid #F0C9C4; color: var(--erro); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.menor { background: #FDF0EE; border: 1px solid #F0C9C4; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+ul.lista, ol.lista { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.dicas li::marker { color: var(--ouro); }
+.exemplo { display: flex; gap: 14px; align-items: center; }
+.exemplo img { flex: none; width: 46%; max-width: 230px; border-radius: 14px; border: 1px solid var(--linha); }
+.quad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.quad div { border: 1px solid #F1E6DD; border-radius: 14px; padding: 10px; background: var(--papel); }
+.quad small { display: block; font-size: 12px; color: var(--cinza); }
+.quad b { font: 600 15px/1.25 Lora, serif; color: var(--vinho); display: block; }
+.croqui { width: 100%; border-radius: 16px; border: 1px solid var(--linha); display: block; }
+.olho { width: 100%; border-radius: 14px; display: block; }
+.ondepassar { display: flex; flex-direction: column; gap: 8px; }
+.ondepassar div { display: flex; gap: 10px; align-items: flex-start; }
+.ondepassar i { width: 18px; height: 18px; border-radius: 50%; flex: none; margin-top: 2px; }
+.notas { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 520px) { .notas { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.notas button { min-height: 44px; border-radius: 12px; border: 1.5px solid #D9C3B8; background: var(--papel); font: 600 15px Montserrat, sans-serif; color: var(--texto); cursor: pointer; }
+.notas button[aria-pressed="true"] { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+.espelho { width: 96px; height: 96px; margin: 10px auto 0; border-radius: 50%; border: 3px solid var(--ouro); position: relative; overflow: hidden; background: radial-gradient(circle at 35% 30%, #fff, var(--rosa)); }
+.espelho::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%); animation: brilho 2.2s infinite; }
+@keyframes brilho { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .espelho::after { animation: none; } }
+.centro { text-align: center; align-items: center; }
+.fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fotos .foto { display: flex; flex-direction: column; gap: 8px; }
+.fotos img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; border: 1.5px solid var(--ouro); background: var(--papel2); }
+.fotos label.btn2 { display: flex; align-items: center; justify-content: center; text-align: center; }
+.fotos input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+footer.rodape { text-align: center; padding: 10px 16px 30px; color: var(--cinza); font-size: 12.5px; }
+footer.rodape .script { font-size: 26px; color: var(--vinho); }
+/* câmera */
+#cam { position: fixed; inset: 0; z-index: 50; background: #1B1214; color: #fff; display: flex; flex-direction: column; }
+#cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#cam .veu { position: absolute; inset: 0; pointer-events: none; }
+#cam .topo { position: relative; display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 12px 0; gap: 8px; }
+#cam .topo button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font: 600 20px Montserrat, sans-serif; cursor: pointer; }
+#cam .luz { font: 600 13px Montserrat, sans-serif; padding: 6px 12px; border-radius: 999px; background: rgba(35,96,60,.85); }
+#cam .luz.ruim { background: rgba(163,58,46,.9); }
+#cam .guia { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.7) 35%); }
+#cam .guia b { display: block; font: 600 20px Lora, serif; }
+#cam .guia span { font-size: 14.5px; opacity: .92; }
+#cam .ajuda { position: absolute; inset: auto 12px calc(16px + env(safe-area-inset-bottom)); background: var(--papel); color: var(--texto); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+/* folha do PDF (fora da tela) */
+#folha { position: absolute; left: -10000px; top: 0; width: 794px; height: 1123px; background: #FBF4EF; color: #3A2B2B; font-family: Montserrat, sans-serif; padding: 34px 40px 26px; display: flex; flex-direction: column; gap: 14px; }
+#folha .fh { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #D9BE8A; padding-bottom: 12px; }
+#folha .fh img { width: 64px; height: 64px; border-radius: 50%; }
+#folha .fh h1 { font: 700 30px Montserrat, sans-serif; color: #8C2838; }
+#folha .fh small { display: block; font-size: 13px; color: #7C6663; }
+#folha .fh .quem { margin-left: auto; text-align: right; font-size: 13px; }
+#folha h2 { font: 600 19px Lora, serif; color: #8C2838; margin: 0 0 4px; }
+#folha p { font-size: 13.5px; line-height: 1.42; }
+#folha .l1 { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; }
+#folha .l1 .ft { width: 200px; height: 240px; border-radius: 14px; object-fit: cover; border: 2px solid #D9BE8A; }
+#folha .bl { display: flex; flex-direction: column; gap: 10px; }
+#folha .l2 { display: grid; grid-template-columns: 440px 1fr; gap: 18px; align-items: center; }
+#folha .l2 img { width: 440px; border-radius: 14px; border: 1px solid #EADBD0; }
+#folha .l3 { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: center; }
+#folha .l3 img { width: 330px; border-radius: 12px; }
+#folha ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.42; }
+#folha ol li { margin-bottom: 5px; }
+#folha .av { background: #F6E9D8; border-radius: 12px; padding: 8px 12px; font-size: 12px; color: #5A4644; }
+#folha .fim { margin-top: auto; text-align: center; }
+#folha .fim .script { font-size: 30px; color: #8C2838; }
+#folha .fim small { display: block; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header class="topo"><a class="logo" href="/" aria-label="Voltar pro início"><img src="/mapa/logo.jpg" alt=""><b>Mapa do Meu Rosto</b></a></header>
+<main>
+  <div class="passos" id="passos" hidden><div class="barras" aria-hidden="true"></div><small id="passoTxt"></small></div>
+  <div class="alerta" id="alerta" role="alert" hidden></div>
+
+  <!-- 0. o que é o mapa -->
+  <section class="card" data-tela="sobre">
+    <div><h1>O que é o Mapa do Meu Rosto?</h1><p class="sub" style="margin-top:6px">É o estudo do seu rosto, feito a partir das suas respostas e de um scan rapidinho pela câmera. Não é mapa astral, é melhor: diz onde a maquiagem rende mais em você, e por quê.</p></div>
+    <div class="caixa">
+      <h3>Veja um exemplo</h3>
+      <div class="exemplo"><img src="/mapa/croqui-coracao.jpg" alt="Exemplo de croqui: rosto coração, com contorno, blush e iluminador marcados"><p class="sub">No seu mapa vêm o formato do seu rosto, dos olhos e o tipo de pele, o croqui de onde passar contorno, blush e iluminador, e a técnica de sombra pro seu olho.</p></div>
+    </div>
+    <div><b style="display:block;margin-bottom:8px">Como funciona</b>
+      <ol class="lista"><li>Você responde umas perguntas sobre você e a maquiagem.</li><li>Faz o scan do rosto: gira a cabeça devagar na frente da câmera.</li><li>Recebe o mapa na hora, pra ver aqui e baixar em PDF.</li></ol></div>
+    <p class="sub">As imagens do scan não aparecem no site e são apagadas 90 dias depois que o mapa fica pronto. <a href="/privacidade">Como seus dados são usados</a></p>
+    <button type="button" class="btn" data-ir="entrada">Quero fazer o meu mapa</button>
+  </section>
+
+  <!-- 1. aluna ou não -->
+  <section class="card" data-tela="entrada" hidden>
+    <div><h2>Você é aluna do Make com Porquê?</h2><p class="sub" style="margin-top:4px">Digite o código da sua turma. Ele está na mensagem da Lays e no grupo da turma.</p></div>
+    <div class="caixa">
+      <label class="campo" for="cod">Código da turma<input id="cod" type="text" autocomplete="off" autocapitalize="characters" placeholder="Ex.: SAB1312" maxlength="12"></label>
+      <p class="erro" id="codErro" hidden></p>
+      <button type="button" class="btn" id="entrarAluna">Entrar na minha turma</button>
+    </div>
+    <div class="caixa"><b>Ainda não sou aluna</b><p class="sub">Dá pra fazer o mapa do mesmo jeito.</p><button type="button" class="btn2" id="entrarPublico">Fazer o meu mapa</button></div>
+    <div class="nav"><button type="button" class="link" data-ir="sobre">‹ Voltar</button></div>
+  </section>
+
+  <!-- 2. contato -->
+  <section class="card" data-tela="contato" hidden>
+    <div><h2>Antes de começar, me diz quem é você</h2><p class="sub" style="margin-top:4px"><span id="turmaTxt"></span> Você vê o mapa aqui e baixa em PDF. Se deixar o e-mail, ele também chega lá.</p></div>
+    <label class="campo" for="nome">Seu nome<input id="nome" type="text" autocomplete="name" maxlength="80"></label>
+    <label class="campo" for="wa">WhatsApp<input id="wa" type="tel" autocomplete="tel" inputmode="tel" placeholder="(62) 9 9999-9999" maxlength="20"></label>
+    <label class="campo" for="email">E-mail <small>(opcional)</small><input id="email" type="email" autocomplete="email" maxlength="120"></label>
+    <fieldset id="idade"><legend>Você tem 18 anos ou mais?</legend>
+      <div class="opts linha"><label class="opt"><input type="radio" name="idade" value="adulta">Sim</label><label class="opt"><input type="radio" name="idade" value="menor">Não, tenho menos de 18</label></div></fieldset>
+    <div class="menor" id="blocoMenor" hidden>
+      <b>Quem autoriza é a mãe, o pai ou o responsável</b>
+      <p class="sub">Preencha junto com ele. Eu confirmo pelo WhatsApp do responsável antes de fazer o seu mapa.</p>
+      <label class="campo" for="respNome">Nome do responsável<input id="respNome" type="text" maxlength="80"></label>
+      <label class="campo" for="respWa">WhatsApp do responsável<input id="respWa" type="tel" inputmode="tel" maxlength="20"></label>
+      <label class="ok"><input type="checkbox" id="autA2"><span>Sou mãe, pai ou responsável legal por ela e autorizo que ela faça o Mapa do Meu Rosto, com as fotos e a análise com IA, só pra montar o mapa e preparar a aula.</span></label>
+    </div>
+    <label class="ok destaque"><input type="checkbox" id="autA"><span>Autorizo a Lays a usar meu nome, meu contato e minhas respostas só pra montar o meu Mapa do Meu Rosto e falar comigo sobre ele. Sei que esses dados e as minhas fotos passam por serviços com servidores fora do Brasil (como nos Estados Unidos) e concordo com essa transferência. <a href="/privacidade" target="_blank" rel="noopener">Como seus dados são usados</a></span></label>
+    <label class="ok" id="blocoNov" hidden><input type="checkbox" id="autB"><span>Quero receber novidades da Lays: turmas, dicas e cupons. Dá pra sair quando quiser.</span></label>
+    <p class="erro" id="contatoErro" hidden></p>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" id="irPerguntas">Começar as perguntas ›</button></div>
+  </section>
+
+  <!-- 3. você e a maquiagem -->
+  <section class="card" data-tela="p1" hidden>
+    <div><h2>Você e a maquiagem</h2><p class="sub" style="margin-top:4px">Sem julgamento. Aqui ninguém nasceu sabendo esfumar.</p></div>
+    <div data-q="relacao"></div><div data-q="frequencia"></div><div data-q="tempo"></div><div data-q="irrita"></div><div data-q="problema"></div>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" data-validar="p2">Continuar ›</button></div>
+  </section>
+
+  <!-- 4. rosto no achismo -->
+  <section class="card" data-tela="p2" hidden>
+    <div><h2>Seu rosto, no seu achismo</h2><p class="sub" style="margin-top:4px">Responde o que você acha, mesmo sem certeza. Errar aqui faz parte (e é divertido de comparar depois).</p></div>
+    <div data-q="formato"></div><div data-q="pele"></div>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" data-validar="p3">Continuar ›</button></div>
+  </section>
+
+  <!-- 5. quase lá -->
+  <section class="card" data-tela="p3" hidden>
+    <div><h2>Quase lá</h2><p class="sub" style="margin-top:4px">Só mais duas, prometo.</p></div>
+    <div data-q="alergia"></div>
+    <label class="campo" for="q-alergia_outra" id="blocoOutra" hidden>Qual?<input id="q-alergia_outra" type="text" maxlength="200"></label>
+    <div data-q="aprender"></div>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" data-validar="scan">Ir pro scan do rosto ›</button></div>
+  </section>
+
+  <!-- 6. scan: antes -->
+  <section class="card" data-tela="scan" hidden>
+    <div><h2>Agora, o scan do seu rosto</h2><p class="sub" style="margin-top:4px">É igual cadastrar o rosto no celular: você gira a cabeça devagar e a câmera lê o seu rosto de todos os ângulos.</p></div>
+    <ol class="lista"><li>Encaixe o rosto no oval</li><li>Gire a cabeça devagar, pros lados</li><li>Chegue perto pros olhos</li></ol>
+    <div class="caixa"><b>Antes de começar</b><ul class="lista dicas"><li>Rosto sem maquiagem</li><li>Cabelo preso e sem óculos</li><li>De frente pra luz: perto de uma janela é o ideal</li><li>Câmera na altura do rosto</li></ul></div>
+    <p class="sub">O scan acontece aqui, no seu aparelho. As imagens só saem dele depois que você autorizar, no passo seguinte. Ao abrir, o navegador pede pra usar a câmera: é só permitir.</p>
+    <p class="erro" id="scanErro" hidden></p>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" id="abrirCamera">Começar o scan</button></div>
+    <button type="button" class="link" data-ir="fotos" style="align-self:center">Prefiro mandar fotos</button>
+  </section>
+
+  <!-- 6b. mandar fotos -->
+  <section class="card" data-tela="fotos" hidden>
+    <div><h2>Mandar as fotos</h2><p class="sub" style="margin-top:4px">Duas fotos: o rosto inteiro e um close dos olhos.</p></div>
+    <div class="caixa"><b>Pra foto sair no padrão</b><ul class="lista dicas"><li>Rosto limpo, sem maquiagem</li><li>Cabelo totalmente preso, com testa e orelhas à mostra</li><li>De frente pra uma janela com luz natural, sem sol direto no rosto</li><li>Celular na altura dos olhos, com o braço esticado (ou peça pra alguém tirar)</li><li>Rosto relaxado, sem sorrir, olhando pra câmera</li><li>Sem óculos, sem filtro e sem modo retrato</li></ul></div>
+    <div class="fotos">
+      <div class="foto"><b>1. Rosto inteiro</b><img id="prevFrente" alt="" hidden><label class="btn2">Tirar ou escolher<input type="file" accept="image/*" data-foto="frente"></label></div>
+      <div class="foto"><b>2. Close dos olhos</b><img id="prevOlhos" alt="" hidden><label class="btn2">Tirar ou escolher<input type="file" accept="image/*" data-foto="olhos"></label></div>
+    </div>
+    <p class="erro" id="fotosErro" hidden></p>
+    <div class="nav"><button type="button" class="link" data-ir="scan">‹ Voltar pro scan</button><button type="button" class="btn" id="fotosOk" disabled>Continuar ›</button></div>
+  </section>
+
+  <!-- 7. scan pronto -->
+  <section class="card centro" data-tela="pronto" hidden>
+    <span class="script">Scan completo!</span>
+    <p class="sub">A câmera leu o seu rosto de todos os ângulos. Agora falta pouco pro seu mapa.</p>
+    <button type="button" class="btn" data-ir="autoriza">Continuar ›</button>
+    <button type="button" class="link" id="refazer">Refazer o scan</button>
+  </section>
+
+  <!-- 8. autorizações -->
+  <section class="card" data-tela="autoriza" hidden>
+    <div><h2>Últimos combinados</h2><p class="sub" style="margin-top:4px">Suas fotos e respostas não são publicadas nem compartilhadas.</p></div>
+    <label class="ok destaque"><input type="checkbox" id="autC"><span>Autorizo o uso das minhas fotos do rosto e dos olhos, e das respostas sobre a minha pele (incluindo alergias), só pra montar o meu mapa. As fotos são apagadas 90 dias depois que o mapa fica pronto. Posso desistir quando quiser.</span></label>
+    <label class="ok destaque"><input type="checkbox" id="autD"><span>O meu mapa é feito com ajuda de inteligência artificial. Autorizo que o Claude, da Anthropic, empresa dos Estados Unidos, analise as minhas fotos pra montar o meu mapa. Sei que, sem essa análise, o mapa não sai pelo site.</span></label>
+    <div class="caixa">
+      <p class="sub" id="eMenor" hidden><b>Esta quem marca é o responsável.</b></p>
+      <label class="ok"><input type="checkbox" id="autE"><span>Autorizo a Lays a usar fotos <span id="eQuem">minhas</span> feitas na aula (antes e depois) no Instagram, no site do Make com Porquê, em material impresso e em anúncios pagos. Posso pedir pra tirar a qualquer momento. <a href="/privacidade#imagem" target="_blank" rel="noopener">Ler a autorização</a></span></label>
+      <p class="sub" style="font-size:13px">Opcional: não marcar não muda nada no mapa nem na aula.</p>
+    </div>
+    <p class="erro" id="autErro" hidden></p>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" id="gerar">Gerar meu mapa</button></div>
+  </section>
+
+  <!-- 9. carregando -->
+  <section class="card centro" data-tela="carregando" hidden>
+    <div class="espelho" aria-hidden="true"></div>
+    <p id="msg" role="status" aria-live="polite" style="font-weight:600">Analisando seu rostinho...</p>
+    <p class="sub">Isso leva de 30 segundos a 2 minutos. Não fecha a página, tá?</p>
+  </section>
+
+  <!-- 9b. menor: esperando o responsável -->
+  <section class="card centro" data-tela="menorOk" hidden>
+    <span class="script">Recebido!</span>
+    <p>Antes de fazer o seu mapa, eu confirmo com o seu responsável pelo WhatsApp. Assim que ele confirmar, te mando o link do mapa.</p>
+    <a class="btn2" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Voltar pro início</a>
+  </section>
+
+  <!-- 10. resultado -->
+  <section class="card" data-tela="resultado" hidden>
+    <div><span class="script" id="rOi"></span><h2 style="margin-top:4px">Esse é o seu Mapa do Meu Rosto</h2></div>
+    <div class="quad"><div><small>Rosto</small><b id="rRosto"></b></div><div><small>Olhos</small><b id="rOlhos"></b></div><div><small>Pele</small><b id="rPele"></b></div></div>
+    <div class="caixa"><h3>Seu rosto</h3><p id="rRostoX"></p></div>
+    <img class="croqui" id="rCroqui" alt="">
+    <div class="caixa"><h3>Onde passar</h3><div class="ondepassar">
+      <div><i style="background:#C98B63"></i><span><b>Contorno:</b> <span id="rContorno"></span></span></div>
+      <div><i style="background:#F58C96"></i><span><b>Blush:</b> <span id="rBlush"></span></span></div>
+      <div><i style="background:#F9DC74"></i><span><b>Iluminador:</b> <span id="rIlum"></span></span></div></div></div>
+    <div class="caixa"><h3>Seus olhos</h3><p id="rOlhosX"></p><p class="sub">Na sombra: <span id="rSombra"></span></p><img class="olho" id="rOlhoImg" alt=""><b>Técnica de sombra pro seu olho</b><ol class="lista" id="rTec"></ol></div>
+    <div class="caixa"><h3>Sua pele</h3><p id="rPeleX"></p></div>
+    <p class="alerta" id="rAviso" hidden style="color:var(--texto)"></p>
+    <button type="button" class="btn" id="baixar">Baixar o PDF</button>
+    <p class="sub centro" id="pdfStatus" role="status" aria-live="polite" style="text-align:center"></p>
+    <div class="caixa" id="blocoNota">
+      <b>De 0 a 10, quanto você indicaria o Mapa do Meu Rosto pra uma amiga?</b>
+      <div class="notas" id="notas" role="group" aria-label="Nota de 0 a 10"></div>
+      <div id="notaLeg" style="display:flex;justify-content:space-between;font-size:12px;color:var(--cinza)"><span>0 = não indicaria</span><span>10 = indicaria com certeza</span></div>
+      <div id="notaMais" hidden style="display:flex;flex-direction:column;gap:8px">
+        <label class="campo" for="notaTxt">O que eu posso melhorar? <small>(se quiser)</small><textarea id="notaTxt" maxlength="300"></textarea></label>
+        <small class="sub">Vai com o seu nome, só pra Lays. Não aparece no site.</small>
+        <button type="button" class="btn2" id="mandarNota">Mandar a nota</button>
+      </div>
+      <p id="notaOk" hidden style="font-weight:600;color:#23603C">Obrigada pela nota! A Lays lê todas as respostas, uma por uma.</p>
+    </div>
+  </section>
+
+  <!-- ver um mapa: estado -->
+  <section class="card centro" data-tela="aviso" hidden>
+    <span class="script" id="avTit"></span><p id="avTxt"></p>
+    <a class="btn2" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Voltar pro início</a>
+  </section>
+</main>
+<footer class="rodape"><div class="script">pra você fazer as pazes com o espelho</div>@laysmolinari · <a href="/privacidade">Privacidade</a></footer>
+
+<!-- câmera -->
+<div id="cam" hidden role="dialog" aria-modal="true" aria-label="Scan do rosto">
+  <video id="video" playsinline muted autoplay></video>
+  <svg class="veu" id="veu" aria-hidden="true"></svg>
+  <div class="topo"><button type="button" id="camSair" aria-label="Sair do scan">×</button><span class="luz" id="luz">Luz boa</span><button type="button" id="camAjuda" aria-label="Dicas pro scan">?</button></div>
+  <div class="guia" aria-live="polite"><b id="guiaTit">Abrindo a câmera...</b><span id="guiaSub"></span></div>
+  <div class="ajuda" id="ajuda" hidden><b>Dicas pro scan</b><ul class="lista dicas"><li>Rosto sem maquiagem</li><li>Cabelo preso e sem óculos</li><li>De frente pra luz: perto de uma janela é o ideal</li><li>Gire devagar, sem pressa: o anel mostra o que falta</li></ul><button type="button" class="btn" id="fecharAjuda">Entendi</button></div>
+</div>
+
+<!-- folha A4 do PDF -->
+<div id="folha" aria-hidden="true">
+  <div class="fh"><img src="/mapa/logo.jpg" alt=""><div><h1>Mapa do Meu Rosto</h1><small>Make com Porquê · Automaquiagem com Lays Molinari</small></div><div class="quem">Aluna: <b id="fNome"></b><br>Data: <span id="fData"></span></div></div>
+  <div class="l1"><img class="ft" id="fFoto" alt=""><div class="bl">
+    <div><h2>1. Formato do rosto: <span id="fRosto"></span></h2><p id="fRostoX"></p></div>
+    <div><h2>2. Formato dos olhos: <span id="fOlhos"></span></h2><p id="fOlhosX"></p><p style="margin-top:4px">O que muda na sombra: <span id="fSombra"></span></p></div>
+    <div><h2>3. Tipo de pele: <span id="fPele"></span></h2><p id="fPeleX"></p></div></div></div>
+  <div><h2>4. Contorno, blush e iluminador</h2>
+    <div class="l2"><img id="fCroqui" alt=""><div class="bl"><p><b>Contorno:</b> <span id="fContorno"></span></p><p><b>Blush:</b> <span id="fBlush"></span></p><p><b>Iluminador:</b> <span id="fIlum"></span></p></div></div></div>
+  <div><h2>5. Técnica de sombra pro seu olho</h2><div class="l3"><img id="fOlho" alt=""><ol id="fTec"></ol></div></div>
+  <p class="av" id="fAviso" hidden></p>
+  <div class="fim"><div class="script">pra você fazer as pazes com o espelho</div><small>@laysmolinari</small></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // perguntas (as opções têm que ser iguais às do servidor)
+  var Q = {
+    relacao: { l: 'Quando o assunto é maquiagem, você...', t: 'radio', o: ['Nunca passei nem rímel', 'Passo o básico e rezo pra dar certo', 'Me maquio, mas sinto que falta alguma coisa', 'Me maquio bem, mas quero entender melhor sobre'] },
+    frequencia: { l: 'Com que frequência você se maquia?', t: 'radio', o: ['Todos os dias', 'Algumas vezes na semana', 'Só em ocasiões especiais', 'Quase nunca'] },
+    tempo: { l: 'Quanto tempo você gasta, ou gostaria de gastar, numa maquiagem do dia a dia?', t: 'radio', linha: 1, o: ['5 minutos', '10 minutos', '20 minutos', 'O tempo necessário'] },
+    irrita: { l: 'O que mais te tira do sério na maquiagem?', h: 'Pode marcar quantas quiser', t: 'check', o: ['Pele craquelando ou marcando linhas de expressão', 'Base pesada, oleosa ou com cara de máscara', 'Olheiras e manchas que não somem', 'Contorno', 'Blush', 'Sombra e esfumado', 'Pálpebra caída ou encapuzada', 'Delineado', 'Maquiagem que não dura', 'Sair sempre com a mesma cara, mesmo tendo vários produtos', 'Não saber por onde começar'] },
+    problema: { l: 'Me conta o seu maior problema com maquiagem', t: 'area', ph: 'Pode desabafar', max: 600 },
+    formato: { l: 'Qual você acha que é o formato do seu rosto?', t: 'radio', linha: 1, o: ['Oval', 'Redondo', 'Quadrado', 'Alongado', 'Coração', 'Diamante', 'Triangular', 'Triângulo invertido', 'Não tenho a menor ideia!'] },
+    pele: { l: 'Qual é o seu tipo de pele?', t: 'radio', linha: 1, o: ['Oleosa', 'Mista', 'Seca', 'Normal', 'Não sei!'] },
+    alergia: { l: 'Você tem alergia ou sensibilidade a algum cosmético ou ingrediente?', h: 'Marque o que tiver', t: 'check', o: ['Não tenho', 'Fragrância', 'Outra'] },
+    aprender: { l: 'O que você mais gostaria de aprender?', t: 'area', max: 600 },
+  };
+  $$('[data-q]').forEach(function (box) {
+    var id = box.getAttribute('data-q'), q = Q[id], el;
+    if (q.t === 'area') {
+      el = document.createElement('label'); el.className = 'campo'; el.htmlFor = 'q-' + id; el.textContent = q.l;
+      var ta = document.createElement('textarea'); ta.id = 'q-' + id; ta.maxLength = q.max; if (q.ph) ta.placeholder = q.ph; el.appendChild(ta);
+    } else {
+      el = document.createElement('fieldset'); el.id = 'q-' + id;
+      var lg = document.createElement('legend'); lg.textContent = q.l;
+      if (q.h) { var sm = document.createElement('small'); sm.textContent = q.h; lg.appendChild(sm); }
+      el.appendChild(lg);
+      var ops = document.createElement('div'); ops.className = 'opts' + (q.linha ? ' linha' : '');
+      q.o.forEach(function (o) {
+        var lb = document.createElement('label'); lb.className = 'opt';
+        var inp = document.createElement('input'); inp.type = q.t === 'radio' ? 'radio' : 'checkbox'; inp.name = id; inp.value = o;
+        lb.appendChild(inp); lb.appendChild(document.createTextNode(o)); ops.appendChild(lb);
+      });
+      el.appendChild(ops);
+    }
+    el.setAttribute('data-id', id);
+    box.replaceWith(el);
+  });
+  function val(id) {
+    var q = Q[id];
+    if (q.t === 'check') return $$('input[name="' + id + '"]:checked').map(function (i) { return i.value; });
+    if (q.t === 'radio') { var c = document.querySelector('input[name="' + id + '"]:checked'); return c ? c.value : ''; }
+    return $('q-' + id).value.trim();
+  }
+  // "Não tenho" e as outras não andam juntas; "Outra" abre o campo
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.name === 'alergia') {
+      if (t.value === 'Não tenho' && t.checked) $$('input[name=alergia]').forEach(function (i) { if (i !== t) i.checked = false; });
+      if (t.value !== 'Não tenho' && t.checked) document.querySelector('input[name=alergia][value="Não tenho"]').checked = false;
+      $('blocoOutra').hidden = !document.querySelector('input[name=alergia][value="Outra"]').checked;
+    }
+    if (t.name === 'idade') { var menor = t.value === 'menor'; $('blocoMenor').hidden = !menor; $('blocoNov').hidden = menor; if (menor) $('autB').checked = false; }
+    var f = t.closest && t.closest('.campo-erro'); if (f) f.classList.remove('campo-erro');
+  });
+  document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('.campo-erro'); if (f) f.classList.remove('campo-erro'); });
+
+  // ---------- navegação ----------
+  var PASSOS = { contato: 0, p1: 1, p2: 1, p3: 1, scan: 2, fotos: 2, pronto: 2, autoriza: 3, carregando: 4, resultado: 4 };
+  var NOMES = ['Quem é você', 'Perguntas', 'Scan do rosto', 'Autorizações', 'Seu mapa'];
+  var historico = [], atual = null;
+  function ir(tela, semHistorico) {
+    if (atual && !semHistorico && atual !== tela) historico.push(atual);
+    atual = tela;
+    $$('[data-tela]').forEach(function (s) { s.hidden = s.getAttribute('data-tela') !== tela; });
+    $('alerta').hidden = true;
+    var n = PASSOS[tela];
+    $('passos').hidden = n === undefined;
+    if (n !== undefined) {
+      var b = $('passos').querySelector('.barras'); b.textContent = '';
+      NOMES.forEach(function (_, i) { var s = document.createElement('span'); if (i < n) s.className = 'feito'; if (i === n) s.className = 'agora'; b.appendChild(s); });
+      $('passoTxt').textContent = 'Passo ' + (n + 1) + ' de ' + NOMES.length + ' · ' + NOMES[n];
+    }
+    window.scrollTo(0, 0);
+    var h = document.querySelector('[data-tela="' + tela + '"] h1, [data-tela="' + tela + '"] h2');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  function voltar() { var t = historico.pop(); if (t) ir(t, true); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-ir]'); if (a) { ir(a.getAttribute('data-ir')); return; }
+    if (e.target.closest('[data-voltar]')) { voltar(); return; }
+    var v = e.target.closest('[data-validar]');
+    if (v) { var sec = v.closest('[data-tela]'); if (validaPerguntas(sec)) ir(v.getAttribute('data-validar')); }
+  });
+  function alerta(t) { var a = $('alerta'); a.textContent = t; a.hidden = false; window.scrollTo(0, 0); }
+  function erroEm(id, t) { var e = $(id); e.textContent = t || ''; e.hidden = !t; }
+  function validaPerguntas(sec) {
+    var primeiro = null;
+    $$('[data-id]', sec).forEach(function (el) {
+      var v = val(el.getAttribute('data-id')), ruim = Array.isArray(v) ? !v.length : !v;
+      el.classList.toggle('campo-erro', ruim);
+      if (ruim && !primeiro) primeiro = el;
+    });
+    if (sec.getAttribute('data-tela') === 'p3' && val('alergia').indexOf('Outra') >= 0 && !$('q-alergia_outra').value.trim()) { $('blocoOutra').classList.add('campo-erro'); primeiro = primeiro || $('blocoOutra'); }
+    if (primeiro) { primeiro.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = primeiro.querySelector('input,textarea'); if (i) i.focus({ preventScroll: true }); return false; }
+    return true;
+  }
+
+  // ---------- entrada ----------
+  var turma = null, tipo = null;
+  function buscaTurma(cod) {
+    return fetch('/api/turma?cod=' + encodeURIComponent(cod), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return j.ok ? j.turma : null; });
+  }
+  function entrouNaTurma(t) {
+    turma = t; tipo = 'aluna';
+    $('turmaTxt').textContent = 'Você está entrando na ' + t.nome.charAt(0).toLowerCase() + t.nome.slice(1) + '.';
+    ir('contato');
+  }
+  $('entrarAluna').addEventListener('click', function () {
+    var cod = $('cod').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!cod) { erroEm('codErro', 'Digite o código da turma, ou escolha fazer o mapa sem ser aluna.'); return; }
+    var b = this; b.disabled = true;
+    buscaTurma(cod).then(function (t) {
+      b.disabled = false;
+      if (t) { erroEm('codErro', ''); entrouNaTurma(t); } else erroEm('codErro', 'Não achei essa turma. Confira o código na mensagem da Lays ou no grupo.');
+    }).catch(function () { b.disabled = false; erroEm('codErro', 'Não consegui conferir agora. Confira a internet e tente de novo.'); });
+  });
+  $('entrarPublico').addEventListener('click', function () { turma = null; tipo = 'publico'; $('turmaTxt').textContent = 'Seu mapa é grátis e leva uns 5 minutos.'; ir('contato'); });
+
+  // ---------- contato ----------
+  var soDig = function (s) { return String(s || '').replace(/\D/g, ''); };
+  $('irPerguntas').addEventListener('click', function () {
+    var nome = $('nome').value.trim(), wa = soDig($('wa').value), email = $('email').value.trim();
+    var idade = document.querySelector('input[name=idade]:checked');
+    var marca = function (id) { var el = $(id); (el.closest('label.campo') || el).classList.add('campo-erro'); el.focus(); };
+    if (nome.length < 2) { marca('nome'); return erroEm('contatoErro', 'Escreva o seu nome.'); }
+    if (wa.length < 10 || wa.length > 13) { marca('wa'); return erroEm('contatoErro', 'Confira o WhatsApp, com DDD.'); }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { marca('email'); return erroEm('contatoErro', 'Confira o e-mail, ou deixe em branco.'); }
+    if (!idade) { $('idade').classList.add('campo-erro'); return erroEm('contatoErro', 'Responda se você tem 18 anos ou mais.'); }
+    if (idade.value === 'menor') {
+      if ($('respNome').value.trim().length < 2) { marca('respNome'); return erroEm('contatoErro', 'Escreva o nome do responsável.'); }
+      var rw = soDig($('respWa').value); if (rw.length < 10 || rw.length > 13) { marca('respWa'); return erroEm('contatoErro', 'Confira o WhatsApp do responsável, com DDD.'); }
+      if (!$('autA2').checked) return erroEm('contatoErro', 'Falta o responsável marcar a autorização dele.');
+    }
+    if (!$('autA').checked) return erroEm('contatoErro', 'Pra seguir, marque a autorização do mapa.');
+    erroEm('contatoErro', '');
+    var menor = idade.value === 'menor';
+    $('eMenor').hidden = !menor; $('eQuem').textContent = menor ? 'dela' : 'minhas';
+    $('gerar').textContent = menor ? 'Mandar pra Lays' : 'Gerar meu mapa';
+    ir('p1');
+  });
+
+  // ---------- fotos (sem scan) ----------
+  var fotos = {}, modo = 'scan';
+  function prepara(src, max) {
+    // reduz a imagem e devolve JPEG
+    return new Promise(function (ok, nao) {
+      var url = URL.createObjectURL(src), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        var c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(b) : nao(); }, 'image/jpeg', 0.88);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); nao(); };
+      im.src = url;
+    });
+  }
+  $$('input[data-foto]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      var qual = inp.getAttribute('data-foto');
+      prepara(f, 1600).then(function (b) {
+        fotos[qual] = b; var img = $(qual === 'frente' ? 'prevFrente' : 'prevOlhos'); img.src = URL.createObjectURL(b); img.hidden = false;
+        $('fotosOk').disabled = !(fotos.frente && fotos.olhos); erroEm('fotosErro', '');
+      }).catch(function () { erroEm('fotosErro', 'Não consegui abrir essa imagem. Tente outra, em JPG ou PNG.'); });
+    });
+  });
+  $('fotosOk').addEventListener('click', function () { modo = 'fotos'; ir('autoriza'); });
+
+  // ---------- scan com a câmera ----------
+  var cam = { stream: null, lm: null, rodando: false, capt: {}, ultimo: 0, segura: {}, escuro: 0 };
+  var ORDEM = ['frente', 'direita', 'esquerda', 'perfil', 'olhos'];
+  var MP = '/mapa/mp';
+  function guia(t, s) { $('guiaTit').textContent = t; $('guiaSub').textContent = s || ''; }
+  function carregaModelo() {
+    if (cam.lm) return Promise.resolve(cam.lm);
+    return import(MP + '/vision_bundle.mjs').then(function (v) {
+      return v.FilesetResolver.forVisionTasks(MP).then(function (fs) {
+        var op = function (d) { return { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1 }; };
+        return v.FaceLandmarker.createFromOptions(fs, op('GPU')).catch(function () { return v.FaceLandmarker.createFromOptions(fs, op('CPU')); });
+      });
+    }).then(function (lm) { cam.lm = lm; return lm; });
+  }
+  function desenhaVeu(prog, alvo) {
+    // oval + anel que enche
+    var svg = $('veu'), W = window.innerWidth, H = window.innerHeight;
+    var rx = Math.min(W * 0.36, 190), ry = rx * 1.32, cx = W / 2, cy = H * 0.42;
+    var R = ry + 18, C = 2 * Math.PI * R, ns = 'http://www.w3.org/2000/svg';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.textContent = '';
+    var mk = function (t, a) { var e = document.createElementNS(ns, t); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    var def = mk('defs', {}), m = document.createElementNS(ns, 'mask'); m.setAttribute('id', 'mk'); def.appendChild(m);
+    var r1 = document.createElementNS(ns, 'rect'); r1.setAttribute('width', W); r1.setAttribute('height', H); r1.setAttribute('fill', '#fff'); m.appendChild(r1);
+    var e1 = document.createElementNS(ns, 'ellipse'); e1.setAttribute('cx', cx); e1.setAttribute('cy', cy); e1.setAttribute('rx', rx); e1.setAttribute('ry', ry); e1.setAttribute('fill', '#000'); m.appendChild(e1);
+    mk('rect', { width: W, height: H, fill: 'rgba(27,18,20,.55)', mask: 'url(#mk)' });
+    mk('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: 'none', stroke: alvo ? '#F6DCD6' : 'rgba(255,255,255,.5)', 'stroke-width': 2, 'stroke-dasharray': '6 8' });
+    mk('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: 'rgba(255,255,255,.25)', 'stroke-width': 7 });
+    mk('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: '#C49E57', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': (C * prog) + ' ' + C, transform: 'rotate(-90 ' + cx + ' ' + cy + ')' });
+  }
+  function abreCamera() {
+    erroEm('scanErro', '');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { erroEm('scanErro', 'Este navegador não abre a câmera. Tente pelo Chrome ou Safari atualizado, ou mande fotos.'); return; }
+    cam.capt = {}; cam.segura = {}; cam.escuro = 0;
+    $('cam').hidden = false; document.body.style.overflow = 'hidden'; $('ajuda').hidden = true;
+    desenhaVeu(0, false); guia('Abrindo a câmera...', 'Se o navegador perguntar, toque em Permitir.');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (st) {
+      cam.stream = st; var v = $('video'); v.srcObject = st;
+      return v.play().then(function () { guia('Preparando o scan...', 'Só um instante.'); return carregaModelo(); });
+    }).then(function () {
+      cam.rodando = true; guia('Encaixe o rosto no oval', 'Olhe pra câmera, com o rosto de frente.'); requestAnimationFrame(quadro);
+    }).catch(function (e) {
+      console.error('scan', e);
+      fechaCamera();
+      var negado = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      erroEm('scanErro', negado ? 'A câmera não foi liberada. Libere nas configurações do navegador, ou mande fotos.' : 'Não consegui abrir o scan neste aparelho. Tente de novo, ou mande fotos.');
+    });
+  }
+  function fechaCamera() {
+    cam.rodando = false;
+    if (cam.stream) cam.stream.getTracks().forEach(function (t) { t.stop(); });
+    cam.stream = null; $('video').srcObject = null; $('cam').hidden = true; document.body.style.overflow = '';
+  }
+  function capturaFrame(v, corte) {
+    var W = v.videoWidth, H = v.videoHeight, c = document.createElement('canvas');
+    var sx = 0, sy = 0, sw = W, sh = H;
+    if (corte) { sx = corte.x * W; sy = corte.y * H; sw = corte.w * W; sh = corte.h * H; }
+    var k = Math.min(1, 1600 / Math.max(sw, sh));
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.88); });
+  }
+  var amostra = document.createElement('canvas'); amostra.width = 48; amostra.height = 48;
+  function luzDoRosto(v, bb) {
+    var g = amostra.getContext('2d', { willReadFrequently: true });
+    g.drawImage(v, bb.x * v.videoWidth, bb.y * v.videoHeight, bb.w * v.videoWidth, bb.h * v.videoHeight, 0, 0, 48, 48);
+    var d = g.getImageData(0, 0, 48, 48).data, s = 0;
+    for (var i = 0; i < d.length; i += 4) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    return s / (d.length / 4);
+  }
+  function quadro(ts) {
+    if (!cam.rodando) return;
+    var v = $('video');
+    if (v.readyState >= 2 && ts - cam.ultimo > 90) {
+      cam.ultimo = ts;
+      var r = cam.lm.detectForVideo(v, performance.now());
+      analisaQuadro(v, r && r.faceLandmarks && r.faceLandmarks[0], ts);
+    }
+    requestAnimationFrame(quadro);
+  }
+  function analisaQuadro(v, L, ts) {
+    var feitos = ORDEM.filter(function (p) { return cam.capt[p]; }).length;
+    desenhaVeu(feitos / ORDEM.length, !!L);
+    if (!L) { guia(feitos ? 'Volte um pouco pra frente' : 'Encaixe o rosto no oval', 'Não estou vendo o seu rosto.'); return; }
+    var xs = L.map(function (p) { return p.x; }), ys = L.map(function (p) { return p.y; });
+    var bb = { x: Math.max(0, Math.min.apply(null, xs)), y: Math.max(0, Math.min.apply(null, ys)) };
+    bb.w = Math.min(1, Math.max.apply(null, xs)) - bb.x; bb.h = Math.min(1, Math.max.apply(null, ys)) - bb.y;
+    var luz = luzDoRosto(v, bb), escuro = luz < 75;
+    $('luz').textContent = escuro ? 'Pouca luz' : 'Luz boa'; $('luz').classList.toggle('ruim', escuro);
+    if (escuro) { guia('Pouca luz', 'Vire de frente pra uma janela ou acenda a luz.'); return; }
+    // giro: posição do nariz entre as laterais do rosto (0,5 = de frente)
+    var esq = L[234], dir = L[454], nariz = L[1], testa = L[10], queixo = L[152];
+    var giro = (nariz.x - esq.x) / ((dir.x - esq.x) || 1);
+    var incl = (nariz.y - testa.y) / ((queixo.y - testa.y) || 1);
+    var largura = bb.w;
+    var pose = null;
+    if (Math.abs(giro - 0.5) < 0.07 && incl > 0.45 && incl < 0.68) pose = largura > 0.62 ? 'perto' : 'frente';
+    else if (giro < 0.3) pose = giro < 0.18 ? 'perfilA' : 'ladoA';
+    else if (giro > 0.7) pose = giro > 0.82 ? 'perfilB' : 'ladoB';
+    var precisa = function (p) { return !cam.capt[p]; };
+    var alvo = null;
+    if (pose === 'frente' && precisa('frente') && largura > 0.25 && largura < 0.75) alvo = 'frente';
+    else if (cam.capt.frente && pose === 'ladoA' && precisa('direita')) alvo = 'direita';
+    else if (cam.capt.frente && pose === 'ladoB' && precisa('esquerda')) alvo = 'esquerda';
+    else if (cam.capt.frente && (pose === 'perfilA' || pose === 'perfilB') && precisa('perfil')) alvo = 'perfil';
+    else if (cam.capt.direita && cam.capt.esquerda && cam.capt.perfil && pose === 'perto' && precisa('olhos')) alvo = 'olhos';
+    // segura a pose um instante antes de capturar
+    if (alvo) {
+      if (cam.segura.alvo !== alvo) cam.segura = { alvo: alvo, desde: ts };
+      else if (ts - cam.segura.desde > 350 && !cam.segura.indo) {
+        cam.segura.indo = true;
+        var corte = null;
+        if (alvo === 'olhos') {
+          var ex = [33, 133, 263, 362, 70, 300, 105, 334, 145, 374].map(function (i) { return L[i]; });
+          var x0 = Math.min.apply(null, ex.map(function (p) { return p.x; })), x1 = Math.max.apply(null, ex.map(function (p) { return p.x; }));
+          var y0 = Math.min.apply(null, ex.map(function (p) { return p.y; })), y1 = Math.max.apply(null, ex.map(function (p) { return p.y; }));
+          var mx = (x1 - x0) * 0.18, my = (y1 - y0) * 0.6;
+          corte = { x: Math.max(0, x0 - mx), y: Math.max(0, y0 - my) }; corte.w = Math.min(1 - corte.x, x1 - x0 + 2 * mx); corte.h = Math.min(1 - corte.y, y1 - y0 + 2 * my);
+        }
+        capturaFrame(v, corte).then(function (b) { cam.capt[alvo] = b; cam.segura = {}; if (navigator.vibrate) navigator.vibrate(30); proximo(); });
+      }
+    } else cam.segura = {};
+    proximo(true);
+  }
+  function proximo(soTexto) {
+    var c = cam.capt;
+    if (!c.frente) guia('Olhe pra câmera', 'Rosto de frente, sem sorrir.');
+    else if (!c.direita || !c.esquerda || !c.perfil) guia('Gire a cabeça devagar', !c.direita || !c.esquerda ? 'Pra um lado, depois pro outro. O anel mostra o que falta.' : 'Agora vire bem de lado, até mostrar o perfil.');
+    else if (!c.olhos) guia('Chegue perto pros olhos', 'Aproxime o celular do rosto, olhando pra câmera.');
+    if (!soTexto && ORDEM.every(function (p) { return c[p]; })) { fechaCamera(); fotos = c; modo = 'scan'; ir('pronto'); }
+  }
+  $('abrirCamera').addEventListener('click', abreCamera);
+  $('camSair').addEventListener('click', function () { fechaCamera(); });
+  $('camAjuda').addEventListener('click', function () { $('ajuda').hidden = false; });
+  $('fecharAjuda').addEventListener('click', function () { $('ajuda').hidden = true; });
+  $('refazer').addEventListener('click', function () { ir('scan', true); abreCamera(); });
+  window.addEventListener('resize', function () { if (cam.rodando) desenhaVeu(ORDEM.filter(function (p) { return cam.capt[p]; }).length / ORDEM.length, false); });
+
+  // ---------- mandar e gerar ----------
+  var MSGS = ['Analisando seu rostinho...', 'Medindo seu rosto com régua invisível...', 'Descobrindo onde vai o contorno sem cara de sujeira...', 'Escolhendo a técnica de sombra pro seu olho...', 'Montando seu mapa com carinho...'];
+  var mapa = null, chave = null, id = null, msgT = null;
+  function respostas() {
+    var r = {}; Object.keys(Q).forEach(function (k) { r[k] = val(k); });
+    r.alergia_outra = r.alergia.indexOf('Outra') >= 0 ? $('q-alergia_outra').value.trim() : '';
+    return r;
+  }
+  $('gerar').addEventListener('click', function () {
+    if (!$('autC').checked || !$('autD').checked) return erroEm('autErro', 'Pra fazer o mapa, marque as duas primeiras autorizações.');
+    erroEm('autErro', '');
+    var menor = (document.querySelector('input[name=idade]:checked') || {}).value === 'menor';
+    var dados = {
+      tipo: tipo, turma: turma ? turma.cod : '', nome: $('nome').value.trim(), wa: $('wa').value, email: $('email').value.trim(),
+      menor: menor, resp_nome: $('respNome').value.trim(), resp_wa: $('respWa').value, modo: modo, respostas: respostas(),
+      autorizacoes: { A: $('autA').checked, A2: menor && $('autA2').checked, B: !menor && $('autB').checked, C: true, D: true, E: $('autE').checked },
+    };
+    var poses = modo === 'scan' ? ORDEM : ['frente', 'olhos'];
+    var fd = new FormData(); fd.append('dados', JSON.stringify(dados));
+    poses.forEach(function (p, i) { fd.append('foto' + i, fotos[p], p + '.jpg'); });
+    ir('carregando');
+    var i = 0; $('msg').textContent = menor ? 'Mandando pra Lays...' : MSGS[0];
+    if (!menor) msgT = setInterval(function () { $('msg').textContent = MSGS[++i % MSGS.length]; }, 7000);
+    fetch('/api/mapa', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false, erro: 'servidor' }; }); }).then(function (j) {
+      clearInterval(msgT);
+      if (j.ok && j.status === 'aguardando_responsavel') { historico = []; ir('menorOk', true); return; }
+      if (j.ok) { id = j.id; chave = j.chave; mapa = j.mapa; historico = []; mostraMapa(true); return; }
+      ir('autoriza', true);
+      var E = { turma: 'O código da turma não vale mais. Volte e confira, ou faça o mapa sem ser aluna.', limite: 'Hoje já foram muitos mapas por aqui. Tente de novo amanhã, ou fale com a Lays no WhatsApp.',
+        sem_rosto: 'Não consegui ver o seu rosto nas imagens. Refaça o scan com mais luz e o rosto inteiro no oval.', dados: 'Faltou alguma informação. Volte e confira as respostas.' };
+      alerta(E[j.erro] || 'Deu um tropeço aqui do meu lado e o mapa não saiu. Tente de novo em instantes. Suas respostas continuam aqui.');
+    }).catch(function () { clearInterval(msgT); ir('autoriza', true); alerta('Sem conexão. Confira a internet e toque em "Gerar meu mapa" de novo.'); });
+  });
+
+  // ---------- resultado ----------
+  var T = function (i, t) { $(i).textContent = t == null ? '' : String(t); };
+  function mostraMapa(recemFeito) {
+    var a = mapa.analise;
+    T('rOi', 'prontinho, ' + (mapa.nome.split(' ')[0] || 'você'));
+    T('rRosto', a.rosto.formato); T('rOlhos', a.olhos.formato); T('rPele', a.pele.tipo || '-');
+    T('rRostoX', a.rosto.explicacao); T('rOlhosX', a.olhos.explicacao); T('rSombra', a.olhos.sombra); T('rPeleX', a.pele.explicacao);
+    T('rContorno', a.aplicacao.contorno); T('rBlush', a.aplicacao.blush); T('rIlum', a.aplicacao.iluminador);
+    $('rCroqui').src = '/mapa/croqui-' + a.croqui + '.jpg'; $('rCroqui').alt = 'Croqui do rosto ' + a.rosto.formato.toLowerCase() + ': onde passar contorno, blush e iluminador';
+    $('rOlhoImg').src = '/mapa/olho-' + a.olho_img + '.jpg'; $('rOlhoImg').alt = 'Técnica de sombra pro olho ' + a.olhos.formato.toLowerCase();
+    var ol = $('rTec'); ol.textContent = ''; a.tecnica.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    $('rAviso').hidden = !a.aviso_foto; if (a.aviso_foto) T('rAviso', 'Sobre as fotos: ' + a.aviso_foto + ' A Lays confere com você.');
+    if (mapa.nota != null) { $('notaOk').hidden = false; $('notas').parentNode.querySelector('b').hidden = true; $('notas').hidden = true; $('notaLeg').hidden = true; }
+    ir('resultado', true); $('passos').hidden = !recemFeito;
+    if (!mapa.pdf) setTimeout(function () { montaPdf().then(enviaPdf).catch(function (e) { console.error(e); }); }, 600);
+  }
+  // notas de 0 a 10
+  var nota = null;
+  for (var n = 0; n <= 10; n++) (function (n) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () { nota = n; $$('#notas button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('notaMais').hidden = false; });
+    $('notas').appendChild(b);
+  })(n);
+  $('mandarNota').addEventListener('click', function () {
+    if (nota === null) return; var b = this; b.disabled = true;
+    fetch('/api/mapa/' + id + '/nota?k=' + chave, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nota: nota, texto: $('notaTxt').value }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw 0; $('notaMais').hidden = true; $('notas').hidden = true; $('notaLeg').hidden = true; $('notas').parentNode.querySelector('b').hidden = true; $('notaOk').hidden = false; })
+      .catch(function () { b.disabled = false; });
+  });
+
+  // ---------- PDF ----------
+  var pdfBlob = null;
+  function carregaScript(src) { return new Promise(function (ok, nao) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = nao; document.head.appendChild(s); }); }
+  function img(el, src) { return new Promise(function (ok) { el.onload = el.onerror = function () { ok(); }; el.src = src; }); }
+  function montaPdf() {
+    if (pdfBlob) return Promise.resolve(pdfBlob);
+    var a = mapa.analise;
+    T('fNome', (a.aluna || mapa.nome).slice(0, 28)); T('fData', new Date(mapa.pronto ? mapa.pronto.replace(' ', 'T') + 'Z' : Date.now()).toLocaleDateString('pt-BR'));
+    T('fRosto', a.rosto.formato); T('fRostoX', a.rosto.explicacao); T('fOlhos', a.olhos.formato); T('fOlhosX', a.olhos.explicacao); T('fSombra', a.olhos.sombra);
+    T('fPele', a.pele.tipo || '-'); T('fPeleX', a.pele.explicacao); T('fContorno', a.aplicacao.contorno); T('fBlush', a.aplicacao.blush); T('fIlum', a.aplicacao.iluminador);
+    var ol = $('fTec'); ol.textContent = ''; a.tecnica.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    $('fAviso').hidden = !a.aviso_foto; if (a.aviso_foto) T('fAviso', 'Observação sobre as fotos: ' + a.aviso_foto + ' A Lays confere com você na aula.');
+    var temFoto = fotos && fotos.frente;
+    $('fFoto').hidden = !temFoto; $('folha').querySelector('.l1').style.gridTemplateColumns = temFoto ? '200px 1fr' : '1fr';
+    return Promise.all([
+      carregaScript('/mapa/html2canvas.min.js'), carregaScript('/mapa/jspdf.umd.min.js'),
+      img($('fCroqui'), '/mapa/croqui-' + a.croqui + '.jpg'), img($('fOlho'), '/mapa/olho-' + a.olho_img + '.jpg'),
+      temFoto ? img($('fFoto'), URL.createObjectURL(fotos.frente)) : Promise.resolve(),
+      document.fonts && document.fonts.ready,
+    ]).then(function () {
+      return window.html2canvas($('folha'), { scale: 2, backgroundColor: '#FBF4EF', logging: false, useCORS: true, x: 0, y: 0, scrollX: 0, scrollY: 0, windowWidth: 794 });
+    }).then(function (c) {
+      var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 595.28, 841.89);
+      pdfBlob = pdf.output('blob'); return pdfBlob;
+    });
+  }
+  function enviaPdf(b) {
+    if (!id || !chave || mapa.pdf) return;
+    return fetch('/api/mapa/' + id + '/pdf?k=' + chave, { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: b })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (j.ok) { mapa.pdf = true; if (j.email) T('pdfStatus', 'Também mandei o PDF pro seu e-mail.'); }
+      }).catch(function () {});
+  }
+  $('baixar').addEventListener('click', function () {
+    var b = this; b.disabled = true; T('pdfStatus', 'Montando o PDF...');
+    montaPdf().then(function (blob) {
+      var u = URL.createObjectURL(blob), l = document.createElement('a');
+      l.href = u; l.download = 'Mapa do Meu Rosto - ' + mapa.nome.replace(/[\\/:*?"<>|]/g, '') + '.pdf'; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      b.disabled = false; if ($('pdfStatus').textContent === 'Montando o PDF...') T('pdfStatus', '');
+      enviaPdf(blob);
+    }).catch(function () { b.disabled = false; T('pdfStatus', 'Não consegui montar o PDF agora. Tente de novo.'); });
+  });
+
+  // ---------- início: qual página abrir ----------
+  function avisa(t, x) { T('avTit', t); T('avTxt', x); ir('aviso', true); }
+  var cam1 = location.pathname.replace(/\/+$/, '');
+  var mVer = /^\/mapa\/ver\/([a-f0-9]{16})$/.exec(cam1), mCod = /^\/mapa\/([a-z0-9]{7,8})$/i.exec(cam1);
+  if (mVer) {
+    id = mVer[1]; chave = new URLSearchParams(location.search).get('k') || '';
+    $$('[data-tela]').forEach(function (s) { s.hidden = true; });
+    fetch('/api/mapa/' + id + '?k=' + encodeURIComponent(chave), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) return avisa('Link não encontrado', 'Confira se o link está inteiro. Se continuar, fale com a Lays no WhatsApp.');
+      mapa = j.mapa; fotos = null;
+      if (mapa.status === 'pronto') return mostraMapa(false);
+      if (mapa.status === 'aguardando_responsavel') return avisa('Quase lá', 'A Lays ainda está confirmando com o seu responsável. Assim que ele confirmar, o mapa aparece aqui.');
+      avisa('Seu mapa está a caminho', 'A Lays está cuidando do seu mapa e te avisa pelo WhatsApp.');
+    }).catch(function () { avisa('Sem conexão', 'Confira a internet e abra o link de novo.'); });
+  } else if (mCod) {
+    ir('sobre', true);
+    buscaTurma(mCod[1].toUpperCase()).then(function (t) {
+      if (t) { $('cod').value = t.cod; $('entrarAluna').closest('.card').querySelector('.sub').textContent = 'Achei a sua turma: ' + t.nome + '. É só entrar.'; }
+    }).catch(function () {});
+  } else ir('sobre', true);
+})();
+</script>
+</body>
+</html>

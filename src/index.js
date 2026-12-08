@@ -6,6 +6,7 @@
 
 import { confereAcesso } from './acesso.js';
 import PAINEL from './painel.html';
+import { TABELA_MAPAS, apiMapa, gerarMapa, limpaFotos } from './mapa.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -23,6 +24,7 @@ const TABELAS = [
      criado TEXT NOT NULL DEFAULT (datetime('now')),
      cod TEXT NOT NULL UNIQUE, data TEXT NOT NULL, hora TEXT, local TEXT,
      vagas INTEGER, preco TEXT, status TEXT NOT NULL DEFAULT 'aberta')`,
+  TABELA_MAPAS,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
@@ -36,6 +38,7 @@ const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const soDigitos = (v) => texto(v, 30).replace(/\D/g, '');
 
 async function api(request, env, url) {
+  if (url.pathname === '/api/mapa' || url.pathname.startsWith('/api/mapa/')) return apiMapa(request, env, url, null, () => preparaBanco(env.DB));
   if (url.pathname === '/api/turma' && request.method === 'GET') {
     const cod = texto(url.searchParams.get('cod'), 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (cod.length < 7) return json({ ok: false, erro: 'turma' }, 404);
@@ -128,16 +131,44 @@ async function painel(request, env, url) {
   }
   await preparaBanco(env.DB);
   if (p === '/painel/api/dados' && request.method === 'GET') {
-    const [a, b, c] = await env.DB.batch([
+    const [a, b, c, d] = await env.DB.batch([
       env.DB.prepare('SELECT * FROM pedidos ORDER BY id DESC LIMIT 500'),
       env.DB.prepare('SELECT * FROM espera ORDER BY id DESC LIMIT 500'),
       env.DB.prepare('SELECT * FROM turmas ORDER BY data DESC, cod LIMIT 200'),
+      env.DB.prepare(`SELECT id, criado, tipo, turma, nome, wa, email, menor, resp_nome, resp_wa, status, pronto, pdf, email_enviado, fotos_apagadas, nota, nota_txt, visto,
+        json_extract(analise, '$.rosto.formato') AS rosto, json_extract(analise, '$.olhos.formato') AS olhos, json_extract(analise, '$.pele.tipo') AS pele
+        FROM mapas ORDER BY criado DESC LIMIT 500`),
     ]);
-    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), status: STATUS });
+    return json({ ok: true, email, pedidos: a.results, espera: b.results, turmas: c.results.map(comNome), mapas: d.results, status: STATUS });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');
     if (!origem || new URL(origem).host !== url.host) return json({ ok: false, erro: 'origem' }, 403);
+  }
+  const pm = /^\/painel\/api\/mapa\/([a-f0-9]{16})(?:\/(gerar|arquivo\/(frente|direita|esquerda|perfil|olhos|mapa)))?$/.exec(p);
+  if (pm) {
+    const m = await env.DB.prepare('SELECT * FROM mapas WHERE id = ?').bind(pm[1]).first();
+    if (!m) return json({ ok: false, erro: 'mapa' }, 404);
+    if (pm[2] === 'gerar' && request.method === 'POST') {
+      if (!['aguardando_responsavel', 'erro'].includes(m.status)) return json({ ok: false, erro: 'status' }, 409);
+      await env.DB.prepare("UPDATE mapas SET status = 'analisando' WHERE id = ?").bind(m.id).run();
+      const r = await gerarMapa(env, m.id);
+      return json(r.ok ? { ok: true } : r, r.ok ? 200 : 502);
+    }
+    if (pm[3] && request.method === 'GET') {
+      if (!env.FOTOS) return json({ ok: false }, 503);
+      const o = await env.FOTOS.get('mapas/' + m.id + '/' + pm[3] + (pm[3] === 'mapa' ? '.pdf' : '.jpg'));
+      if (!o) return json({ ok: false, erro: 'arquivo' }, 404);
+      return new Response(o.body, { headers: { 'content-type': pm[3] === 'mapa' ? 'application/pdf' : 'image/jpeg', 'cache-control': 'private, no-store' } });
+    }
+    if (!pm[2] && request.method === 'GET') {
+      const out = Object.assign({}, m);
+      delete out.chave; delete out.ip;
+      for (const k of ['autorizacoes', 'respostas', 'fotos', 'analise']) out[k] = m[k] ? JSON.parse(m[k]) : null;
+      out.link = 'https://' + url.host + '/mapa/ver/' + m.id + '?k=' + m.chave;
+      return json({ ok: true, mapa: out });
+    }
+    return json({ ok: false, erro: 'rota' }, 404);
   }
   if (p === '/painel/api/turma' && request.method === 'POST') {
     let d;
@@ -158,6 +189,10 @@ async function painel(request, env, url) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    await preparaBanco(env.DB);
+    ctx.waitUntil(limpaFotos(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/painel' || url.pathname.startsWith('/painel/')) {
@@ -166,13 +201,21 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       try { return await api(request, env, url); } catch (e) { console.error(e); return json({ ok: false, erro: 'servidor' }, 500); }
     }
-    const previa = url.hostname.endsWith('.workers.dev');
+    const previa = url.hostname.endsWith('.workers.dev') || env.PREVIA === '1';
     const arquivo = /\.[a-z0-9]+$/i.test(url.pathname);
     if (!previa) {
-      if (arquivo && url.pathname !== '/site.html') return env.ASSETS.fetch(request);
+      if (arquivo && url.pathname !== '/site.html' && url.pathname !== '/mapa.html') return env.ASSETS.fetch(request);
       return env.ASSETS.fetch(new Request(new URL('/embreve.html', url), request));
     }
     if (arquivo) return env.ASSETS.fetch(request);
+    if (/^\/mapa(\/[a-z0-9]{7,8}|\/ver\/[a-f0-9]{16})?\/?$/i.test(url.pathname)) {
+      const mp = await env.ASSETS.fetch(new Request(new URL('/mapa.html', url), request));
+      const rm = new Response(mp.body, mp);
+      rm.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      rm.headers.set('Referrer-Policy', 'no-referrer');
+      rm.headers.set('Permissions-Policy', 'camera=(self)');
+      return rm;
+    }
     const r = await env.ASSETS.fetch(new Request(new URL('/site.html', url), request));
     const resp = new Response(r.body, r);
     resp.headers.set('X-Robots-Tag', 'noindex, nofollow');

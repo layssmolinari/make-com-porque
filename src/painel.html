@@ -46,7 +46,21 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .principal { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--vinho); color: #fff; font: 600 14px Montserrat, sans-serif; cursor: pointer; }
 .principal:disabled { opacity: .4; cursor: default; }
 .cod { font-weight: 700; letter-spacing: .05em; color: #6B4A12; }
+.ficha { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.ficha h2 { margin: 0; font: 600 20px Lora, serif; color: var(--vinho); }
+.ficha h3 { margin: 0 0 6px; font: 600 16px Lora, serif; color: var(--vinho); }
+.ficha dl { margin: 0; display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 6px 12px; font-size: 14px; }
+.ficha dt { color: var(--suave); font-weight: 600; }
+.ficha dd { margin: 0; }
+.ficha .fts { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.ficha .fts img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; border: 1px solid var(--linha); background: #f3e9e2; }
+.ficha .fts img.olhos { aspect-ratio: 16/9; grid-column: span 2; }
+.ficha .nota-lays { background: #FDF3E1; border: 1px solid #EBD3A3; border-radius: 12px; padding: 12px; font-size: 14px; }
+.selo { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #F6E2B8; color: #6B4A12; margin-left: 6px; vertical-align: middle; }
+.selo.ok { background: #E3F1E8; color: #23603C; }
+.selo.ruim { background: #FDF0EE; color: #A33A2E; }
 @media (max-width: 640px) {
+  .ficha dl { grid-template-columns: 1fr; }
   .form { grid-template-columns: 1fr; }
   .item { grid-template-columns: 1fr; }
   .acoes { grid-column: 1; grid-row: auto; justify-content: flex-start; }
@@ -64,6 +78,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     <button class="aba" role="tab" id="aba-pedidos" aria-selected="true">Pedidos de vaga<span class="conta" id="n-pedidos">0</span></button>
     <button class="aba" role="tab" id="aba-espera" aria-selected="false">Lista de espera<span class="conta" id="n-espera">0</span></button>
     <button class="aba" role="tab" id="aba-turmas" aria-selected="false">Turmas<span class="conta" id="n-turmas">0</span></button>
+    <button class="aba" role="tab" id="aba-mapas" aria-selected="false">Mapas<span class="conta" id="n-mapas">0</span></button>
   </div>
   <div id="area-turma" hidden>
     <button class="principal" id="nova-turma" type="button" style="margin-bottom: 14px">+ Turma</button>
@@ -111,7 +126,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 
   function montaFiltro() {
     var s = $('f-status'); s.textContent = '';
-    if (aba === 'turmas') return;
+    if (aba === 'turmas' || aba === 'mapas') return;
     var ops = [['abertos', 'Em aberto'], ['todos', 'Todos']].concat((dados.status[aba] || []).map(function (k) { return [k, NOMES[k] || k]; }));
     ops.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
     if (!ops.some(function (o) { return o[0] === filtro; })) filtro = 'abertos';
@@ -121,9 +136,11 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
   function desenha() {
     var lista = $('lista'); lista.textContent = '';
     $('n-turmas').textContent = dados.turmas.filter(function (t) { return t.status !== 'encerrada'; }).length;
+    $('n-mapas').textContent = (dados.mapas || []).length;
     $('area-turma').hidden = aba !== 'turmas';
-    $('filtro').hidden = aba === 'turmas';
+    $('filtro').hidden = aba === 'turmas' || aba === 'mapas';
     if (aba === 'turmas') { desenhaTurmas(lista); }
+    if (aba === 'mapas') { desenhaMapas(lista); return; }
     $('n-pedidos').textContent = dados.pedidos.filter(function (r) { return !FECHADOS[r.status]; }).length;
     $('n-espera').textContent = dados.espera.filter(function (r) { return !FECHADOS[r.status]; }).length;
     if (aba === 'turmas') return;
@@ -167,6 +184,83 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
       c.appendChild(acoes);
       lista.appendChild(c);
     });
+  }
+
+  var ST_MAPA = { pronto: ['Pronto', 'ok'], aguardando_responsavel: ['Confirmar com o responsável', ''], analisando: ['Analisando', ''], erro: ['Deu erro na análise', 'ruim'], sem_rosto: ['Sem rosto nas fotos', 'ruim'] };
+  function selo(st) { var x = ST_MAPA[st] || [st, '']; return el('span', 'selo ' + x[1], x[0]); }
+  function desenhaMapas(lista) {
+    var ms = dados.mapas || [];
+    if (!ms.length) { lista.appendChild(el('div', 'vazio', 'Nenhum mapa ainda. Os mapas feitos no site aparecem aqui.')); return; }
+    ms.forEach(function (m) {
+      var c = el('div', 'item');
+      var n = el('div', 'nome', m.nome); n.appendChild(selo(m.status)); c.appendChild(n);
+      var partes = [m.turma ? 'Turma ' + m.turma : 'Público', m.menor ? 'Menor de 18' : '', data(m.criado)];
+      if (m.rosto) partes.push('Rosto ' + m.rosto + ', olho ' + String(m.olhos || '').toLowerCase() + ', pele ' + String(m.pele || '-').toLowerCase());
+      if (m.nota != null) partes.push('Nota ' + m.nota);
+      c.appendChild(el('div', 'info', partes.filter(Boolean).join(' · ')));
+      var acoes = el('div', 'acoes');
+      var ab = el('button', 'wa', 'Abrir'); ab.type = 'button'; ab.style.border = '0'; ab.style.cursor = 'pointer';
+      ab.addEventListener('click', function () { abreFicha(m.id); });
+      acoes.appendChild(ab); c.appendChild(acoes); lista.appendChild(c);
+    });
+  }
+  function abreFicha(id) {
+    var lista = $('lista'); lista.textContent = ''; lista.appendChild(el('div', 'vazio', 'Abrindo…'));
+    fetch('/painel/api/mapa/' + id, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw 0; fichaMapa(j.mapa);
+    }).catch(function () { lista.textContent = ''; lista.appendChild(el('div', 'erro', 'Não consegui abrir esse mapa.')); });
+  }
+  function dl(pares) { var d = el('dl'); pares.forEach(function (p) { if (p[1] == null || p[1] === '') return; d.appendChild(el('dt', null, p[0])); d.appendChild(el('dd', null, Array.isArray(p[1]) ? p[1].join('; ') : String(p[1]))); }); return d; }
+  function fichaMapa(m) {
+    var lista = $('lista'); lista.textContent = '';
+    var f = el('div', 'ficha');
+    var volta = el('button', 'aba', '‹ Todos os mapas'); volta.type = 'button'; volta.addEventListener('click', function () { desenha(); }); f.appendChild(volta);
+    var h = el('h2', null, m.nome); h.appendChild(selo(m.status)); f.appendChild(h);
+    var acoes = el('div', 'acoes'); acoes.style.justifyContent = 'flex-start';
+    var wa = el('a', 'wa', 'WhatsApp dela'); wa.href = linkWa(m.wa, m.nome); wa.target = '_blank'; wa.rel = 'noopener'; acoes.appendChild(wa);
+    if (m.status === 'pronto') {
+      var lk = el('a', 'wa', 'Mandar o link do mapa'); lk.target = '_blank'; lk.rel = 'noopener';
+      var d = String(m.wa); if (d.indexOf('55') !== 0 || d.length < 12) d = '55' + d;
+      lk.href = 'https://wa.me/' + d + '?text=' + encodeURIComponent('Oi, ' + m.nome.split(' ')[0] + '! Seu Mapa do Meu Rosto está pronto: ' + m.link);
+      acoes.appendChild(lk);
+      if (m.pdf) { var pdf = el('a', 'aba', 'Abrir o PDF'); pdf.href = '/painel/api/mapa/' + m.id + '/arquivo/mapa'; pdf.target = '_blank'; pdf.style.display = 'inline-flex'; pdf.style.alignItems = 'center'; pdf.style.textDecoration = 'none'; acoes.appendChild(pdf); }
+    }
+    if ((m.status === 'aguardando_responsavel' || m.status === 'erro') && !m.fotos_apagadas) {
+      var g = el('button', 'principal', m.status === 'erro' ? 'Tentar a análise de novo' : 'Responsável confirmou: gerar o mapa'); g.type = 'button';
+      g.addEventListener('click', function () {
+        if (m.status === 'aguardando_responsavel' && !window.confirm('Você já confirmou com ' + (m.resp_nome || 'o responsável') + ' pelo WhatsApp?')) return;
+        g.disabled = true; g.textContent = 'Analisando… (até 2 minutos)';
+        fetch('/painel/api/mapa/' + m.id + '/gerar', { method: 'POST', credentials: 'same-origin' }).then(function (r) { return r.json(); })
+          .then(function (j) { aviso(j.ok ? 'Mapa pronto. Mande o link pra ela.' : 'A análise não saiu. Tente de novo.'); carrega(); abreFicha(m.id); })
+          .catch(function () { aviso('A análise não saiu. Tente de novo.'); abreFicha(m.id); });
+      });
+      acoes.appendChild(g);
+    }
+    f.appendChild(acoes);
+    if (m.menor) f.appendChild(el('div', 'nota-lays', 'Menor de 18. Responsável: ' + (m.resp_nome || '-') + ' · ' + fone(m.resp_wa) + '. Confirme com ele pelo WhatsApp antes de gerar o mapa.'));
+    var A = m.analise;
+    if (A) {
+      var s1 = el('div'); s1.appendChild(el('h3', null, 'Resultado'));
+      s1.appendChild(dl([['Rosto', A.rosto.formato + ' · ' + A.rosto.explicacao], ['Olhos', A.olhos.formato + ' · ' + A.olhos.explicacao], ['Na sombra', A.olhos.sombra], ['Pele', (A.pele.tipo || '-') + ' · ' + A.pele.explicacao],
+        ['Contorno', A.aplicacao.contorno], ['Blush', A.aplicacao.blush], ['Iluminador', A.aplicacao.iluminador], ['Técnica', A.tecnica], ['Aviso das fotos', A.aviso_foto]]));
+      f.appendChild(s1);
+      if (A.para_lays) { var pl = el('div', 'nota-lays'); pl.appendChild(el('b', null, 'Pra você conferir')); pl.appendChild(el('p', null, A.para_lays.o_que_ela_acha || '')); (A.para_lays.observacoes || []).forEach(function (o) { pl.appendChild(el('p', null, '• ' + o)); }); f.appendChild(pl); }
+    }
+    if (m.erro) f.appendChild(el('div', 'nota-lays', 'Erro: ' + m.erro));
+    var r = m.respostas || {}, s2 = el('div'); s2.appendChild(el('h3', null, 'Respostas'));
+    s2.appendChild(dl([['Turma', m.turma || 'Público'], ['WhatsApp', fone(m.wa)], ['E-mail', m.email], ['Relação com a make', r.relacao], ['Frequência', r.frequencia], ['Tempo', r.tempo], ['O que irrita', r.irrita], ['Maior problema', r.problema],
+      ['Rosto (o que ela acha)', r.formato], ['Pele (o que ela diz)', r.pele], ['Alergia', (r.alergia || []).concat(r.alergia_outra ? ['Outra: ' + r.alergia_outra] : []).filter(function (x) { return x !== 'Outra'; })], ['Quer aprender', r.aprender],
+      ['Nota', m.nota != null ? m.nota + (m.nota_txt ? ' · ' + m.nota_txt : '') : ''], ['Mapa por e-mail', m.email_enviado ? 'Mandado em ' + data(m.email_enviado) : ''], ['Abriu o link', m.visto ? data(m.visto) : '']]));
+    f.appendChild(s2);
+    var au = m.autorizacoes || {}, N = { A: 'A · mapa e transferência', A2: 'A2 · responsável', B: 'B · novidades', C: 'C · fotos e respostas', D: 'D · análise com IA', E: 'E · uso de imagem' };
+    var s3 = el('div'); s3.appendChild(el('h3', null, 'Autorizações'));
+    s3.appendChild(dl(Object.keys(N).map(function (k) { return [N[k], au[k] ? 'Sim, em ' + new Date(au[k]).toLocaleString('pt-BR') : 'Não']; })));
+    f.appendChild(s3);
+    var s4 = el('div'); s4.appendChild(el('h3', null, 'Fotos'));
+    if (m.fotos_apagadas) s4.appendChild(el('p', 'info', 'Apagadas em ' + data(m.fotos_apagadas) + ' (90 dias).'));
+    else { var fts = el('div', 'fts'); (m.fotos || []).forEach(function (p) { var im = el('img', p === 'olhos' ? 'olhos' : null); im.alt = p; im.loading = 'lazy'; im.src = '/painel/api/mapa/' + m.id + '/arquivo/' + p; fts.appendChild(im); }); s4.appendChild(fts); s4.appendChild(el('p', 'info', 'Somem sozinhas 90 dias depois do mapa pronto.')); }
+    f.appendChild(s4);
+    lista.appendChild(f); window.scrollTo(0, 0);
   }
 
   function atualizaGerado() {
@@ -224,12 +318,14 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     $('aba-pedidos').setAttribute('aria-selected', nova === 'pedidos');
     $('aba-espera').setAttribute('aria-selected', nova === 'espera');
     $('aba-turmas').setAttribute('aria-selected', nova === 'turmas');
+    $('aba-mapas').setAttribute('aria-selected', nova === 'mapas');
     if (nova !== 'turmas') fechaForm();
     if (dados) { montaFiltro(); desenha(); }
   }
   $('aba-pedidos').addEventListener('click', function () { trocaAba('pedidos'); });
   $('aba-espera').addEventListener('click', function () { trocaAba('espera'); });
   $('aba-turmas').addEventListener('click', function () { trocaAba('turmas'); });
+  $('aba-mapas').addEventListener('click', function () { trocaAba('mapas'); });
   $('f-status').addEventListener('change', function (e) { filtro = e.target.value; desenha(); });
   $('atualizar').addEventListener('click', carrega);
   carrega();

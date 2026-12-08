@@ -11,6 +11,8 @@
   },
   "workers_dev": true,
   "rules": [ { "type": "Text", "globs": ["**/*.html"], "fallthrough": true } ],
+  "r2_buckets": [ { "binding": "FOTOS", "bucket_name": "make-com-porque-fotos" } ],
+  "triggers": { "crons": [ "17 6 * * *" ] },
   "d1_databases": [
     { "binding": "DB", "database_name": "make-com-porque-db", "database_id": "31bbc6a8-1842-4472-a4e4-8b2fbf1129f5" }
   ]
