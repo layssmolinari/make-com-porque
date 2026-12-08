@@ -107,7 +107,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
       <label class="campo">Preço<input type="text" id="t-preco" placeholder="Ex.: R$ 340" maxlength="40"></label>
       <label class="campo" id="t-status-campo" hidden>Situação<select id="t-status"><option value="aberta">Aberta</option><option value="lotada">Lotada</option><option value="encerrada">Encerrada</option></select></label>
       <p class="gerado" id="t-gerado">Escolha a data: o código e o link são gerados sozinhos.</p>
-      <div class="botoes"><button class="principal" id="t-salvar" type="submit" disabled>Criar turma</button><button class="aba" id="t-cancelar" type="button">Cancelar</button></div>
+      <div class="botoes"><button class="principal" id="t-salvar" type="submit" disabled>Criar turma</button><button class="aba" id="t-cancelar" type="button">Cancelar</button><button class="aba" id="t-excluir" type="button" hidden style="border-color:#A33A2E;color:#A33A2E">Excluir turma</button></div>
     </form>
   </div>
   <div class="filtro" id="filtro">
@@ -198,10 +198,19 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
       cp.addEventListener('click', function () { var l = linkTurma(t.cod); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { aviso('Link copiado: ' + l); }, function () { window.prompt('Copie o link:', l); }); });
       var ed = el('button', 'wa', 'Editar'); ed.type = 'button'; ed.style.border = '0'; ed.style.cursor = 'pointer';
       ed.addEventListener('click', function () { abreForm(t); });
-      acoes.appendChild(cp); acoes.appendChild(ed);
+      var ex = el('button', 'aba', 'Excluir'); ex.type = 'button'; ex.style.borderColor = '#A33A2E'; ex.style.color = '#A33A2E';
+      ex.addEventListener('click', function () { excluiTurma(t); });
+      acoes.appendChild(cp); acoes.appendChild(ed); acoes.appendChild(ex);
       c.appendChild(acoes);
       lista.appendChild(c);
     });
+  }
+  function excluiTurma(t) {
+    if (!window.confirm('Excluir a ' + t.nome.charAt(0).toLowerCase() + t.nome.slice(1) + '?\n\nO código ' + t.cod + ' e o link dela param de funcionar no Mapa. Os mapas e os pedidos que já chegaram continuam no painel. Não dá pra desfazer.')) return;
+    fetch('/painel/api/turma/excluir', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: t.id }) })
+      .then(function (x) { return x.json(); })
+      .then(function (j) { if (!j.ok) throw 0; aviso('Turma excluída'); fechaForm(); carrega(); })
+      .catch(function () { aviso('Não excluiu. Tente de novo.'); });
   }
 
   var ST_MAPA = { pronto: ['Pronto', 'ok'], aguardando_responsavel: ['Confirmar com o responsável', ''], analisando: ['Analisando', ''], erro: ['Deu erro na análise', 'ruim'], sem_rosto: ['Sem rosto nas fotos', 'ruim'] };
@@ -219,8 +228,17 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
       var acoes = el('div', 'acoes');
       var ab = el('button', 'wa', 'Abrir'); ab.type = 'button'; ab.style.border = '0'; ab.style.cursor = 'pointer';
       ab.addEventListener('click', function () { abreFicha(m.id); });
-      acoes.appendChild(ab); c.appendChild(acoes); lista.appendChild(c);
+      var ex = el('button', 'aba', 'Excluir'); ex.type = 'button'; ex.style.borderColor = '#A33A2E'; ex.style.color = '#A33A2E';
+      ex.addEventListener('click', function () { excluiMapa(m); });
+      acoes.appendChild(ab); acoes.appendChild(ex); c.appendChild(acoes); lista.appendChild(c);
     });
+  }
+  function excluiMapa(m) {
+    if (!window.confirm('Excluir o mapa de ' + m.nome + '?\n\nApaga o resultado, as respostas, as autorizações, as fotos e o PDF. O link do mapa que ela recebeu para de funcionar. Não dá pra desfazer.')) return;
+    fetch('/painel/api/mapa/' + m.id + '/excluir', { method: 'POST', credentials: 'same-origin' })
+      .then(function (x) { return x.json(); })
+      .then(function (j) { if (!j.ok) throw 0; aviso('Mapa excluído'); carrega(); })
+      .catch(function () { aviso('Não excluiu. Tente de novo.'); });
   }
   function abreFicha(id) {
     var lista = $('lista'); lista.textContent = ''; lista.appendChild(el('div', 'vazio', 'Abrindo…'));
@@ -254,6 +272,9 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
       });
       acoes.appendChild(g);
     }
+    var exm = el('button', 'aba', 'Excluir este mapa'); exm.type = 'button'; exm.style.borderColor = '#A33A2E'; exm.style.color = '#A33A2E';
+    exm.addEventListener('click', function () { excluiMapa(m); });
+    acoes.appendChild(exm);
     f.appendChild(acoes);
     if (m.menor) f.appendChild(el('div', 'nota-lays', 'Menor de 18. Responsável: ' + (m.resp_nome || '-') + ' · ' + fone(m.resp_wa) + '. Confirme com ele pelo WhatsApp antes de gerar o mapa.'));
     var A = m.analise;
@@ -298,12 +319,14 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
     $('t-data').value = t ? t.data : ''; $('t-hora').value = t ? t.hora : ''; $('t-local').value = t ? t.local : '';
     $('t-vagas').value = t ? t.vagas : 7; $('t-preco').value = t ? (t.preco || '') : '';
     $('t-status-campo').hidden = !t; $('t-status').value = t ? t.status : 'aberta';
+    $('t-excluir').hidden = !t;
     atualizaGerado(); $('t-data').focus();
   }
   function fechaForm() { editando = null; $('form-turma').hidden = true; $('nova-turma').hidden = false; }
   ['t-data', 't-hora', 't-local', 't-vagas'].forEach(function (id) { $(id).addEventListener('input', atualizaGerado); });
   $('nova-turma').addEventListener('click', function () { abreForm(null); });
   $('t-cancelar').addEventListener('click', fechaForm);
+  $('t-excluir').addEventListener('click', function () { if (editando) excluiTurma(editando); });
   $('form-turma').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('t-salvar'); if (b.disabled) return; b.disabled = true;
@@ -360,6 +383,7 @@ window.__conteudo = (function () {
   var C = null, H = null, lista = null, aba = 'ind', sub = 'produtos', catSel = 0, temaSel = -1, carregando = false;
   function el(t, c, x) { return H.el(t, c, x); }
   function bt(t, cls, fn) { var b = el('button', cls || 'mini', t); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function campoGrupo(rot, ctl, dica) { var l = el('div', 'campo'); l.setAttribute('role', 'group'); l.setAttribute('aria-label', rot); l.appendChild(document.createTextNode(rot)); if (dica) l.appendChild(el('span', 'dica', dica)); l.appendChild(ctl); return l; }
   function campo(rot, ctl, dica) { var l = el('label', 'campo'); l.appendChild(document.createTextNode(rot)); if (dica) l.appendChild(el('span', 'dica', dica)); l.appendChild(ctl); return l; }
   function inp(v, ph, max, tipo) { var i = el('input'); i.type = tipo || 'text'; i.value = v || ''; if (ph) i.placeholder = ph; if (max) i.maxLength = max; return i; }
   function area(v, ph, max) { var i = el('textarea'); i.value = v || ''; if (ph) i.placeholder = ph; if (max) i.maxLength = max; return i; }
@@ -416,14 +440,20 @@ window.__conteudo = (function () {
   // ---------- Indicações ----------
   function desenhaInd() {
     var I = C.indicacoes;
-    lista.appendChild(subAbas([['produtos', 'Produtos'], ['cupons', 'Cupons'], ['abas', 'Abas e etapas']]));
+    lista.appendChild(subAbas([['produtos', 'Produtos'], ['cupons', 'Cupons'], ['abas', 'Tipos e etapas']]));
     if (sub === 'cupons') return desenhaCupons();
-    if (sub === 'abas') return desenhaAbas('indicacoes');
-    if (!I.cats.length) { lista.appendChild(el('div', 'vazio', 'Crie uma aba primeiro, em "Abas e etapas".')); return; }
-    catSel = Math.min(catSel, I.cats.length - 1);
+    if (sub === 'abas') return desenhaTipos();
+    // tipos (as abas do site: Maquiagem, Moda fitness...) com "+ Tipo" e "Editar" à vista
+    var tt = el('div', 'grupo-t', 'Tipos'); tt.appendChild(el('small', null, 'as abas da página de Indicações')); tt.style.marginTop = '0'; lista.appendChild(tt);
     var abas = el('div', 'chips'); abas.style.marginBottom = '8px';
     I.cats.forEach(function (c, i) { var b = bt(c.nome, 'chip', function () { catSel = i; desenha(); }); b.setAttribute('aria-pressed', String(i === catSel)); abas.appendChild(b); });
+    var mais = bt('+ Tipo', 'chip', function () { formTipo(null); }); mais.style.borderStyle = 'dashed'; mais.style.color = 'var(--vinho)'; mais.style.fontWeight = '600'; abas.appendChild(mais);
     lista.appendChild(abas);
+    if (!I.cats.length) { lista.appendChild(el('div', 'vazio', 'Nenhum tipo ainda. Toque em "+ Tipo" pra criar o primeiro (ex.: Maquiagem).')); return; }
+    catSel = Math.min(catSel, I.cats.length - 1);
+    var edt = el('div', 'acoes'); edt.style.justifyContent = 'flex-start'; edt.style.marginBottom = '12px';
+    edt.appendChild(bt('Editar o tipo ' + I.cats[catSel].nome, 'mini', function () { formTipo(catSel); }));
+    lista.appendChild(edt);
     var novo = bt('+ Produto', 'principal', function () { formProduto(null, catSel, 0); }); novo.style.marginBottom = '6px'; lista.appendChild(novo);
     var cat = I.cats[catSel], total = 0;
     cat.grupos.forEach(function (g, gi) {
@@ -441,7 +471,7 @@ window.__conteudo = (function () {
         c.appendChild(ac); lista.appendChild(c);
       });
     });
-    if (!total) lista.appendChild(el('div', 'vazio', 'Nenhum produto nessa aba ainda. Toque em "+ Produto".'));
+    if (!total) lista.appendChild(el('div', 'vazio', 'Nenhum produto nesse tipo ainda. Toque em "+ Produto".'));
   }
 
   function formProduto(x, ci, gi) {
@@ -455,11 +485,12 @@ window.__conteudo = (function () {
     var sCat = sel(I.cats.map(function (c, i) { return [String(i), c.nome]; }), String(ci));
     var sGr = el('select');
     function enchGrupos(g) { sGr.textContent = ''; I.cats[+sCat.value].grupos.forEach(function (gr, i) { var o = el('option', null, gr.nome); o.value = String(i); sGr.appendChild(o); }); sGr.value = String(g || 0); }
-    enchGrupos(gi); sCat.addEventListener('change', function () { enchGrupos(0); });
+    var cEtapa;
+    enchGrupos(gi); sCat.addEventListener('change', function () { enchGrupos(0); if (cEtapa) cEtapa.hidden = !I.cats[+sCat.value].etapas && I.cats[+sCat.value].grupos.length < 2; });
     var marca = inp(x.marca, 'Ex.: Kohll Beauty', 40), nome = inp(x.nome, 'Ex.: Hydra Glam, hidratante com ácido hialurônico', 120);
     var link = inp(x.link, 'https://... (o seu link de afiliada)', 600, 'url'), cupom = inp(x.cupom, 'Ex.: MOLINARI10', 30), desc = inp(x.desconto, 'Ex.: 10% de desconto', 40);
     var preco = inp(x.preco, 'Ex.: R$ 89,90', 20);
-    f.appendChild(campo('Aba', sCat)); f.appendChild(campo('Etapa', sGr));
+    f.appendChild(campo('Tipo', sCat)); cEtapa = campo('Etapa', sGr); cEtapa.hidden = !I.cats[ci].etapas && I.cats[ci].grupos.length < 2; f.appendChild(cEtapa);
     f.appendChild(campo('Marca', marca)); f.appendChild(campo('Nome do produto', nome));
     f.appendChild(campo('Link de compra', link, 'Sem link, o produto não aparece no site. A loja (Mercado Livre, Amazon, Shein, site da marca...) aparece sozinha.'));
     f.appendChild(campo('Cupom (se tiver)', cupom)); f.appendChild(campo('O que o cupom dá', desc));
@@ -477,7 +508,7 @@ window.__conteudo = (function () {
       });
       l.appendChild(box); l.appendChild(fi); fts.appendChild(l);
     });
-    f.appendChild(campo('Fotos (opcional)', fts, 'A de frente aparece na lista; as três, na página do produto.'));
+    f.appendChild(campoGrupo('Fotos (opcional)', fts, 'A de frente aparece na lista; as três, na página do produto.'));
     var porque = area((x.porque || []).join('\n'), 'Um motivo por linha (até 3)', 500);
     var como = area((x.como || []).join('\n'), 'Um passo por linha', 900);
     var ficha = area((x.ficha || []).map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'), 'Pra quem: Pele seca e mista\nTextura: Gel-creme\nTamanho: 50 g', 900);
@@ -549,7 +580,104 @@ window.__conteudo = (function () {
     f.appendChild(ac); lista.appendChild(f); window.scrollTo(0, 0);
   }
 
-  // abas e etapas (Indicações) / temas (Vídeos)
+  // ---------- tipos (abas do site) e etapas das Indicações ----------
+  function contaProd(c) { return c.grupos.reduce(function (a, g) { return a + g.produtos.length; }, 0); }
+  function desenhaTipos() {
+    var I = C.indicacoes;
+    lista.appendChild(bt('+ Tipo', 'principal', function () { formTipo(null); }));
+    if (!I.cats.length) lista.appendChild(el('div', 'vazio', 'Nenhum tipo ainda.'));
+    I.cats.forEach(function (c, ci) {
+      var it = el('div', 'item'); it.appendChild(el('div', 'nome', c.nome));
+      it.appendChild(el('div', 'info', (c.etapas ? 'Por etapas: ' + c.grupos.map(function (g) { return g.nome; }).join(', ') : 'Lista simples') + ' · ' + contaProd(c) + ' produto(s)'));
+      var ac = el('div', 'acoes');
+      if (ci > 0) ac.appendChild(bt('↑', 'mini', function () { I.cats.splice(ci - 1, 0, I.cats.splice(ci, 1)[0]); salvar('indicacoes', 'Ordem salva'); }));
+      ac.appendChild(bt('Editar', 'mini', function () { formTipo(ci); }));
+      ac.appendChild(bt('Excluir', 'mini', function () { excluiTipo(ci); }));
+      it.appendChild(ac); lista.appendChild(it);
+    });
+    lista.appendChild(el('p', 'dica', 'No site, um tipo só aparece depois que tiver pelo menos um produto publicado. A ordem aqui é a ordem das abas no site.'));
+  }
+  function excluiTipo(ci) {
+    var I = C.indicacoes, c = I.cats[ci], n = contaProd(c);
+    if (!window.confirm('Excluir o tipo ' + c.nome + (n ? ' e os ' + n + ' produto(s) dele' : '') + '?\n\nSai do painel e do site. Não dá pra desfazer.')) return;
+    I.cats.splice(ci, 1); catSel = 0; salvar('indicacoes', 'Tipo excluído');
+  }
+  function formTipo(ci) {
+    var I = C.indicacoes, novo = ci === null || ci === undefined;
+    var c = novo ? { nome: '', etapas: false, grupos: [] } : I.cats[ci];
+    var nomeAntigo = c.nome;
+    // cópia de trabalho das etapas (os produtos andam junto com a etapa)
+    var gs = c.grupos.map(function (g) { return { g: g, nome: g.nome, porque: g.porque || '' }; });
+    var modo = c.etapas ? 'etapas' : 'lista';
+    lista.textContent = '';
+    var f = el('div', 'ficha');
+    f.appendChild(bt('‹ Voltar', 'aba', function () { desenha(); }));
+    f.appendChild(el('h2', null, novo ? 'Novo tipo' : 'Editar tipo'));
+    var nome = inp(c.nome, 'Ex.: Necessaires, Cabelo, Skincare', 40);
+    f.appendChild(campo('Nome do tipo', nome, 'É o nome da aba na página de Indicações.'));
+    var boxEt = el('div');
+    var boxModo = el('div', 'chips');
+    [['lista', 'Lista simples (como Moda fitness)'], ['etapas', 'Por etapas (como Maquiagem)']].forEach(function (o) {
+      var bm = bt(o[1], 'chip', function () { modo = o[0]; Array.prototype.forEach.call(boxModo.children, function (x) { x.setAttribute('aria-pressed', String(x === bm)); }); desenhaEtapas(); });
+      bm.setAttribute('aria-pressed', String(modo === o[0])); boxModo.appendChild(bm);
+    });
+    f.appendChild(campoGrupo('Como aparece no site', boxModo));
+    f.appendChild(boxEt);
+    function desenhaEtapas() {
+      boxEt.textContent = '';
+      if (modo !== 'etapas') {
+        if (gs.length > 1) boxEt.appendChild(el('p', 'dica', 'Na lista simples, os produtos das ' + gs.length + ' etapas viram uma lista só, na ordem das etapas.'));
+        return;
+      }
+      boxEt.appendChild(el('h3', null, 'Etapas, na ordem do site'));
+      boxEt.appendChild(el('p', 'dica', 'Cada etapa tem um nome e uma frase curta com o porquê. Os produtos vão junto quando você muda a ordem.'));
+      gs.forEach(function (x, i) {
+        var it = el('div', 'item'); it.style.gridTemplateColumns = '1fr';
+        var n = inp(x.nome, 'Nome da etapa', 40); n.addEventListener('input', function () { x.nome = n.value; });
+        var pq = inp(x.porque, 'O porquê, numa frase (opcional)', 160); pq.addEventListener('input', function () { x.porque = pq.value; });
+        it.appendChild(campo((i + 1) + 'ª etapa' + (x.g ? ' · ' + x.g.produtos.length + ' produto(s)' : ''), n)); it.appendChild(campo('O porquê', pq));
+        var ac = el('div', 'acoes'); ac.style.gridColumn = '1'; ac.style.gridRow = 'auto'; ac.style.justifyContent = 'flex-start';
+        if (i > 0) ac.appendChild(bt('↑ Subir', 'mini', function () { gs.splice(i - 1, 0, gs.splice(i, 1)[0]); desenhaEtapas(); }));
+        if (i < gs.length - 1) ac.appendChild(bt('↓ Descer', 'mini', function () { gs.splice(i + 1, 0, gs.splice(i, 1)[0]); desenhaEtapas(); }));
+        ac.appendChild(bt('Tirar', 'mini', function () {
+          var np = x.g ? x.g.produtos.length : 0;
+          if (np && !window.confirm('A etapa ' + (x.nome || '') + ' tem ' + np + ' produto(s). Tirar a etapa e os produtos dela?')) return;
+          gs.splice(i, 1); desenhaEtapas();
+        }));
+        it.appendChild(ac); boxEt.appendChild(it);
+      });
+      boxEt.appendChild(bt('+ Etapa', 'aba', function () { gs.push({ g: null, nome: '', porque: '' }); desenhaEtapas(); var ins = boxEt.querySelectorAll('input'); if (ins.length) ins[ins.length - 2].focus(); }));
+    }
+    desenhaEtapas();
+    var ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-start';
+    ac.appendChild(bt(novo ? 'Criar tipo' : 'Salvar', 'principal', function () {
+      var nm = nome.value.replace(/\s+/g, ' ').trim();
+      if (!nm) { H.aviso('Falta o nome do tipo.'); nome.focus(); return; }
+      if (I.cats.some(function (o, i) { return i !== ci && o.nome.toLowerCase() === nm.toLowerCase(); })) { H.aviso('Já existe um tipo com esse nome.'); return; }
+      var grupos;
+      if (modo === 'etapas') {
+        var vale = gs.filter(function (x) { return x.nome.trim(); });
+        if (!vale.length) { H.aviso('Ponha pelo menos uma etapa, ou escolha lista simples.'); return; }
+        grupos = vale.map(function (x) { var g = x.g || { produtos: [] }; return { nome: x.nome.trim(), porque: x.porque.trim(), produtos: g.produtos }; });
+      } else {
+        var todos = []; gs.forEach(function (x) { if (x.g) todos = todos.concat(x.g.produtos); });
+        grupos = [{ nome: nm, porque: gs.length === 1 ? gs[0].porque : '', produtos: todos }];
+      }
+      var obj = { nome: nm, etapas: modo === 'etapas', grupos: grupos };
+      if (novo) { I.cats.push(obj); catSel = I.cats.length - 1; }
+      else {
+        I.cats[ci] = obj; catSel = ci;
+        // o cupom guarda o nome do tipo: acompanha a troca de nome
+        if (nomeAntigo !== nm) I.cupons.forEach(function (cp) { if (cp.cat === nomeAntigo) cp.cat = nm; });
+      }
+      sub = 'produtos'; salvar('indicacoes', novo ? 'Tipo criado. Agora é só pôr os produtos.' : 'Tipo salvo');
+    }));
+    if (!novo) ac.appendChild(bt('Excluir tipo', 'aba', function () { excluiTipo(ci); }));
+    f.appendChild(ac);
+    lista.appendChild(f); window.scrollTo(0, 0); if (novo) nome.focus();
+  }
+
+  // temas (Vídeos)
   function desenhaAbas(chave) {
     var ind = chave === 'indicacoes', D = C[chave];
     var listaG = ind ? D.cats : [{ nome: 'Temas', etapas: true, grupos: D.temas }];

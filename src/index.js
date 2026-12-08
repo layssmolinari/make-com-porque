@@ -152,10 +152,23 @@ async function painel(request, env, url) {
     const origem = request.headers.get('origin');
     if (!origem || new URL(origem).host !== url.host) return json({ ok: false, erro: 'origem' }, 403);
   }
-  const pm = /^\/painel\/api\/mapa\/([a-f0-9]{16})(?:\/(gerar|arquivo\/(frente|direita|esquerda|perfil|olhos|mapa)))?$/.exec(p);
+  const pm = /^\/painel\/api\/mapa\/([a-f0-9]{16})(?:\/(gerar|excluir|arquivo\/(frente|direita|esquerda|perfil|olhos|mapa)))?$/.exec(p);
   if (pm) {
     const m = await env.DB.prepare('SELECT * FROM mapas WHERE id = ?').bind(pm[1]).first();
     if (!m) return json({ ok: false, erro: 'mapa' }, 404);
+    if (pm[2] === 'excluir' && request.method === 'POST') {
+      // apaga o mapa todo: fotos e PDF (R2) e o registro (D1). Não dá pra desfazer.
+      if (env.FOTOS) {
+        let cursor;
+        do {
+          const l = await env.FOTOS.list({ prefix: 'mapas/' + m.id + '/', cursor });
+          if (l.objects.length) await env.FOTOS.delete(l.objects.map((o) => o.key));
+          cursor = l.truncated ? l.cursor : undefined;
+        } while (cursor);
+      }
+      await env.DB.prepare('DELETE FROM mapas WHERE id = ?').bind(m.id).run();
+      return json({ ok: true });
+    }
     if (pm[2] === 'gerar' && request.method === 'POST') {
       if (!['aguardando_responsavel', 'erro'].includes(m.status)) return json({ ok: false, erro: 'status' }, 409);
       await env.DB.prepare("UPDATE mapas SET status = 'analisando' WHERE id = ?").bind(m.id).run();
@@ -180,6 +193,14 @@ async function painel(request, env, url) {
   if (p === '/painel/api/conteudo' || p === '/painel/api/foto') {
     const r = await apiConteudoPainel(request, env, url);
     if (r) return r;
+  }
+  if (p === '/painel/api/turma/excluir' && request.method === 'POST') {
+    let d;
+    try { d = await request.json(); } catch (e) { return json({ ok: false, erro: 'formato' }, 400); }
+    const id = Number(d.id);
+    if (!Number.isInteger(id)) return json({ ok: false, erro: 'dados' }, 422);
+    await env.DB.prepare('DELETE FROM turmas WHERE id = ?').bind(id).run();
+    return json({ ok: true });
   }
   if (p === '/painel/api/turma' && request.method === 'POST') {
     let d;
