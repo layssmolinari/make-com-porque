@@ -169,7 +169,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 #cam .guia span { font-size: 14.5px; opacity: .92; }
 #cam .ajuda { position: absolute; inset: auto 12px calc(16px + env(safe-area-inset-bottom)); background: var(--papel); color: var(--texto); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 /* folha do PDF (fora da tela) */
-#folha { position: absolute; left: -10000px; top: 0; width: 794px; height: 1123px; background: #FBF4EF; color: #3A2B2B; font-family: Montserrat, sans-serif; padding: 34px 40px 26px; display: flex; flex-direction: column; gap: 14px; }
+#folha { position: absolute; left: -10000px; top: 0; width: 794px; height: 1123px; background: #FBF4EF; color: #3A2B2B; font-family: Montserrat, sans-serif; padding: 34px 40px 26px; display: flex; flex-direction: column; gap: 11px; }
 #folha .fh { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #D9BE8A; padding-bottom: 12px; }
 #folha .fh img { width: 64px; height: 64px; }
 #folha .fh h1 { font: 600 30px/1.15 Merriweather, serif; color: #8C2838; }
@@ -178,17 +178,19 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
 #folha h2 { font: 600 19px Merriweather, serif; color: #8C2838; margin: 0 0 4px; }
 #folha p { font-size: 13.5px; line-height: 1.42; }
 #folha .l1 { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; }
+#folha .l4 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin-top: 4px; }
+.cores-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 #folha .l1 .ft { width: 200px; height: 240px; border-radius: 14px; object-fit: cover; border: 2px solid #D9BE8A; }
 #folha .bl { display: flex; flex-direction: column; gap: 10px; }
-#folha .l2 { display: grid; grid-template-columns: 440px 1fr; gap: 18px; align-items: center; }
-#folha .l2 img { width: 440px; border-radius: 14px; border: 1px solid #EADBD0; }
-#folha .l3 { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: center; }
-#folha .l3 img { width: 330px; border-radius: 12px; }
+#folha .l2 { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: center; }
+#folha .l2 img { width: 340px; border-radius: 14px; border: 1px solid #EADBD0; }
+#folha .l3 { display: grid; grid-template-columns: 270px 1fr; gap: 18px; align-items: center; }
+#folha .l3 img { width: 270px; border-radius: 12px; }
 #folha ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.42; }
 #folha ol li { margin-bottom: 5px; }
 #folha .av { background: #F6E9D8; border-radius: 12px; padding: 8px 12px; font-size: 12px; color: #5A4644; }
 #folha .fim { margin-top: auto; text-align: center; }
-#folha .fim .script { font-size: 30px; color: #8C2838; }
+#folha .fim .script { font-size: 26px; color: #8C2838; }
 #folha .fim small { display: block; font-size: 12.5px; }
 </style>
 </head>
@@ -289,6 +291,13 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   <section class="card" data-tela="p2" hidden>
     <div><h2>Seu rosto, no seu achismo</h2><p class="sub" style="margin-top:4px">Responde o que você acha, mesmo sem certeza. Errar aqui faz parte (e é divertido de comparar depois).</p></div>
     <div data-q="formato"></div><div data-q="pele"></div>
+    <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" data-validar="cores">Continuar ›</button></div>
+  </section>
+
+  <!-- 4b. cores (08/12): o contraste e o subtom saem daqui; a foto só confirma -->
+  <section class="card" data-tela="cores" hidden>
+    <div><h2>Suas cores</h2><p class="sub" style="margin-top:4px">É daqui que saem o seu blush, o seu batom e a sua sombra. A foto só confirma, porque luz e filtro mudam a cor.</p></div>
+    <div data-q="cabelo"></div><div data-q="tom_pele"></div><div data-q="base"></div><div data-q="labio"></div><div data-q="roupa"></div>
     <div class="nav"><button type="button" class="link" data-voltar>‹ Voltar</button><button type="button" class="btn" data-validar="p3">Continuar ›</button></div>
   </section>
 
@@ -372,6 +381,15 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
       <div><i style="background:#F9DC74"></i><span><b>Iluminador:</b> <span id="rIlum"></span></span></div></div></div>
     <div class="caixa"><h3>Seus olhos</h3><p id="rOlhosX"></p><p class="sub">Na sombra: <span id="rSombra"></span></p><img class="olho" id="rOlhoImg" alt=""><b>Técnica de sombra pro seu olho</b><ol class="lista" id="rTec"></ol></div>
     <div class="caixa"><h3>Sua pele</h3><p id="rPeleX"></p></div>
+    <div class="caixa" id="rCores" hidden><h3>Suas cores</h3>
+      <p class="sub"><b>Contraste:</b> <span id="rContraste"></span> · <b>Subtom:</b> <span id="rSubtom"></span></p>
+      <p id="rCoresX"></p>
+      <div class="cores-lista">
+        <p data-cor="blush"><b>Blush:</b> <span></span></p>
+        <p data-cor="batom_dia"><b>Batom do dia a dia:</b> <span></span></p>
+        <p data-cor="batom_ousado"><b>Batom pra ousar:</b> <span></span></p>
+        <p data-cor="sombra"><b>Sombra:</b> <span></span></p>
+      </div></div>
     <p class="alerta" id="rAviso" hidden style="color:var(--texto)"></p>
     <button type="button" class="btn" id="baixar">Baixar o PDF</button>
     <p class="sub centro" id="pdfStatus" role="status" aria-live="polite" style="text-align:center"></p>
@@ -515,6 +533,8 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   <div><h2>4. Contorno, blush e iluminador</h2>
     <div class="l2"><img id="fCroqui" alt=""><div class="bl"><p><b>Contorno:</b> <span id="fContorno"></span></p><p><b>Blush:</b> <span id="fBlush"></span></p><p><b>Iluminador:</b> <span id="fIlum"></span></p></div></div></div>
   <div><h2>5. Técnica de sombra pro seu olho</h2><div class="l3"><img id="fOlho" alt=""><ol id="fTec"></ol></div></div>
+  <div id="fCores"><h2>6. Suas cores: contraste <span id="fContraste"></span>, subtom <span id="fSubtom"></span></h2><p id="fCoresX"></p>
+    <div class="l4"><p data-cor="blush"><b>Blush:</b> <span></span></p><p data-cor="batom_dia"><b>Batom do dia a dia:</b> <span></span></p><p data-cor="batom_ousado"><b>Batom pra ousar:</b> <span></span></p><p data-cor="sombra"><b>Sombra:</b> <span></span></p></div></div>
   <p class="av" id="fAviso" hidden></p>
   <div class="fim"><div class="script">pra você fazer as pazes com o espelho</div><small>@laysmolinari</small></div>
 </div>
@@ -553,14 +573,21 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
     problema: { l: 'Me conta o seu maior problema com maquiagem', t: 'area', ph: 'Pode desabafar', max: 600 },
     formato: { l: 'Qual você acha que é o formato do seu rosto?', t: 'radio', linha: 1, o: ['Oval', 'Redondo', 'Quadrado', 'Alongado', 'Coração', 'Diamante', 'Triangular', 'Triângulo invertido', 'Não tenho a menor ideia!'] },
     pele: { l: 'Qual é o seu tipo de pele?', t: 'radio', linha: 1, o: ['Oleosa', 'Mista', 'Seca', 'Normal', 'Não sei!'] },
+    cabelo: { l: 'Qual a cor NATURAL do seu cabelo e da sua sobrancelha (sem tintura)?', t: 'radio', o: ['Loiro', 'Ruivo', 'Castanho claro', 'Castanho médio', 'Castanho escuro ou preto'] },
+    tom_pele: { l: 'Qual o tom da sua pele?', t: 'radio', linha: 1, o: ['Clara', 'Média', 'Morena', 'Negra'] },
+    base: { l: 'Qual base você mais usa ou mais gosta?', h: 'Escreva a marca e o nome ou número da cor. Se não usa base, deixe em branco.', t: 'texto', max: 120, opc: 1 },
+    labio: { l: 'Sem batom, a cor natural do seu lábio é mais:', t: 'radio', o: ['Rosado', 'Amarronzado/terroso', 'Arroxeado', 'Não sei'] },
+    roupa: { l: 'Que cor de roupa sempre te rende elogio?', t: 'texto', max: 120, opc: 1, ph: 'Ex.: verde-oliva, azul-marinho' },
     alergia: { l: 'Você tem alergia ou sensibilidade a algum cosmético ou ingrediente?', h: 'Marque o que tiver', t: 'check', o: ['Não tenho', 'Fragrância', 'Outra'] },
     aprender: { l: 'O que você mais gostaria de aprender?', t: 'area', max: 600 },
   };
   $$('[data-q]').forEach(function (box) {
     var id = box.getAttribute('data-q'), q = Q[id], el;
-    if (q.t === 'area') {
+    if (q.t === 'area' || q.t === 'texto') {
       el = document.createElement('label'); el.className = 'campo'; el.htmlFor = 'q-' + id; el.textContent = q.l;
-      var ta = document.createElement('textarea'); ta.id = 'q-' + id; ta.maxLength = q.max; if (q.ph) ta.placeholder = q.ph; el.appendChild(ta);
+      if (q.h) { var dica = document.createElement('small'); dica.textContent = q.h; dica.style.display = 'block'; dica.style.fontWeight = '400'; el.appendChild(dica); }
+      var ta = document.createElement(q.t === 'area' ? 'textarea' : 'input'); if (q.t === 'texto') ta.type = 'text';
+      ta.id = 'q-' + id; ta.maxLength = q.max; if (q.ph) ta.placeholder = q.ph; el.appendChild(ta);
     } else {
       el = document.createElement('fieldset'); el.id = 'q-' + id;
       var lg = document.createElement('legend'); lg.textContent = q.l;
@@ -597,7 +624,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('.campo-erro'); if (f) f.classList.remove('campo-erro'); });
 
   // ---------- navegação ----------
-  var PASSOS = { contato: 0, p1: 1, p2: 1, p3: 1, scan: 2, fotos: 2, pronto: 2, autoriza: 3, carregando: 4, resultado: 4 };
+  var PASSOS = { contato: 0, p1: 1, p2: 1, cores: 1, p3: 1, scan: 2, fotos: 2, pronto: 2, autoriza: 3, carregando: 4, resultado: 4 };
   var NOMES = ['Quem é você', 'Perguntas', 'Scan do rosto', 'Autorizações', 'Seu mapa'];
   var historico = [], atual = null, modoArea = false, AREA = null, CONT = null, telaMapa = 'resultado';
   function ir(tela, semHistorico) {
@@ -631,6 +658,7 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
   function validaPerguntas(sec) {
     var primeiro = null;
     $$('[data-id]', sec).forEach(function (el) {
+      if (Q[el.getAttribute('data-id')].opc) return; // pergunta opcional (base e roupa)
       var v = val(el.getAttribute('data-id')), ruim = Array.isArray(v) ? !v.length : !v;
       el.classList.toggle('campo-erro', ruim);
       if (ruim && !primeiro) primeiro = el;
@@ -894,6 +922,11 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
     $('rCroqui').src = '/mapa/croqui-' + a.croqui + '.jpg'; $('rCroqui').alt = 'Croqui do rosto ' + a.rosto.formato.toLowerCase() + ': onde passar contorno, blush e iluminador';
     $('rOlhoImg').src = '/mapa/olho-' + a.olho_img + '.jpg'; $('rOlhoImg').alt = 'Técnica de sombra pro olho ' + a.olhos.formato.toLowerCase();
     var ol = $('rTec'); ol.textContent = ''; a.tecnica.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    var co = a.cores; $('rCores').hidden = !co;
+    if (co) {
+      T('rContraste', co.contraste || '-'); T('rSubtom', co.subtom || '-'); T('rCoresX', co.explicacao); $('rCoresX').hidden = !co.explicacao;
+      $$('#rCores [data-cor]').forEach(function (p) { var v = co[p.getAttribute('data-cor')]; p.querySelector('span').textContent = v || ''; p.hidden = !v; });
+    }
     $('rAviso').hidden = !a.aviso_foto; if (a.aviso_foto) T('rAviso', 'Sobre as fotos: ' + a.aviso_foto + ' A Lays confere com você.');
     if (mapa.nota != null) { $('notaOk').hidden = false; $('notas').parentNode.querySelector('b').hidden = true; $('notas').hidden = true; $('notaLeg').hidden = true; }
     ir('resultado', true); $('passos').hidden = !recemFeito;
@@ -924,6 +957,11 @@ details.duv p { padding: 0 0 12px; font-size: 14px; color: var(--suave); }
     T('fRosto', a.rosto.formato); T('fRostoX', a.rosto.explicacao); T('fOlhos', a.olhos.formato); T('fOlhosX', a.olhos.explicacao); T('fSombra', a.olhos.sombra);
     T('fPele', a.pele.tipo || '-'); T('fPeleX', a.pele.explicacao); T('fContorno', a.aplicacao.contorno); T('fBlush', a.aplicacao.blush); T('fIlum', a.aplicacao.iluminador);
     var ol = $('fTec'); ol.textContent = ''; a.tecnica.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    var co = a.cores; $('fCores').hidden = !co;
+    if (co) {
+      T('fContraste', (co.contraste || '-').toLowerCase()); T('fSubtom', (co.subtom || '-').toLowerCase()); T('fCoresX', co.explicacao); $('fCoresX').hidden = !co.explicacao;
+      $$('#fCores [data-cor]').forEach(function (p) { var v = co[p.getAttribute('data-cor')]; p.querySelector('span').textContent = v || ''; p.hidden = !v; });
+    }
     $('fAviso').hidden = !a.aviso_foto; if (a.aviso_foto) T('fAviso', 'Observação sobre as fotos: ' + a.aviso_foto + ' A Lays confere com você na aula.');
     var temFoto = fotos && fotos.frente;
     $('fFoto').hidden = !temFoto; $('folha').querySelector('.l1').style.gridTemplateColumns = temFoto ? '200px 1fr' : '1fr';

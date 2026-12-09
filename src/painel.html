@@ -613,14 +613,18 @@ a.mini.fin-ver { display: inline-flex; align-items: center; text-decoration: non
     if (A) {
       var s1 = el('div'); s1.appendChild(el('h3', null, 'Resultado'));
       s1.appendChild(dl([['Rosto', A.rosto.formato + ' · ' + A.rosto.explicacao], ['Olhos', A.olhos.formato + ' · ' + A.olhos.explicacao], ['Na sombra', A.olhos.sombra], ['Pele', (A.pele.tipo || '-') + ' · ' + A.pele.explicacao],
-        ['Contorno', A.aplicacao.contorno], ['Blush', A.aplicacao.blush], ['Iluminador', A.aplicacao.iluminador], ['Técnica', A.tecnica], ['Aviso das fotos', A.aviso_foto]]));
+        ['Contorno', A.aplicacao.contorno], ['Blush', A.aplicacao.blush], ['Iluminador', A.aplicacao.iluminador], ['Técnica', A.tecnica],
+        ['Cores', A.cores ? 'Contraste ' + (A.cores.contraste || '-') + ' · subtom ' + (A.cores.subtom || '-') + (A.cores.explicacao ? ' · ' + A.cores.explicacao : '') : ''],
+        ['Cor do blush', A.cores && A.cores.blush], ['Batom do dia a dia', A.cores && A.cores.batom_dia], ['Batom pra ousar', A.cores && A.cores.batom_ousado], ['Cores da sombra', A.cores && A.cores.sombra],
+        ['Aviso das fotos', A.aviso_foto]]));
       f.appendChild(s1);
-      if (A.para_lays) { var pl = el('div', 'nota-lays'); pl.appendChild(el('b', null, 'Pra você conferir')); pl.appendChild(el('p', null, A.para_lays.o_que_ela_acha || '')); (A.para_lays.observacoes || []).forEach(function (o) { pl.appendChild(el('p', null, '• ' + o)); }); f.appendChild(pl); }
+      if (A.para_lays) { var pl = el('div', 'nota-lays'); pl.appendChild(el('b', null, 'Pra você conferir')); pl.appendChild(el('p', null, A.para_lays.o_que_ela_acha || '')); if (A.para_lays.cores) pl.appendChild(el('p', null, A.para_lays.cores)); (A.para_lays.observacoes || []).forEach(function (o) { pl.appendChild(el('p', null, '• ' + o)); }); f.appendChild(pl); }
     }
     if (m.erro) f.appendChild(el('div', 'nota-lays', 'Erro: ' + m.erro));
     var r = m.respostas || {}, s2 = el('div'); s2.appendChild(el('h3', null, 'Respostas'));
     s2.appendChild(dl([['Turma', m.turma || 'Público'], ['WhatsApp', fone(m.wa)], ['E-mail', m.email], ['Relação com a make', r.relacao], ['Frequência', r.frequencia], ['Tempo', r.tempo], ['O que irrita', r.irrita], ['Maior problema', r.problema],
-      ['Rosto (o que ela acha)', r.formato], ['Pele (o que ela diz)', r.pele], ['Alergia', (r.alergia || []).concat(r.alergia_outra ? ['Outra: ' + r.alergia_outra] : []).filter(function (x) { return x !== 'Outra'; })], ['Quer aprender', r.aprender],
+      ['Rosto (o que ela acha)', r.formato], ['Pele (o que ela diz)', r.pele],
+      ['Cabelo e sobrancelha (natural)', r.cabelo], ['Tom de pele', r.tom_pele], ['Base que usa', r.cabelo ? (r.base || 'não usa base') : ''], ['Lábio (cor natural)', r.labio], ['Roupa que rende elogio', r.roupa], ['Alergia', (r.alergia || []).concat(r.alergia_outra ? ['Outra: ' + r.alergia_outra] : []).filter(function (x) { return x !== 'Outra'; })], ['Quer aprender', r.aprender],
       ['Nota', m.nota != null ? m.nota + (m.nota_txt ? ' · ' + m.nota_txt : '') : ''], ['Mapa por e-mail', m.email_enviado ? 'Mandado em ' + data(m.email_enviado) : ''], ['Abriu o link', m.visto ? data(m.visto) : '']]));
     f.appendChild(s2);
     var au = m.autorizacoes || {}, N = { A: 'A · mapa e transferência', A2: 'A2 · responsável', B: 'B · novidades', C: 'C · fotos e respostas', D: 'D · análise com IA', E: 'E · uso de imagem' };
@@ -1216,7 +1220,8 @@ window.__dados = (function () {
       if (m.menor) { par('Menor de 18', 'Sim'); par('Responsável', m.resp_nome); par('WhatsApp do responsável', fone(m.resp_wa)); }
       var r = m.respostas || {};
       par('Relação com a maquiagem', r.relacao); par('Frequência', r.frequencia); par('Tempo', r.tempo); par('O que irrita', r.irrita); par('Maior problema', r.problema);
-      par('Formato do rosto (o que ela acha)', r.formato); par('Pele (o que ela diz)', r.pele); par('Alergia', (r.alergia || []).filter(function (x) { return x !== 'Outra'; }).concat(r.alergia_outra ? ['Outra: ' + r.alergia_outra] : [])); par('Quer aprender', r.aprender);
+      par('Formato do rosto (o que ela acha)', r.formato); par('Pele (o que ela diz)', r.pele);
+      par('Cor natural do cabelo e da sobrancelha', r.cabelo); par('Tom de pele', r.tom_pele); par('Base que usa', r.base); par('Cor natural do lábio', r.labio); par('Roupa que rende elogio', r.roupa); par('Alergia', (r.alergia || []).filter(function (x) { return x !== 'Outra'; }).concat(r.alergia_outra ? ['Outra: ' + r.alergia_outra] : [])); par('Quer aprender', r.aprender);
       var au = m.autorizacoes || {};
       txt('Autorizações:', 10.5, true);
       Object.keys(AUT).forEach(function (k) { if (k in au) txt('  ' + AUT[k] + ': ' + (au[k] ? 'sim, em ' + quando(au[k]) : 'não')); });
@@ -1228,6 +1233,7 @@ window.__dados = (function () {
         par('  Pele', A.pele && ((A.pele.tipo || '-') + '. ' + (A.pele.explicacao || '')));
         if (A.aplicacao) { par('  Contorno', A.aplicacao.contorno); par('  Blush', A.aplicacao.blush); par('  Iluminador', A.aplicacao.iluminador); }
         par('  Técnica', A.tecnica);
+        if (A.cores) { par('  Contraste e subtom', (A.cores.contraste || '-') + ' · ' + (A.cores.subtom || '-')); par('  Cores', A.cores.explicacao); par('  Blush', A.cores.blush); par('  Batom do dia a dia', A.cores.batom_dia); par('  Batom pra ousar', A.cores.batom_ousado); par('  Sombra', A.cores.sombra); }
       }
       if (m.nota != null) par('Nota do mapa', m.nota + (m.nota_txt ? ' · ' + m.nota_txt : ''));
       par('Fotos', m.fotos_apagadas ? 'já apagadas (somem 90 dias depois do mapa pronto)' : (m.fotos || []).length ? 'na pasta fotos deste arquivo' : 'nenhuma');

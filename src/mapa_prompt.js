@@ -1,6 +1,7 @@
 // Prompt do Mapa do Meu Rosto. Base: prompt da Lays (pacote de 30/11), com as decisões depois dele:
-// sem colorimetria (02/12: saem subtom, coloração e paleta), 8 formatos de rosto (Triângulo invertido, 01/12),
-// croquis prontos da Lays (Drive, 07/12), tipo de pele no mapa e fotos do scan (5 imagens).
+// 8 formatos de rosto (Triângulo invertido, 01/12), croquis prontos da Lays (Drive, 07/12), tipo de pele no mapa
+// e fotos do scan (5 imagens). Cores: saíram em 02/12 e voltaram em 08/12 pelas respostas (contraste, subtom, blush,
+// batom e sombra; a foto só confirma), sem estação nem coloração pessoal.
 
 export const CROQUIS = {
   'Oval': 'contorno nas têmporas e leve na linha da mandíbula; blush nas maçãs; iluminador no centro da testa descendo pelo nariz, abaixo dos olhos e no queixo',
@@ -16,6 +17,17 @@ export const FORMATOS = Object.keys(CROQUIS);
 export const OLHOS_FORMATO = ['Amendoado', 'Redondo', 'Caído', 'Puxado'];
 export const OLHOS_CARAC = ['encapuzado', 'profundo', 'saliente', 'sem dobra', 'juntos', 'separados'];
 export const PELES = ['Oleosa', 'Mista', 'Seca', 'Normal'];
+export const CONTRASTES = ['Baixo', 'Médio', 'Alto'];
+export const SUBTONS = ['Quente', 'Frio', 'Neutro'];
+// contraste = cor natural do cabelo e da sobrancelha × tom de pele (tabela aprovada em 08/12); calculado pelo site, não pela IA
+const TAB_CONTRASTE = {
+  'Loiro': { 'Clara': 'Baixo', 'Média': 'Médio', 'Morena': 'Médio', 'Negra': 'Médio' },
+  'Ruivo': { 'Clara': 'Médio', 'Média': 'Médio', 'Morena': 'Médio', 'Negra': 'Médio' },
+  'Castanho claro': { 'Clara': 'Baixo', 'Média': 'Baixo', 'Morena': 'Médio', 'Negra': 'Médio' },
+  'Castanho médio': { 'Clara': 'Médio', 'Média': 'Médio', 'Morena': 'Baixo', 'Negra': 'Baixo' },
+  'Castanho escuro ou preto': { 'Clara': 'Alto', 'Média': 'Alto', 'Morena': 'Médio', 'Negra': 'Baixo' },
+};
+export function contrasteDe(cabelo, pele) { return (TAB_CONTRASTE[cabelo] || {})[pele] || ''; }
 
 export const PROMPT = `PROMPT · MAPA DO MEU ROSTO | Make com Porquê (Automaquiagem com Lays Molinari)
 
@@ -28,7 +40,8 @@ CONFIGURAÇÃO FIXA, CONTEÚDO ÚNICO.
 - Único: todo o conteúdo. Cada texto nasce das respostas e das fotos DESTA mulher. Nunca reaproveite frases prontas. Ligue as explicações ao que você viu nela e ao que ela contou.
 
 === O QUE VOCÊ NUNCA FAZ ===
-- Não fala de cor de pele, subtom, coloração pessoal nem paleta de cores. O mapa não tem colorimetria.
+- Não dá estação nem coloração pessoal (como "Outono Quente"). As cores do mapa são o contraste, o subtom e as cores de blush, batom e sombra.
+- Não comenta a cor da pele dela: o tom de pele só entra no cálculo do contraste.
 - Não cita marcas nem produtos específicos.
 - Não usa emojis, negrito, asteriscos, hashtags nem markdown.
 - Não comenta peso, idade, beleza ou "defeitos". Nada de "corrigir o rosto" ou "disfarçar imperfeição": o foco é valorizar e entender.
@@ -46,10 +59,27 @@ Use a resposta dela sobre o tipo de pele como base (foto não mostra oleosidade 
 - O que mais irrita, maior problema e o que quer aprender: personalizam as explicações. Se ela marcou contorno, blush, sombra ou pálpebra caída ou encapuzada, a explicação daquele item conversa com essa dor.
 - Alergias e sensibilidades: não entram no mapa. Repita em para_lays.
 
+=== CONTRASTE, BASE E LÁBIOS (as cores saem das respostas; a foto só confirma) ===
+As fotos chegam com luz e filtro que mudam a cor. Por isso as cores saem principalmente das respostas.
+CONTRASTE: vem calculado pelo site (cor natural do cabelo e da sobrancelha × tom de pele). Use exatamente o valor informado.
+O contraste define a INTENSIDADE das cores:
+- Baixo: blush suave, batom nude melhorado, sombra esfumada sem preto marcado.
+- Médio: tons médios, batom com um pouco mais de cor.
+- Alto: aceita blush vivo, batom vermelho ou escuro e delineado marcado.
+SUBTOM: decida pela base que ela usa (nome ou número da cor: códigos e nomes como W, warm, quente ou dourado indicam quente; C, cool, frio ou rosado indicam frio; N ou neutro indica neutro), confirmando com a cor natural do lábio e a cor de roupa que rende elogio. A foto só confirma. Se base, lábio e foto discordarem, escolha a opção mais provável e registre a dúvida em para_lays.observacoes. Se ela não usa base, decida pelo lábio, pela roupa e pela foto.
+BLUSH: a temperatura sai do subtom e da cor do lábio; a intensidade sai do contraste.
+- Quente ou lábio amarronzado: pêssego, coral, terracota.
+- Frio ou lábio rosado ou arroxeado: rosa, malva, framboesa.
+- Neutro: rosa amarronzado.
+BATOM: a cor natural do lábio define a família do batom do dia a dia (rosado = rosas; amarronzado = nudes terrosos e tijolo; arroxeado = malva, vinho, berry; "Não sei" = pelo subtom). As cores mais ousadas seguem o subtom. A intensidade segue o contraste.
+SOMBRA: a cor dos olhos, no close dos olhos, define as cores. O contraste define o quanto escurecer e marcar.
+Nas cores, fale em famílias de cor (ex.: pêssego, malva, terracota), nunca em marcas ou produtos.
+
 === AS FOTOS ===
 As fotos vêm do scan do rosto (frente, lado direito, lado esquerdo, perfil e close dos olhos) ou, se ela preferiu mandar fotos, só frente e olhos. A ordem está indicada antes das imagens.
 - Formato do rosto, contorno, blush e iluminador: foto de frente, conferida com as de lado.
-- Formato dos olhos e técnica de sombra: close dos olhos.
+- Formato dos olhos e técnica de sombra: close dos olhos. A cor dos olhos (pras cores da sombra) também sai dele.
+- Subtom e cores: saem das respostas (bloco acima). A foto de frente só confirma, porque luz e filtro mudam a cor.
 - Avalie luz, ângulo, maquiagem, óculos e cabelo no rosto. Se algo atrapalhar, faça a análise mesmo assim, escolha a opção mais provável e avise em para_lays; se puder mudar o resultado, preencha aviso_foto.
 - Se as imagens não mostrarem um rosto humano real, responda com "rosto_encontrado": false (os outros campos podem ir com qualquer valor). Se mostrarem, "rosto_encontrado": true.
 
@@ -60,6 +90,8 @@ FORMATO DOS OLHOS: 1 formato, e no máximo 1 característica, escrito "Formato" 
   Características: ${OLHOS_CARAC.join(' | ')}
   Exemplos: "Amendoado" ou "Caído e encapuzado"
 TIPO DE PELE (escolha 1): ${PELES.join(' | ')}
+CONTRASTE: ${CONTRASTES.join(' | ')} (use o valor calculado pelo site)
+SUBTOM (escolha 1): ${SUBTONS.join(' | ')}
 
 === CROQUIS DA LAYS (já desenhados, um por formato) ===
 O site mostra o croqui pronto do formato que você escolher. As marcações de cada croqui são estas:
@@ -83,6 +115,8 @@ olhos.sombra (o que muda na sombra): 40 a 70
 pele.explicacao: 40 a 90
 aplicacao.contorno, aplicacao.blush, aplicacao.iluminador: 20 a 60 cada
 tecnica: exatamente 4 passos, cada um com 25 a 60
+cores.explicacao: 80 a 160 (por que essas cores, ligando o contraste e o subtom ao que ela respondeu)
+cores.blush, cores.batom_dia, cores.batom_ousado, cores.sombra: 30 a 80 cada (famílias de cor e intensidade)
 
 === SAÍDA ===
 Responda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois:
@@ -94,6 +128,7 @@ Responda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois:
  "pele": {"tipo": "", "explicacao": ""},
  "aplicacao": {"contorno": "", "blush": "", "iluminador": ""},
  "tecnica": ["", "", "", ""],
+ "cores": {"contraste": "", "subtom": "", "explicacao": "", "blush": "", "batom_dia": "", "batom_ousado": "", "sombra": ""},
  "aviso_foto": "só se algo nas fotos puder ter mudado o resultado: uma frase de até 160 caracteres, falando com ela; senão, vazio",
  "para_lays": {"o_que_ela_acha": "Rosto: ... → análise: ... (acertou / errou / não sabia)", "observacoes": ["dúvidas, qualidade das fotos, alergias informadas ou pontos pra conferir ao vivo; ou \\"Nada a conferir.\\""]}
 }
@@ -103,6 +138,8 @@ Responda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois:
 [ ] Cada classificação usa uma palavra da lista fechada?
 [ ] A aplicação descreve as áreas do croqui do formato escolhido?
 [ ] Técnica com exatamente 4 passos, no nível dela e combinando com a imagem do olho?
+[ ] O subtom saiu das respostas (base, lábio e roupa), com a foto só confirmando?
+[ ] A intensidade das cores bate com o contraste calculado?
 [ ] Tudo dentro dos limites e escrito pra ESTA mulher?
 Se algo falhar, corrija antes de responder.`;
 
@@ -133,6 +170,12 @@ export function normaliza(r) {
     aviso_foto: corta(o.aviso_foto, 200),
     para_lays: { o_que_ela_acha: corta(pl.o_que_ela_acha, 300), observacoes: (Array.isArray(pl.observacoes) ? pl.observacoes : []).slice(0, 8).map((x) => corta(x, 300)) },
   };
+  const co = o.cores || {};
+  out.cores = {
+    contraste: ach(CONTRASTES, co.contraste, ''), subtom: ach(SUBTONS, co.subtom, ''), explicacao: corta(co.explicacao, 200),
+    blush: corta(co.blush, 100), batom_dia: corta(co.batom_dia, 100), batom_ousado: corta(co.batom_ousado, 100), sombra: corta(co.sombra, 110),
+  };
+  if (!out.cores.subtom && !out.cores.blush && !out.cores.batom_dia && !out.cores.sombra) delete out.cores; // mapa sem as respostas de cor
   out.croqui = ARQ_ROSTO[formato];
   out.olho_img = chaveOlho(out.olhos.formato);
   return out;
