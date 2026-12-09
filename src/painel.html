@@ -958,7 +958,6 @@ window.__conteudo = (function () {
       salvar('indicacoes', 'Produto excluído');
     }));
     f.appendChild(acoes);
-    f.appendChild(window.__dados.bloco({ mapa: m.id }, m.nome, function () { carrega(); }));
     lista.appendChild(f); window.scrollTo(0, 0);
   }
 
@@ -1085,7 +1084,6 @@ window.__conteudo = (function () {
     }));
     if (!novo) ac.appendChild(bt('Excluir tipo', 'aba', function () { excluiTipo(ci); }));
     f.appendChild(ac);
-    f.appendChild(window.__dados.bloco({ mapa: m.id }, m.nome, function () { carrega(); }));
     lista.appendChild(f); window.scrollTo(0, 0); if (novo) nome.focus();
   }
 
