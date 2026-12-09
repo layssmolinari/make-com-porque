@@ -16,6 +16,7 @@ import { TABELAS_FIN, MIGRACOES_FIN, apiFin } from './financeiro.js';
 import { TABELAS_AGENDA, apiAgenda } from './agenda.js';
 import { TABELAS_METRICAS, apiEvento, apiMetricas } from './metricas.js';
 import { TABELAS_REGISTROS, registraAcesso, limpaRegistros } from './registros.js';
+import { TABELAS_POSTS, apiPostsPainel, apiBastidor, postsResumo } from './posts.js';
 
 const TABELAS = [
   `CREATE TABLE IF NOT EXISTS pedidos (
@@ -41,6 +42,7 @@ const TABELAS = [
   ...TABELAS_AGENDA,
   ...TABELAS_METRICAS,
   ...TABELAS_REGISTROS,
+  ...TABELAS_POSTS,
 ];
 let tabelasProntas = false;
 async function preparaBanco(db) {
@@ -171,7 +173,8 @@ async function painel(request, env, url) {
     const dp = await dadosDepoPainel(env);
     const conf = await confirmadasPorTurma(env);
     const ajustes = await lerAjustes(env);
-    return json({ ok: true, email, ajustes, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0, preco: precoTxt(t.preco) })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS });
+    const posts = await postsResumo(env);
+    return json({ ok: true, email, ajustes, pedidos: a.results, espera: b.results, turmas: c.results.map((t) => Object.assign(comNome(t), { confirmadas: conf[t.cod] || 0, preco: precoTxt(t.preco) })), mapas: d.results, padrao: PADRAO, depoimentos: dp.depoimentos, notasAula: dp.notasAula, status: STATUS, posts });
   }
   if (request.method === 'POST') {
     const origem = request.headers.get('origin');
@@ -221,6 +224,11 @@ async function painel(request, env, url) {
   }
   if (p.startsWith('/painel/api/depoimento') && request.method === 'POST') {
     const r = await apiDepoPainel(request, env, p);
+    if (r) return r;
+  }
+  // ---------- posts do Instagram ----------
+  if (p === '/painel/api/posts' || p.startsWith('/painel/api/posts/')) {
+    const r = await apiPostsPainel(request, env, p, email);
     if (r) return r;
   }
   // ---------- números do site (cliques, cupons e vídeos) ----------
@@ -333,6 +341,10 @@ export default {
     }
     if (url.pathname.startsWith('/api/')) {
       try { return await api(request, env, url); } catch (e) { console.error(e); return json({ ok: false, erro: 'servidor' }, 500); }
+    }
+    if (url.pathname.startsWith('/bastidor/')) {
+      // o Claude, na tarefa agendada: entra com a chave BASTIDOR_TOKEN
+      try { await preparaBanco(env.DB); return await apiBastidor(request, env, url); } catch (e) { console.error(e); return json({ ok: false, erro: 'servidor' }, 500); }
     }
     if (url.pathname.startsWith('/img/')) return imagemPublica(env, url);
     const previa = url.hostname.endsWith('.workers.dev') || env.PREVIA === '1';
